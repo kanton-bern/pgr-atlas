@@ -1,7 +1,7 @@
 # Third-party licenses
 
 PGR-Atlas uses the open source software listed here. The lists were generated
-on 2026-11-18 from the lockfiles. Each license is given as an
+on 2026-11-29 from the lockfiles. Each license is given as an
 [SPDX identifier](https://spdx.org/licenses/) and links to its license text.
 
 To update them after a dependency change, read the license and homepage from
@@ -27,8 +27,8 @@ Playwright) are not in the image and not listed.
 | altair | 6.3.0 | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) | https://github.com/vega/altair |
 | anyio | 4.15.1 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/agronholm/anyio |
 | attrs | 26.1.0 | [MIT](https://spdx.org/licenses/MIT.html) | https://www.attrs.org/ |
-| boto3 | 1.44.0 | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) | https://github.com/boto/boto3 |
-| botocore | 1.44.5 | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) | https://github.com/boto/botocore |
+| boto3 | 1.44.9 | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) | https://github.com/boto/boto3 |
+| botocore | 1.44.13 | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) | https://github.com/boto/botocore |
 | certifi | 2026.10.19 | [MPL-2.0](https://spdx.org/licenses/MPL-2.0.html) | https://github.com/certifi/python-certifi |
 | charset-normalizer | 3.5.1 | [MIT](https://spdx.org/licenses/MIT.html) | https://charset-normalizer.readthedocs.io/ |
 | click | 8.5.0 | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) | https://github.com/pallets/click/ |
@@ -36,7 +36,7 @@ Playwright) are not in the image and not listed.
 | cligj | 0.7.2 | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) | https://github.com/mapbox/cligj |
 | contourpy | 1.3.3 | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) | https://github.com/contourpy/contourpy |
 | cycler | 0.12.1 | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) | https://matplotlib.org/cycler/ |
-| duckdb | 2.0.0 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/duckdb/duckdb-python |
+| duckdb | 2.0.1 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/duckdb/duckdb-python |
 | fonttools | 4.66.0 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/fonttools/fonttools |
 | geopandas | 1.1.4 | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) | https://geopandas.org |
 | h11 | 0.16.0 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/python-hyper/h11 |
@@ -100,8 +100,8 @@ ESLint, Prettier, Vitest) are not shipped and not listed.
 | @mapbox/tiny-sdf | 2.3.0 | [BSD-2-Clause](https://spdx.org/licenses/BSD-2-Clause.html) | https://github.com/mapbox/tiny-sdf#readme |
 | @mapbox/unitbezier | 1.0.0 | [BSD-2-Clause](https://spdx.org/licenses/BSD-2-Clause.html) | https://github.com/mapbox/unitbezier |
 | @mapbox/vector-tile | 3.0.0 | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) | https://github.com/mapbox/vector-tile-js |
-| @maplibre/geojson-vt | 6.3.0 | [ISC](https://spdx.org/licenses/ISC.html) | https://github.com/maplibre/geojson-vt |
-| @maplibre/maplibre-gl-style-spec | 26.6.0 | [ISC](https://spdx.org/licenses/ISC.html) | https://maplibre.org/maplibre-style-spec/ |
+| @maplibre/geojson-vt | 6.3.3 | [ISC](https://spdx.org/licenses/ISC.html) | https://github.com/maplibre/geojson-vt |
+| @maplibre/maplibre-gl-style-spec | 26.9.0 | [ISC](https://spdx.org/licenses/ISC.html) | https://maplibre.org/maplibre-style-spec/ |
 | @maplibre/mlt | 1.3.0 | [MIT](https://spdx.org/licenses/MIT.html) OR [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) | https://github.com/maplibre/maplibre-tile-spec/#readme |
 | @maplibre/vt-pbf | 4.3.3 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/maplibre/vt-pbf |
 | @turf/clone | 7.4.0 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/Turfjs/turf |
@@ -116,7 +116,7 @@ ESLint, Prettier, Vitest) are not shipped and not listed.
 | gl-matrix | 3.4.4 | [MIT](https://spdx.org/licenses/MIT.html) | http://glmatrix.net |
 | json-stringify-pretty-compact | 4.0.0 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/lydell/json-stringify-pretty-compact |
 | kdbush | 4.1.0 | [ISC](https://spdx.org/licenses/ISC.html) | https://github.com/mourner/kdbush |
-| maplibre-gl | 6.17.0 | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) | https://maplibre.org/ |
+| maplibre-gl | 6.19.0 | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) | https://maplibre.org/ |
 | mgrs | 1.0.0 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/proj4js/mgrs |
 | minimist | 1.2.8 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/minimistjs/minimist |
 | murmurhash-js | 1.0.0 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/mikolalysenko/murmurhash-js |
@@ -124,7 +124,7 @@ ESLint, Prettier, Vitest) are not shipped and not listed.
 | pbf | 5.1.2 | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) | https://github.com/mapbox/pbf |
 | pmtiles | 4.5.0 | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) | https://github.com/protomaps/pmtiles |
 | potpack | 2.1.0 | [ISC](https://spdx.org/licenses/ISC.html) | https://mapbox.github.io/potpack/ |
-| proj4 | 2.22.0 | [MIT](https://spdx.org/licenses/MIT.html) | https://proj4js.github.io/proj4js/ |
+| proj4 | 2.23.0 | [MIT](https://spdx.org/licenses/MIT.html) | https://proj4js.github.io/proj4js/ |
 | protocol-buffers-schema | 3.6.1 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/mafintosh/protocol-buffers-schema |
 | quickselect | 3.0.0 | [ISC](https://spdx.org/licenses/ISC.html) | https://github.com/mourner/quickselect |
 | require-from-string | 2.0.2 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/floatdrop/require-from-string |
@@ -132,7 +132,8 @@ ESLint, Prettier, Vitest) are not shipped and not listed.
 | tinyqueue | 3.0.0 | [ISC](https://spdx.org/licenses/ISC.html) | https://github.com/mourner/tinyqueue |
 | tslib | 2.8.1 | [0BSD](https://spdx.org/licenses/0BSD.html) | https://www.typescriptlang.org/ |
 | wgs84 | 0.0.0 | [BSD-2-Clause](https://spdx.org/licenses/BSD-2-Clause.html) | https://github.com/mapbox/wgs84 |
-| wkt-parser | 1.5.6 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/proj4js/wkt-parser#readme |
+| wkt-parser | 1.9.0 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/proj4js/wkt-parser#readme |
+| zustand | 5.1.0 | [MIT](https://spdx.org/licenses/MIT.html) | https://github.com/pmndrs/zustand |
 
 ## Also shipped
 
