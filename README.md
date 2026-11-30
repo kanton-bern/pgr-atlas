@@ -224,11 +224,14 @@ monitoring/grafana/
   unit.yml             unit tests (on PRs that change what they read; gates a release)
   frontend.yml         frontend/ checks and map-component tests (on PRs that
                        change what they read; gates a release)
-  build-and-push.yml   builds and pushes the image
+  build-and-push.yml   builds and pushes the image; for a v* tag, opens the
+                       stage pull requests
   e2e.yml              browser tests against the test bucket, for a release
   apptest.yml          AppTest against the test bucket, for a release
-  build-s3tools.yml    builds the s3tools image on s3tools-v* tags
-  build-proxy.yml      builds the proxy image on proxy-v* tags
+  build-s3tools.yml    builds the s3tools image on s3tools-v* tags and opens
+                       its stage pull requests
+  build-proxy.yml      builds the proxy image on proxy-v* tags and opens its
+                       stage pull requests
   cleanup-images.yml   daily: deletes untagged image versions older than 1 day
   scan-images.yml      weekly: Trivy re-scan of the images the stages run;
                        opens an issue when red and closes it when green

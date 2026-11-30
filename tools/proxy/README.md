@@ -61,8 +61,10 @@ git tag -a proxy-v0.1.0 -m "short description"
 git push origin proxy-v0.1.0        # CI builds :v0.1.0 and :latest
 ```
 
-Then set the new version in the stage's `pgr-atlas/values.yaml` (the `proxy`
-container's `tag:`), open a PR and merge it.
+Once the image is scanned and pushed, the build opens one pull request per
+stage that sets the `proxy` container's `tag:` in `pgr-atlas/values.yaml`.
+Merge test's, check the app on test, then merge prod's
+([deployment-process.md](../../docs/deployment-process.md#5-releasing-a-version)).
 
 The package `pgr-atlas-proxy` must be public on ghcr.io, like the other two
 images, so that Bedag's mirror (`artifacts.bedag.cloud/ghcr/…`) can serve it.
