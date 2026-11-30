@@ -132,7 +132,7 @@ components:
             repository: artifacts.bedag.cloud/ghcr/kanton-bern/pgr-atlas
             # Release version, built by CI when the git tag v0.8.0 is pushed.
             # Deploy a new version = change this line.
-            tag: "v1.0.0"
+            tag: "v1.0.1"
             pullPolicy: "IfNotPresent"
           # Lets `kubectl attach` / k9s shell work on the actual app pod. The
           # cluster refuses to allocate a TTY without these even if `exec -it`
