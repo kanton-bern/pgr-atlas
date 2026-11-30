@@ -408,12 +408,12 @@ CI (continuous integration) runs on GitHub Actions. The workflows are in
 | **Unit tests** (`unit.yml`) | pull request that changes what the unit tests read; called by Build and push for a tag | `pytest` without the component tests |
 | **Frontend** (`frontend.yml`) | pull request that changes `frontend/` or what the component tests read; called by Build and push for a tag | `frontend/` lint, type check, Vitest and build; the map-component tests |
 | **Build and push** (`build-and-push.yml`) | push to `main` that changes what the image contains | image `:main` |
-| | tag `vX.Y.Z` | image `:vX.Y.Z` and `:latest` |
+| | tag `vX.Y.Z` | image `:vX.Y.Z` and `:latest`, a pull request per stage (section 5) |
 | | manual run on a branch (Actions tab) | image `:<branch>` |
 | **E2E** (`e2e.yml`) | tag `vX.Y.Z`, label `e2e` on a pull request, manual | browser tests against the `adelboden-test` bucket |
 | **AppTest** (`apptest.yml`) | tag `vX.Y.Z`, label `apptest` on a pull request, manual | Streamlit's `AppTest`, view by view, against the `adelboden-test` bucket |
-| **Build and push s3tools** (`build-s3tools.yml`) | tag `s3tools-vX.Y.Z`, manual | the toolbox image ([tools/s3/README.md](../tools/s3/README.md#releasing)) |
-| **Build and push proxy** (`build-proxy.yml`) | tag `proxy-vX.Y.Z`, manual | the nginx proxy image ([tools/proxy/README.md](../tools/proxy/README.md)) |
+| **Build and push s3tools** (`build-s3tools.yml`) | tag `s3tools-vX.Y.Z`, manual | the toolbox image and, for a tag, a pull request per stage ([tools/s3/README.md](../tools/s3/README.md#releasing)) |
+| **Build and push proxy** (`build-proxy.yml`) | tag `proxy-vX.Y.Z`, manual | the nginx proxy image and, for a tag, a pull request per stage ([tools/proxy/README.md](../tools/proxy/README.md#releasing)) |
 | **Clean up old images** (`cleanup-images.yml`) | daily at 03:00 UTC, manual | deletes untagged image versions older than 1 day |
 | **Scan images** (`scan-images.yml`) | Mondays at 05:00 UTC, manual | Trivy re-scan of the images the stages run |
 
@@ -640,6 +640,19 @@ image is still in the registry, because cleanup never deletes tagged images.
 fix it and release `v0.2.1`. A moved tag would mean two different images under
 one name, and nodes that already pulled `v0.2.0` would keep running the old
 one.
+
+**The proxy and s3tools images** are released the same way, with their own
+tags: `proxy-v0.1.5` builds `pgr-atlas-proxy:v0.1.5`, `s3tools-v0.1.7` builds
+`pgr-atlas-s3tools:v0.1.7`. Once the image is scanned and pushed, the build
+opens "Test stage: proxy v0.1.5" and "Prod stage: proxy v0.1.5" (or
+"… s3tools v0.1.7"), which change the proxy's `tag:` in `values.yaml` or the
+`image:` line of `s3-toolbox/deployment.yaml`. They have no E2E or AppTest
+run: merge test's, check the app or the toolbox on test, then merge prod's.
+A new proxy restarts the app pod.
+
+All of these pull requests are opened by the workflow's bot, so one
+maintainer's approval merges them. One script opens them for all three
+images (`.github/scripts/open-stage-pull-requests.sh`).
 
 ---
 

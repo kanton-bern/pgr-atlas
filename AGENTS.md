@@ -76,8 +76,8 @@ In `frontend/`: `npm run lint`, `npm run format:check`, `npm run typecheck`, `np
 4. **Releases:** a `v*` tag builds the app image, and the build opens one pull request per stage
    that sets `image.tag`. Merge test's, check the app on test, then merge prod's
    ([deployment-process.md](docs/deployment-process.md#5-releasing-a-version)). `proxy-v*` and
-   `s3tools-v*` tags build the images in `tools/proxy/` and `tools/s3/`; a pull request then
-   moves each stage to the new tag.
+   `s3tools-v*` tags build the images in `tools/proxy/` and `tools/s3/` and open their stage
+   pull requests the same way.
 
 ## Conventions
 
@@ -151,6 +151,12 @@ languages and not repeated here. What a linter cannot check:
 - Dependabot holds the geo stack, DuckDB and numpy at patch releases on purpose: a larger update
   needs a manual test (`.github/dependabot.yml`). Don't bump one of those by hand in an
   unrelated pull request.
+- Merge Dependabot's pull requests one at a time, as Dependabot opened them. When one is stale
+  or conflicts, comment `@dependabot rebase` instead of pushing to its branch. Why: the `main`
+  ruleset needs one approval from someone other than the author and the last pusher. A
+  maintainer can approve and merge a pull request the bot opened and last pushed, but stacking
+  updates into a pull request of your own, or pushing a fix onto the bot's branch, needs a
+  second person. A fix that an update needs goes in its own pull request.
 
 ## Where to change what
 

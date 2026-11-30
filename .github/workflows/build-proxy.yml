@@ -23,7 +23,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 env:
   IMAGE: ghcr.io/kanton-bern/pgr-atlas-proxy
@@ -31,6 +30,9 @@ env:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # push the image
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -98,3 +100,27 @@ jobs:
         run: |
           set -euo pipefail
           for tag in ${TAGS//,/ }; do docker push "$tag"; done
+
+  # For a release: one pull request per Bedag stage that sets the proxy's tag
+  # in its values.yaml to the new version, like the app's release
+  # (stage-pull-requests in build-and-push.yml, which has the reasons).
+  stage-pull-requests:
+    needs: build-and-push
+    if: ${{ github.ref_type == 'tag' && needs.build-and-push.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the two branches
+      pull-requests: write # open the pull requests and assign them
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # Who pushed the tag.
+      ACTOR: ${{ github.actor }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Open a pull request per stage
+        run: .github/scripts/open-stage-pull-requests.sh proxy "${GITHUB_REF_NAME#proxy-}"

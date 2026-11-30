@@ -196,8 +196,10 @@ git tag -a s3tools-v0.1.0 -m "short description"
 git push origin s3tools-v0.1.0      # CI builds :v0.1.0 and :latest
 ```
 
-Then set the new version in `deploy/stages/{test,prod}/s3-toolbox/deployment.yaml`
-(`image:`), open a PR and merge it; Flux restarts the pod with it.
+Once the image is scanned and pushed, the build opens one pull request per
+stage that sets `image:` in `deploy/stages/{test,prod}/s3-toolbox/deployment.yaml`.
+Merge test's, check the toolbox on test, then merge prod's; Flux restarts the
+pod with it ([deployment-process.md](../../docs/deployment-process.md#5-releasing-a-version)).
 
 The package `pgr-atlas-s3tools` is public, so
 Bedag's mirror (`artifacts.bedag.cloud/ghcr/…`) can serve it like the app image.

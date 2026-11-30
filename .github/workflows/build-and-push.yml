@@ -179,7 +179,8 @@ jobs:
   # with the workflow's own token, so ci.yml on these pull requests is held
   # until a maintainer approves the run (seen on v0.8.9). The release itself
   # was checked by the three CI workflows above, and by e2e.yml and
-  # apptest.yml on the tag.
+  # apptest.yml on the tag. build-proxy.yml and build-s3tools.yml have the
+  # same job.
   stage-pull-requests:
     needs: build-and-push
     if: ${{ github.ref_type == 'tag' && needs.build-and-push.result == 'success' }}
@@ -189,7 +190,6 @@ jobs:
       pull-requests: write # open the pull requests and assign them
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: ${{ github.ref_name }}
       # Who pushed the tag.
       ACTOR: ${{ github.actor }}
     steps:
@@ -200,32 +200,4 @@ jobs:
           persist-credentials: false
 
       - name: Open a pull request per stage
-        run: |
-          set -euo pipefail
-          gh auth setup-git
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for stage in test prod; do
-            file="deploy/stages/${stage}/pgr-atlas/values.yaml"
-            branch="release/${stage}-${TAG}"
-            if [ -n "$(git ls-remote --heads origin "$branch")" ]; then
-              echo "${branch} exists already, skipped"
-              continue
-            fi
-            previous=$(grep -A3 'repository: .*/pgr-atlas$' "$file" | grep -o 'tag: "[^"]*"' | cut -d'"' -f2)
-            if [ "$previous" = "$TAG" ]; then
-              echo "${stage} runs ${TAG} already, skipped"
-              continue
-            fi
-            git switch --quiet --create "$branch" origin/main
-            .github/scripts/set-image-tag.sh "$file" "$TAG"
-            git commit --quiet --all --message "${stage^} stage: image ${TAG}"
-            git push --quiet origin "$branch"
-            url=$(STAGE="$stage" PREVIOUS="$previous" envsubst < .github/scripts/stage-pull-request.md \
-              | gh pr create --base main --head "$branch" \
-                  --title "${stage^} stage: image ${TAG}" --body-file -)
-            echo "${stage}: ${url}"
-            # An actor that can't be assigned (a bot) must not fail the release.
-            gh api --silent --method POST "repos/${GITHUB_REPOSITORY}/issues/${url##*/}/assignees" \
-              -f "assignees[]=${ACTOR}" || echo "::warning::could not assign ${ACTOR}"
-          done
+        run: .github/scripts/open-stage-pull-requests.sh app "$GITHUB_REF_NAME"
