@@ -102,7 +102,7 @@ Anthrazit, `borderColor` `#707070`, `buttonRadius = "full"`).
 | `--mc-font` | `Roboto, Arial, sans-serif` | Typography |
 | `--mc-title-size` / `--mc-body-size` | 13 / 12 px, weight 400 | Small text A523 is 13 px; 300 is too thin at 12 px on a map |
 | `--mc-radius` | 7 px | The guide has no map chrome; own layout approved (Q4) |
-| `--pgr-overview-map-min-height` | 400 px | Own layout: the Simulierte Ereignisse map fills the window down to the footer, but no lower than this |
+| `--pgr-overview-map-min-height` | 400 px | Own layout: the Einzelne Simulationen map fills the window down to the footer, but no lower than this |
 
 **App type scale** (the guide's scale is built for content pages; the app is a dense tool):
 page title = H4 (24/28, 300), section = H5 (21/25, 300), subsection = H6 (18/21, 300),

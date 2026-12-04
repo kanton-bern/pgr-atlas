@@ -419,11 +419,11 @@ _PAGES = {
         default=True,
     ),
     ifk.VIEW_MODE: st.Page(_ifk_page, title=ui_text.t("nav.ifk"), url_path="ifk"),
-    raster_karten.VIEW_MODE: st.Page(
-        _raster_karten_page, title=ui_text.t("nav.raster_karten"), url_path="raster-karten"
-    ),
     raster_derivate.VIEW_MODE: st.Page(
         _raster_derivate_page, title=ui_text.t("nav.raster_derivate"), url_path="raster-derivate"
+    ),
+    raster_karten.VIEW_MODE: st.Page(
+        _raster_karten_page, title=ui_text.t("nav.raster_karten"), url_path="raster-karten"
     ),
     anriss.VIEW_MODE: st.Page(_anriss_page, title=ui_text.t("nav.anriss"), url_path="anriss"),
 }
@@ -472,7 +472,7 @@ if _current_page not in _LEGAL_PAGES.values():
     )
     st.session_state["_query_before_legal"] = st.query_params.to_dict()
 # The Anriss page needs a selected Anriss: from its link (/anriss?id=), else
-# the one already selected. Without either it opens Simulierte Ereignisse; a bad link
+# the one already selected. Without either it opens Einzelne Simulationen; a bad link
 # stays, to say what's wrong with it.
 _anriss_link_error = None
 if _current_page is _PAGES[anriss.VIEW_MODE]:
@@ -499,9 +499,10 @@ st.sidebar.markdown(
 )
 
 
-# ── Navigation: a list of links, the open Anriss indented below them.
-# The active link sits in the "nav_current" container, which app.css marks
-# with the red bar. Links, not buttons, so navigation and actions differ.
+# ── Navigation: a list of links, the open Anriss indented under Einzelne
+# Simulationen. The active link sits in the "nav_current" container, which
+# app.css marks with the red bar. Links, not buttons, so navigation and
+# actions differ.
 def _nav_link(page, label, query_params=None):
     with st.container(key="nav_current" if page is _current_page else None):
         st.page_link(page, label=label, query_params=query_params, width="stretch")
@@ -509,22 +510,25 @@ def _nav_link(page, label, query_params=None):
 
 with st.sidebar.container(key="pgr_nav"):
     for _nav_vm, _nav_page in _PAGES.items():
-        if _nav_vm != anriss.VIEW_MODE:
-            _nav_link(_nav_page, _nav_page.title)
-    if st.session_state.selected_id_anriss is not None:
-        with st.container(key="pgr_nav_sub"):
-            _nav_link(
-                _PAGES[anriss.VIEW_MODE],
-                ui_text.nav_anriss(st.session_state.selected_id_anriss),
-                query_params=anriss_query_params(st.session_state.selected_id_anriss),
-            )
+        if _nav_vm == anriss.VIEW_MODE:
+            continue
+        _nav_link(_nav_page, _nav_page.title)
+        if _nav_vm == overview.VIEW_MODE and st.session_state.selected_id_anriss is not None:
+            with st.container(key="pgr_nav_sub"):
+                _nav_link(
+                    _PAGES[anriss.VIEW_MODE],
+                    ui_text.nav_anriss(st.session_state.selected_id_anriss),
+                    query_params=anriss_query_params(st.session_state.selected_id_anriss),
+                )
 
 # _anriss_pending lets map-click and back-button update the keyed widget before it renders.
 if "_anriss_pending" in st.session_state:
     st.session_state["_anriss_input"] = st.session_state.pop("_anriss_pending")
 
-# "Anriss öffnen" by ID: under the navigation, the same on every view.
-anriss_lookup_form(_PAGES[anriss.VIEW_MODE])
+# "Anriss öffnen" by ID: under the navigation, where the other views put their
+# sidebar controls; only on Einzelne Simulationen and the Anriss view.
+if _current_page in (_PAGES[overview.VIEW_MODE], _PAGES[anriss.VIEW_MODE]):
+    anriss_lookup_form(_PAGES[anriss.VIEW_MODE])
 
 _current_page.run()
 

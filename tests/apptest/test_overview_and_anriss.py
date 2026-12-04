@@ -1,4 +1,4 @@
-"""Simulierte Ereignisse, the Anriss-ID lookup and the Anriss view (Specific Simulation)."""
+"""Einzelne Simulationen, the Anriss-ID lookup and the Anriss view (Specific Simulation)."""
 
 import threading
 
@@ -116,7 +116,7 @@ def test_a_link_opens_its_anriss():
 def test_a_link_to_an_unknown_anriss_says_so_and_offers_the_lookup():
     at = _open_link({"id": str(UNKNOWN_ANRISS_ID)}, view=ANRISS_VIEW)
     # Still the Anriss page (its error, and the lookup in the sidebar), not
-    # Simulierte Ereignisse: no Anriss is selected, so no nav link is marked.
+    # Einzelne Simulationen: no Anriss is selected, so no nav link is marked.
     assert current_view(at) is None
     assert at.session_state["selected_id_anriss"] is None
     assert f"Anriss {UNKNOWN_ANRISS_ID} nicht im Manifest." in texts(at.error)

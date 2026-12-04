@@ -38,7 +38,7 @@ def _ifk_pixel_query(pixel):
 @pytest.mark.parametrize("view", ["Overview (All Events)", "IFK", "Raster-Karten"])
 def test_view_loads_vector_tiles_from_the_tile_sidecar(app_page, go_to_view, view):
     if view == "Overview (All Events)":
-        go_to_view("IFK")  # the Simulierte Ereignisse map was already loaded by the fixture
+        go_to_view("IFK")  # the Einzelne Simulationen map was already loaded by the fixture
     with app_page.expect_response(
         lambda r: ".pmtiles" in r.url and r.status in (200, 206), timeout=60_000
     ):
@@ -200,7 +200,7 @@ def _switch_language(app_page, lang: str, nav_label: str):
     ("nav_label", "pick", "picked"),
     [
         ("Gebäudeschatten", "radio", "Ohne eigenes Gebäude"),
-        ("Raster-Karten (ad hoc)", "option", "Druck"),
+        ("Benutzerdefinierte Raster", "option", "Druck"),
     ],
 )
 def test_switching_the_language_keeps_the_sidebar_picks(app_page, nav_label, pick, picked):

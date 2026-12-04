@@ -1,4 +1,4 @@
-"""Download names of the Raster-Karten (ad hoc) results. Kept out of app.py so
+"""Download names of the Benutzerdefinierte Raster results. Kept out of app.py so
 they can be tested without Streamlit or S3 (tests/test_raster_export.py).
 
 probe-core names the files it writes (ifk_and_raster.raster_from_curves):

@@ -63,7 +63,7 @@ def test_nav_round_trip_through_all_views(app_page, go_to_view):
     assert app_page.js_errors == []
 
 
-# The URL path of each view's page (st.Page url_path in app.py; Simulierte Ereignisse is the default).
+# The URL path of each view's page (st.Page url_path in app.py; Einzelne Simulationen is the default).
 _URL_PATHS = {
     "Overview (All Events)": "",
     "IFK": "ifk",
@@ -162,7 +162,7 @@ def test_browser_back_and_forward_move_between_views(app_page, app_url, go_to_vi
 
 
 def test_map_legend_and_toggles_inside_app(app_page):
-    view = "Overview (All Events)"  # app_page opens on Simulierte Ereignisse (test_app_boots_on_overview)
+    view = "Overview (All Events)"  # app_page opens on Einzelne Simulationen (test_app_boots_on_overview)
     frame = app_page.frame_locator(f"iframe[title='{VIEWS[view][1]}']")
     frame.get_by_role("button", name="Hintergrundkarte").click(timeout=30_000)
     expect(frame.locator("#basemap-ctrl")).to_be_visible()
@@ -184,10 +184,10 @@ def test_map_legend_and_toggles_inside_app(app_page):
     assert_no_streamlit_exception(app_page)
 
 
-def test_experten_modus_toggle_and_expanders(app_page, go_to_view):
+def test_expert_modus_toggle_and_expanders(app_page, go_to_view):
     go_to_view("IFK")
     sidebar = app_page.locator("[data-testid='stSidebar']")
-    toggle = sidebar.locator("[data-testid='stCheckbox']", has_text="Experten-Modus")
+    toggle = sidebar.locator("[data-testid='stCheckbox']", has_text="Expert-Modus")
     toggle.click()
     wait_for_rerun(app_page)
     assert_no_streamlit_exception(app_page)

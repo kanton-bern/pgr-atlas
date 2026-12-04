@@ -8,7 +8,7 @@ own. An area's curve therefore lies at or above the curve of every pixel in it.
 Two steps. The job (area_job, with progress and "Abbrechen") reads gold and
 keeps one row per simulation reaching the area; those maxima hold no
 probability, so they are kept per area in a folder all sessions share. The
-curves are then computed from them in seconds, again on every Experten-Modus
+curves are then computed from them in seconds, again on every Expert-Modus
 edit.
 
 The sidebar part (render_sidebar) is drawn by app.py, outside the IFK view's
@@ -66,7 +66,7 @@ _JOB = area_job.Keys(
 )
 # The area "IFK berechnen" was clicked for; the job and the result belong to it.
 _REQUEST = f"{_PREFIX}_request"
-# The curves computed from the job's maxima, per Experten-Modus state (_ifk).
+# The curves computed from the job's maxima, per Expert-Modus state (_ifk).
 _IFK = f"{_PREFIX}_ifk"
 # This session's folder for the Rohdaten files.
 _DIR = f"{_PREFIX}_dir"
@@ -290,7 +290,7 @@ def render_sidebar():
 def _maxima_path(selection: dict) -> Path:
     """Where an area's maxima are kept (work_dirs.IFK_AREA_MAXIMA), named by
     probe-core's area_maxima_cache_key: any session asking for the same area
-    reuses them, whatever its Experten-Modus state."""
+    reuses them, whatever its Expert-Modus state."""
     key = ifk_and_raster.area_maxima_cache_key(selection)
     return work_dirs.kind_dir(work_dirs.IFK_AREA_MAXIMA) / f"{key}.parquet"
 
@@ -384,9 +384,9 @@ def _prepend_bom(path: Path):
 
 
 def _production(maxima: str, previous: dict | None) -> dict | None:
-    """The production result next to an Experten-Modus one: the previous
+    """The production result next to an Expert-Modus one: the previous
     one of the same maxima, else computed. None if it fails: it is only the
-    comparison line, so it must not take the Experten-Modus curve down."""
+    comparison line, so it must not take the Expert-Modus curve down."""
     if previous and previous["key"][0] == maxima and previous.get("production"):
         return previous["production"]
     try:
@@ -398,8 +398,8 @@ def _production(maxima: str, previous: dict | None) -> dict | None:
 
 def _compute(selection: dict, maxima: str, previous: dict | None) -> dict:
     """{'data', 'production', 'original', 'outline', 'rohdaten', 'failed'}.
-    'production' is the result without overrides, kept across Experten-Modus
-    edits; 'original' is it next to an Experten-Modus result, else None."""
+    'production' is the result without overrides, kept across Expert-Modus
+    edits; 'original' is it next to an Expert-Modus result, else None."""
     kwargs = expert_mode.override_kwargs()
     try:
         data = ifk_and_raster.compute_ifk_for_area(maxima, **kwargs)
@@ -420,7 +420,7 @@ def _compute(selection: dict, maxima: str, previous: dict | None) -> dict:
 
 def _ifk(selection: dict, maxima: str) -> dict:
     """The area's IFK result (_compute), computed once per maxima and
-    Experten-Modus state: an edit recomputes from the kept maxima."""
+    Expert-Modus state: an edit recomputes from the kept maxima."""
     key = (maxima, expert_mode.cache_signature())
     cached = st.session_state.get(_IFK)
     if cached is None or cached["key"] != key:

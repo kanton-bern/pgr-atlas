@@ -114,20 +114,20 @@ fr = "Le stockage de données (S3) est inaccessible avec les identifiants enregi
 
 [nav.overview]
 note = "The view names in the sidebar; also the title of each view. No emoji."
-de = "Simulierte Ereignisse"
-fr = "Événements simulés"
+de = "Einzelne Simulationen"
+fr = "Simulations individuelles"
 
 [nav.ifk]
-de = "IFK-Berechnung"
-fr = "Calcul CIF"
+de = "Intensität-Frequenz"
+fr = "Intensité-fréquence"
 
 [nav.raster_karten]
-de = "Raster-Karten (ad hoc)"
-fr = "Cartes raster (ad hoc)"
+de = "Benutzerdefinierte Raster"
+fr = "Rasters personnalisés"
 
 [nav.raster_derivate]
-de = "Raster-Derivate"
-fr = "Dérivés raster"
+de = "Vordefinierte Raster"
+fr = "Rasters prédéfinis"
 
 [nav.anriss]
 de = "Anriss"
@@ -212,7 +212,7 @@ de = "Gebiet auf der Karte zeichnen oder in der Seitenleiste hochladen, Paramete
 fr = "Dessiner une zone sur la carte ou la téléverser dans la barre latérale, choisir les paramètres et cliquer sur « Générer le raster »."
 
 [header.derivate_hint]
-de = "Vorberechnete Raster für den ganzen Kanton herunterladen, oder für ein Gebiet, das auf der Karte gezeichnet wird. Ohne Experten-Modus."
+de = "Vorberechnete Raster für den ganzen Kanton herunterladen, oder für ein Gebiet, das auf der Karte gezeichnet wird. Ohne Expert-Modus."
 fr = "Télécharger les rasters précalculés pour tout le canton, ou pour une zone dessinée sur la carte. Sans mode expert."
 
 [header.anriss_hint]
@@ -224,7 +224,7 @@ de = "Klick auf ein Gebäude zeigt seinen Schatten; Klick daneben (oder Shift-Kl
 fr = "Un clic sur un bâtiment affiche son ombre ; un clic à côté (ou Maj + clic) affiche les bâtiments qui ombragent ce pixel."
 
 [header.chip_expert]
-de = "Experten-Modus aktiv"
+de = "Expert-Modus aktiv"
 fr = "Mode expert actif"
 
 [header.chip_pixel]
@@ -241,10 +241,10 @@ fr = "Zone : {shape}"
 de = "Gebäude {id}"
 fr = "Bâtiment {id}"
 
-# ── Simulierte Ereignisse ───────────────────────────────────────────────────
+# ── Einzelne Simulationen ───────────────────────────────────────────────────
 
 [overview.stats_summary]
-note = "The Datenstand's one line in the Simulierte Ereignisse header. {state} is overview.stats_complete or overview.stats_incomplete."
+note = "The Datenstand's one line in the Einzelne Simulationen header. {state} is overview.stats_complete or overview.stats_incomplete."
 de = "Datenstand · {state}"
 fr = "État des données · {state}"
 
@@ -296,8 +296,8 @@ de = "Der Link enthält keine gültige Kartenansicht (z = Zoomstufe 7-19, lat/lo
 fr = "Le lien ne contient pas de vue cartographique valide (z = niveau de zoom 7-19, lat/lon dans le canton de Berne). La carte démarre avec la vue habituelle."
 
 [overview.pmtiles_missing]
-de = "Das Tileset der Karte «Simulierte Ereignisse» fehlt auf S3 (s3://{bucket}/{filename}). Die Karte zeigt deshalb keine Anrisse. Bitte den Betreiber der Anwendung informieren."
-fr = "Le jeu de tuiles de la carte « Événements simulés » est absent de S3 (s3://{bucket}/{filename}). La carte n’affiche donc aucune zone de déclenchement. Veuillez informer l’exploitant de l’application."
+de = "Das Tileset der Karte «Einzelne Simulationen» fehlt auf S3 (s3://{bucket}/{filename}). Die Karte zeigt deshalb keine Anrisse. Bitte den Betreiber der Anwendung informieren."
+fr = "Le jeu de tuiles de la carte « Simulations individuelles » est absent de S3 (s3://{bucket}/{filename}). La carte n’affiche donc aucune zone de déclenchement. Veuillez informer l’exploitant de l’application."
 
 # ── Anriss-ID suchen ────────────────────────────────────────────────────────
 
@@ -318,7 +318,7 @@ note = "The error for an Anriss-ID that doesn't exist."
 de = "Anriss {id} nicht im Manifest."
 fr = "Zone de déclenchement {id} absente du manifeste."
 
-# ── IFK-Berechnung ──────────────────────────────────────────────────────────
+# ── Intensität-Frequenz ─────────────────────────────────────────────────────
 
 [ifk.deselect]
 de = "← Pixel abwählen"
@@ -329,7 +329,7 @@ de = "Lade IFK-Daten…"
 fr = "Chargement des données CIF…"
 
 [ifk.expert_warning]
-de = "🔬 **Experten-Modus aktiv** - diese Kurven verwenden angepasste Wahrscheinlichkeiten und sind **nicht offiziell**. Die graue Linie zeigt zum Vergleich die Original-Kurve."
+de = "🔬 **Expert-Modus aktiv** - diese Kurven verwenden angepasste Wahrscheinlichkeiten und sind **nicht offiziell**. Die graue Linie zeigt zum Vergleich die Original-Kurve."
 fr = "🔬 **Mode expert actif** - ces courbes utilisent des probabilités modifiées et ne sont **pas officielles**. La ligne grise montre la courbe d’origine pour comparaison."
 
 [ifk.no_data]
@@ -349,8 +349,8 @@ de = "Kurve"
 fr = "Courbe"
 
 [ifk.series_expert]
-note = "The two curves of an Experten-Modus chart: the overridden one and the production one."
-de = "Experten-Modus"
+note = "The two curves of an Expert-Modus chart: the overridden one and the production one."
+de = "Expert-Modus"
 fr = "Mode expert"
 
 [ifk.series_original]
@@ -459,15 +459,15 @@ note = "{file_format} is CSV or Parquet."
 de = "📥 Rohdaten ({file_format}) - alle {n_ereignisse} Ereignisse für dieses Gebiet"
 fr = "📥 Données brutes ({file_format}) - les {n_ereignisse} événements de cette zone"
 
-# ── Experten-Modus ──────────────────────────────────────────────────────────
+# ── Expert-Modus ────────────────────────────────────────────────────────────
 
 [expert.toggle]
-de = "🔬 Experten-Modus"
+de = "🔬 Expert-Modus"
 fr = "🔬 Mode expert"
 
 [expert.toggle_help]
-de = 'Überschreibt probabilistische Annahmen ad-hoc für diese Sitzung (p_h/Anrissmächtigkeit, p_Ablauf/μ-ξ-τ₀, pro-Anriss-Faktoren). Wirkt auf IFK-Berechnung und Ad-Hoc Raster Karten. Nichts wird gespeichert oder in der Produktion verwendet - nur zum Testen "was wäre wenn"-Szenarien. Beta.'
-fr = "Remplace des hypothèses probabilistes de façon ad hoc pour cette session (p_h/épaisseur de déclenchement, p_Ablauf/μ-ξ-τ₀, facteurs par zone de déclenchement). Agit sur le calcul CIF et les cartes raster ad hoc. Rien n’est enregistré ni utilisé en production - uniquement pour tester des scénarios « et si ». Bêta."
+de = 'Überschreibt probabilistische Annahmen ad-hoc für diese Sitzung (p_h/Anrissmächtigkeit, p_Ablauf/μ-ξ-τ₀, pro-Anriss-Faktoren). Wirkt auf Intensität-Frequenz und Benutzerdefinierte Raster. Nichts wird gespeichert oder in der Produktion verwendet - nur zum Testen "was wäre wenn"-Szenarien. Beta.'
+fr = "Remplace des hypothèses probabilistes de façon ad hoc pour cette session (p_h/épaisseur de déclenchement, p_Ablauf/μ-ξ-τ₀, facteurs par zone de déclenchement). Agit sur Intensité-fréquence et Rasters personnalisés. Rien n’est enregistré ni utilisé en production - uniquement pour tester des scénarios « et si ». Bêta."
 
 [expert.beta_note]
 note = "{contact} is the address for feedback on the app."
@@ -537,14 +537,14 @@ de = "⚠️ Summe p_Ablauf = {total} (muss 1.0 sein - wird bis dahin ignoriert,
 fr = "⚠️ Somme p_Ablauf = {total} (doit valoir 1,0 - ignorée d’ici là, les valeurs par défaut restent actives)."
 
 [expert.anriss_heading]
-de = "**🔬 Experten-Modus: Anriss-Faktoren überschreiben** (nur für die hier beitragenden Anrisse)"
+de = "**🔬 Expert-Modus: Anriss-Faktoren überschreiben** (nur für die hier beitragenden Anrisse)"
 fr = "**🔬 Mode expert : remplacer les facteurs des zones de déclenchement** (uniquement pour les zones contributrices ici)"
 
 [expert.config_download]
 de = "📥 Wahrscheinlichkeiten/Raten"
 fr = "📥 Probabilités/taux"
 
-# ── Raster-Karten (ad hoc) ──────────────────────────────────────────────────
+# ── Benutzerdefinierte Raster ───────────────────────────────────────────────
 
 [raster.mode]
 de = "Modus"
@@ -589,7 +589,7 @@ fr = "Aucun pixel ne remplit les critères choisis dans cette zone - aucun raste
 
 [raster.expert_warning]
 note = "{contact} is the address for feedback on the app."
-de = "🔬 **Experten-Modus aktiv (Beta)** - dieses Raster verwendet angepasste Wahrscheinlichkeiten und ist **nicht offiziell** (siehe GeoTIFF-Tags). Feedback an {contact}."
+de = "🔬 **Expert-Modus aktiv (Beta)** - dieses Raster verwendet angepasste Wahrscheinlichkeiten und ist **nicht offiziell** (siehe GeoTIFF-Tags). Feedback an {contact}."
 fr = "🔬 **Mode expert actif (bêta)** - ce raster utilise des probabilités modifiées et n’est **pas officiel** (voir les balises GeoTIFF). Commentaires à {contact}."
 
 [raster.aborted]
@@ -657,7 +657,7 @@ fr = "{variable} pour une période de retour de {return_period} ans"
 de = "Pixelwerte beim Überfahren nur bis {cap} Pixel (dieses Gebiet: {pixels} Pixel)."
 fr = "Valeurs des pixels au survol seulement jusqu’à {cap} pixels (cette zone : {pixels} pixels)."
 
-# ── Raster-Derivate ─────────────────────────────────────────────────────────
+# ── Vordefinierte Raster ────────────────────────────────────────────────────
 
 [derivate.metric_select]
 de = "Anzeige auf der Karte"
@@ -784,17 +784,17 @@ de = "Mindest-Anrissmächtigkeit"
 fr = "Épaisseur de déclenchement minimale"
 
 [derivate.band_help.return_period]
-note = "{raster_karten} is the name of the Raster-Karten view (nav.raster_karten)."
+note = "{raster_karten} is the name of the Benutzerdefinierte Raster view (nav.raster_karten)."
 de = "Ab welchem Wert der Variable ein Ereignis am Pixel zählt (≥). Die Karte zeigt, wie viele Jahre es im Mittel dauert, bis dieser Wert erreicht wird. Nur die vorberechneten Werte stehen zur Auswahl; für beliebige Werte {raster_karten} verwenden."
 fr = "À partir de quelle valeur de la variable un événement compte au pixel (≥). La carte montre combien d’années il faut en moyenne pour atteindre cette valeur. Seules les valeurs précalculées sont proposées ; pour des valeurs libres, utiliser {raster_karten}."
 
 [derivate.band_help.hit_rate]
-note = "{raster_karten} is the name of the Raster-Karten view (nav.raster_karten)."
+note = "{raster_karten} is the name of the Benutzerdefinierte Raster view (nav.raster_karten)."
 de = "Ab welchem Wert der Variable ein Ereignis am Pixel zählt (≥). Die Karte zeigt, wie viele solche Ereignisse pro Jahr zu erwarten sind. Nur die vorberechneten Werte stehen zur Auswahl; für beliebige Werte {raster_karten} verwenden."
 fr = "À partir de quelle valeur de la variable un événement compte au pixel (≥). La carte montre combien de tels événements sont attendus par an. Seules les valeurs précalculées sont proposées ; pour des valeurs libres, utiliser {raster_karten}."
 
 [derivate.band_help.intensity]
-note = "{raster_karten} is the name of the Raster-Karten view (nav.raster_karten)."
+note = "{raster_karten} is the name of the Benutzerdefinierte Raster view (nav.raster_karten)."
 de = "Für welche Wiederkehrperiode die Intensität gezeigt wird: der Wert, der am Pixel im Mittel einmal in so vielen Jahren erreicht oder überschritten wird. Nur die vorberechneten Werte stehen zur Auswahl; für beliebige Werte {raster_karten} verwenden."
 fr = "Pour quelle période de retour l’intensité est affichée : la valeur atteinte ou dépassée au pixel, en moyenne, une fois en autant d’années. Seules les valeurs précalculées sont proposées ; pour des valeurs libres, utiliser {raster_karten}."
 
@@ -930,7 +930,7 @@ note = 'One band of a canton file; several are joined with " · ".'
 de = "Band {index}: {label}"
 fr = "Bande {index} : {label}"
 
-# ── Legende der Raster-Derivate ─────────────────────────────────────────────
+# ── Legende der Vordefinierten Raster ───────────────────────────────────────
 
 [legend.title]
 note = 'e.g. "Fliesstiefe ≥ 0.5 m, Wiederkehrperiode".'
@@ -1527,7 +1527,7 @@ fr = "📥 Télécharger le masque (canton) (GeoTIFF)"
 de = "Die Maske «Im Schatten (Kanton)» mit der gewählten Reichweite, Variante und Mindest-Fliesstiefe, für den ganzen Kanton (5 m-Raster, LV95, wenige MB). Ein Pixel ist im Schatten, sobald mindestens eine Simulation ihn abschattet: über alle Parametersätze (z. B. beide μ-Werte) hinweg, unabhängig von der «Simulation des Gebäudes»."
 fr = "Le masque « À l’ombre (canton) » avec la portée, la variante et la hauteur d’écoulement minimale choisies, pour tout le canton (raster de 5 m, LV95, quelques MB). Un pixel est à l’ombre dès qu’au moins une simulation l’ombrage : sur tous les jeux de paramètres (p. ex. les deux valeurs de μ), indépendamment de la « Simulation du bâtiment »."
 
-# ── Gebiet (Raster-Karten und Raster-Derivate) ──────────────────────────────
+# ── Gebiet (Benutzerdefinierte und Vordefinierte Raster) ────────────────────
 
 [area.heading]
 de = "Gebiet"
@@ -2049,7 +2049,7 @@ de = "Anriss öffnen ↗"
 fr = "Ouvrir la zone de déclenchement ↗"
 
 [map.area_classes.area_classes_all]
-note = "Link-styled button next to the size-class filter's title in the Simulierte Ereignisse and IFK maps; ticks every class."
+note = "Link-styled button next to the size-class filter's title in the Einzelne Simulationen and IFK maps; ticks every class."
 de = "Alle"
 fr = "Toutes"
 
@@ -2069,7 +2069,7 @@ de = "Alle Grössenklassen ausblenden"
 fr = "Masquer toutes les classes de taille"
 
 [map.overview.area]
-note = "Title of the size-class filter in the Simulierte Ereignisse map's legend."
+note = "Title of the size-class filter in the Einzelne Simulationen map's legend."
 de = "Fläche"
 fr = "Surface"
 
@@ -2164,12 +2164,12 @@ de = "Pixel"
 fr = "Pixels"
 
 [map.raster.raster_layer]
-note = "Map layer name in the layer box: the raster of a Raster-Karten job or the Raster-Derivate preview."
+note = "Map layer name in the layer box: the raster of a Benutzerdefinierte Raster job or the Vordefinierte Raster preview."
 de = "Raster"
 fr = "Raster"
 
 [map.raster.var_switch_title]
-note = "Title of the variable switch on the Raster-Karten map."
+note = "Title of the variable switch on the Benutzerdefinierte Raster map."
 de = "📊 Ebene anzeigen"
 fr = "📊 Afficher la couche"
 

@@ -94,7 +94,7 @@ def test_each_view_has_one_h1_and_marks_its_nav_link(page, app_url, view):
     assert _style(current.locator("p"), "font-weight", "color") == ["500", "rgb(0, 0, 0)"]
     # The other links are plain: no bar, normal weight.
     other = nav_link(
-        page, "Simulierte Ereignisse" if view != "Overview (All Events)" else "IFK-Berechnung"
+        page, "Einzelne Simulationen" if view != "Overview (All Events)" else "Intensität-Frequenz"
     )
     assert _style(other, "border-left-color")[0] == "rgba(0, 0, 0, 0)"
     # Every row, active or not, sits on a Line Grey rule.
@@ -124,12 +124,12 @@ def test_page_uses_roboto_from_the_app(app_page):
 def test_keyboard_focus_is_visible(page, app_url):
     """A link focused by keyboard gets the black 2 px outline."""
     page.goto(app_url)
-    first_nav = nav_link(page, "Simulierte Ereignisse")
-    first_nav.wait_for(timeout=300_000)
-    first_nav.focus()
+    nav = nav_link(page, "Intensität-Frequenz")
+    nav.wait_for(timeout=300_000)
+    nav.focus()
     page.keyboard.press("Tab")
     focused = page.locator("a:focus-visible")
-    expect(focused).to_have_text("IFK-Berechnung")
+    expect(focused).to_have_text("Vordefinierte Raster")
     assert _style(focused, "outline-style", "outline-width", "outline-color") == [
         "solid",
         "2px",
@@ -137,8 +137,8 @@ def test_keyboard_focus_is_visible(page, app_url):
     ]
 
 
-def test_experten_modus_keeps_the_sidebar_width(page, app_url):
-    """The sidebar stays 300 px with Experten-Modus on and its editors open; the
+def test_expert_modus_keeps_the_sidebar_width(page, app_url):
+    """The sidebar stays 300 px with Expert-Modus on and its editors open; the
     links and buttons fill it and the p_Ablauf buttons show their whole label."""
     page.goto(f"{app_url}/raster-karten")
     sidebar = page.locator("[data-testid='stSidebar']")
@@ -162,7 +162,7 @@ def test_experten_modus_keeps_the_sidebar_width(page, app_url):
         "return el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); }"
     )
     for element in (
-        nav_link(page, "IFK-Berechnung"),
+        nav_link(page, "Intensität-Frequenz"),
         sidebar.locator(".st-key-_raster_submit_btn button"),
     ):
         assert element.evaluate("el => el.getBoundingClientRect().width") == pytest.approx(

@@ -576,7 +576,7 @@ def _sidebar(id_anriss) -> _Loaded:
 
 def _back_button(pages: Mapping[str, StreamlitPage]):
     """ "Anriss abwählen" goes back to the view the Anriss was opened from
-    (_return_view, set by its click handler), else to Simulierte Ereignisse (e.g. after
+    (_return_view, set by its click handler), else to Einzelne Simulationen (e.g. after
     the Anriss-ID lookup). That view restores its map as it was at the click
     (pan/zoom, Anrissfläche filter, the Anriss highlighted), and the URL gets
     that view's link. A static label with a back arrow, not "Zurück zu
@@ -884,7 +884,7 @@ def render(pages: Mapping[str, StreamlitPage], servers: dict, link_error: str | 
     if link_error:
         st.error(link_error)
     if id_anriss is None:
-        # Only after a bad link: without one, app.py opens Simulierte Ereignisse instead.
+        # Only after a bad link: without one, app.py opens Einzelne Simulationen instead.
         # The sidebar's "Anriss öffnen" (app.py) picks another one.
         return
     _main(_sidebar(id_anriss), pages, servers)

@@ -1,5 +1,5 @@
 """The IFK charts: one curve per variable (a pixel's or an area's), in
-Experten-Modus with the production curve in grey behind it, and its CSV and
+Expert-Modus with the production curve in grey behind it, and its CSV and
 PNG downloads."""
 
 import json
@@ -12,7 +12,7 @@ import ifk_export
 import ui_text
 from raster_overlay import VARIABLE_UNITS
 
-# The curve's colour (Vega-Lite's default mark colour) and, in Experten-Modus,
+# The curve's colour (Vega-Lite's default mark colour) and, in Expert-Modus,
 # the grey dashed production curve behind it.
 _CURVE_COLOR = "#4c78a8"
 _ORIGINAL_COLOR = "#9E9E9E"
@@ -99,8 +99,8 @@ def curve(df, var, file_stem: str, original=None):
         var: 'depth', 'velocity' or 'pressure'.
         file_stem: the downloads' file name without extension.
         original: the production curve of the same pixel or area, drawn in
-            grey behind an Experten-Modus curve and added to its CSV; None
-            without Experten-Modus.
+            grey behind an Expert-Modus curve and added to its CSV; None
+            without Expert-Modus.
     """
     # One bordered card per variable (app.css styles .st-key-ifk_curve_card_*),
     # so the two download buttons belong visibly to the chart above them.
@@ -113,7 +113,7 @@ def curve(df, var, file_stem: str, original=None):
             original = None
             chart = _curve_line(df, var, None)
         else:
-            # The original is the first layer, so the Experten-Modus curve is
+            # The original is the first layer, so the Expert-Modus curve is
             # drawn over it where the two overlap.
             chart = alt.layer(
                 _curve_line(original, var, "original"),
