@@ -5,7 +5,7 @@ rerun that keep the viewport."""
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import map_view, seed_shared_view, shared_view, wait_for_shared_zoom
+from .conftest import SHARED_VIEW, map_view, seed_shared_view, shared_view, wait_for_shared_zoom
 
 pytestmark = pytest.mark.components
 
@@ -302,8 +302,18 @@ def test_variable_switch_sends_pick_and_follows_server(anriss):
 def test_opens_framed_on_its_anriss_over_the_shared_view(page, open_component):
     seed_shared_view(page)
     comp = open_component("anriss_map", **_args())
-    center = comp.page.evaluate("window.__testMap.getCenter().toArray()")
-    assert center == pytest.approx([7.6075, 46.605], abs=1e-3)
+    page = comp.page
+    page.wait_for_function("!window.__testMap.isMoving()")
+    # Inset by ~10 m: without panels in the way, the bounds sit on the map's edge.
+    inset = 1e-4
+    (south, west), (north, east) = _BOUNDS
+    shows_bounds = page.evaluate(
+        "([w, s, e, n]) => { const view = window.__testMap.getBounds();"
+        " return view.contains([w, s]) && view.contains([e, n]); }",
+        [west + inset, south + inset, east - inset, north - inset],
+    )
+    assert shows_bounds
+    assert map_view(page) != pytest.approx(SHARED_VIEW, abs=1e-3)
 
 
 def test_shares_only_the_moves_the_user_makes(anriss):
