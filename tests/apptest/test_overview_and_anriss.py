@@ -285,6 +285,23 @@ def slow_hull(monkeypatch):
     gate.set()
 
 
+def test_an_anriss_opens_on_the_default_scenario_with_the_umhuellende_off():
+    """μ 0.15, ξ 400, τ₀ 1000 where the Anriss has them (a client request),
+    else the smallest value; A and h start at their smallest."""
+    at = run_view(ANRISS_VIEW, selected_id_anriss=ANRISS_ID)
+    for name, preferred in (("mu", 0.15), ("xsi", 400), ("tau0", 1000)):
+        box = at.sidebar.selectbox(key=f"{name}_{ANRISS_ID}")
+        values = [float(option.replace(",", ".")) for option in box.options]
+        if any(abs(value - preferred) < 1e-6 for value in values):
+            assert float(box.value) == pytest.approx(preferred), name
+        else:
+            assert float(box.value) == pytest.approx(values[0]), name
+    for name in ("area", "h"):
+        box = at.sidebar.selectbox(key=f"{name}_{ANRISS_ID}")
+        assert box.index == 0, name
+    assert _hull_overlay(at)["visible"] is False
+
+
 def test_the_page_does_not_wait_for_the_hull(slow_hull):
     at = run_view(ANRISS_VIEW, selected_id_anriss=ANRISS_ID)
     assert int(at.metric[2].value) > 0

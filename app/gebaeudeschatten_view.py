@@ -5,8 +5,9 @@ Two ways in, both on one map, one at a time (the last click wins, the other
 selection is dropped):
   - a building (map click or ID): its own pixels (own_building_mask = 1), its
     neighbour ring (= 2), its footprint, and every pixel its simulations reach,
-    coloured by Fliesstiefe where the pixel counts under the chosen variant and
-    grey where the variant excludes it (the reason is in the hover text);
+    coloured by Fliesstiefe where the pixel counts under the offered variant
+    (VARIANT) and grey where the variant excludes it (the reason is in the
+    hover text);
   - a pixel (click next to a building, or Shift-click): every building whose
     simulations reach it, whether each counts there, and those buildings' own
     pixels, rings and footprints as outlines.
@@ -44,11 +45,16 @@ VIEW_MODE = "Gebäudeschatten"
 
 logger = logging.getLogger(__name__)
 
-# 1 cm filters numerical traces at the flow's edge; 10 cm is where low intensity typically starts.
-DEFAULT_MIN_DEPTH = 1
-# Tightest reach first; 50 m is the default.
-REACH_OPTIONS = sorted(gs.REACHES_M)
+# What PGR-Atlas offers of the lake's masks (a client request): the reaches
+# 25 and 50 m (default 50 m), the variant without the building's own pixels and
+# its ring, from 10 cm Fliesstiefe (where low intensity typically starts). The
+# lake keeps the other reaches, variants and depths.
+REACH_OPTIONS = (25, 50)
 DEFAULT_REACH = 50
+VARIANT = "shadowing_building_surrounding"
+MIN_DEPTH = 10
+assert set(REACH_OPTIONS) <= set(gs.REACHES_M)
+assert VARIANT in gs.VARIANTS and MIN_DEPTH in gs.MIN_DEPTHS_CM
 # Which reason explains a pixel when several of its rows are excluded:
 # the structural ones (same for every simulation) before the depth one.
 _REASON_ORDER = [
@@ -295,8 +301,6 @@ def _cells_geojson(cells: pd.DataFrame):
 def _init_state():
     defaults = {
         "gs_reach": DEFAULT_REACH,
-        "gs_variant": "shadowing_building_surrounding",
-        "gs_min_depth": DEFAULT_MIN_DEPTH,
         "gs_building": None,
         "gs_pixel": None,
         "gs_click_nonce": None,
@@ -334,23 +338,7 @@ def render_sidebar():
         format_func=_reach_label,
         help=ui_text.t("gs.reach_select_help"),
     )
-    st.sidebar.radio(
-        ui_text.t("gs.variant_select"),
-        gs.VARIANTS,
-        key=language.translated_options("gs_variant"),
-        format_func=_variant_label,
-        help=ui_text.t("gs.variant_select_help"),
-    )
-    st.sidebar.radio(
-        ui_text.t("gs.min_depth_select"),
-        gs.MIN_DEPTHS_CM,
-        key=language.translated_options("gs_min_depth"),
-        format_func=ui_text.gs_min_depth_option,
-        help=ui_text.t("gs.min_depth_select_help"),
-    )
-    st.sidebar.caption(
-        ui_text.gs_variant_help(st.session_state.gs_variant, st.session_state.gs_min_depth)
-    )
+    st.sidebar.caption(ui_text.gs_variant_help(VARIANT, MIN_DEPTH))
     with st.sidebar.form("gs_building_form", border=False):
         typed = st.number_input(
             ui_text.t("gs.building_input"),
@@ -376,9 +364,7 @@ def render_sidebar():
 def _mask_link(bbox_server):
     """The canton mask the map shows, as a GeoTIFF passed through from S3 by
     derivate_bbox_server's /canton route."""
-    partition = (
-        f"{st.session_state.gs_variant}_{st.session_state.gs_reach}_{st.session_state.gs_min_depth}"
-    )
+    partition = f"{VARIANT}_{st.session_state.gs_reach}_{MIN_DEPTH}"
     with st.sidebar:
         download_link_button(
             ui_text.t("gs.mask_download"),
@@ -532,11 +518,7 @@ def render(servers: dict, bbox_server: dict):
     # the map would remount it.
     page_header(ui_text.t("nav.gebaeudeschatten"), ui_text.t("header.gs_hint"), _chips())
     _mask_link(bbox_server)
-    reach, variant, min_depth = (
-        st.session_state.gs_reach,
-        st.session_state.gs_variant,
-        st.session_state.gs_min_depth,
-    )
+    reach, variant, min_depth = _settings()
     message = st.empty()  # unconditional, so a message never remounts the map below it
     building_rows, building_pixels = _load_building(reach, variant, min_depth, message)
     pixel_buildings, pixel_footprints = _load_pixel(reach, variant, min_depth)
@@ -598,18 +580,12 @@ def _render_details(building_rows, building_pixels, pixel_buildings, min_depth):
     elif st.session_state.gs_pixel is not None:
         _pixel_details(pixel_buildings, min_depth)
     with st.expander(ui_text.t("gs.variants_expander")):
-        st.markdown(
-            "\n".join(
-                f"- **{_variant_label(each_variant)}**: "
-                f"{ui_text.gs_variant_help(each_variant, min_depth)}"
-                for each_variant in gs.VARIANTS
-            )
-        )
+        st.markdown(f"**{_variant_label(VARIANT)}**: {ui_text.gs_variant_help(VARIANT, min_depth)}")
         st.markdown(ui_text.t("gs.variants_rules"))
 
 
 def _settings():
-    return st.session_state.gs_reach, st.session_state.gs_variant, st.session_state.gs_min_depth
+    return st.session_state.gs_reach, VARIANT, MIN_DEPTH
 
 
 def _building_details(building_rows, building_pixels, min_depth):
@@ -621,16 +597,12 @@ def _building_details(building_rows, building_pixels, min_depth):
     sims_column.metric(ui_text.t("gs.metric_sims"), len(simulations))
     own_column.metric(ui_text.t("gs.metric_own"), int((all_pixels.own_building_mask == 1).sum()))
     ring_column.metric(ui_text.t("gs.metric_ring"), int((all_pixels.own_building_mask == 2).sum()))
-    summary = []
-    for each_variant in gs.VARIANTS:
-        status = _pixel_status(building_rows, each_variant, min_depth)
-        summary.append(
-            {
-                ui_text.t("gs.col_variant"): _variant_label(each_variant),
-                ui_text.t("gs.col_shadowed"): int(status.counts.sum()),
-                ui_text.t("gs.col_excluded"): int((~status.counts).sum()),
-            }
-        )
+    status = _pixel_status(building_rows, VARIANT, min_depth)
+    summary = {
+        ui_text.t("gs.col_variant"): [_variant_label(VARIANT)],
+        ui_text.t("gs.col_shadowed"): [int(status.counts.sum())],
+        ui_text.t("gs.col_excluded"): [int((~status.counts).sum())],
+    }
     st.dataframe(pd.DataFrame(summary), hide_index=True, width="stretch")
     reasons = (
         building_pixels.loc[~building_pixels.counts, "reason"]
@@ -710,7 +682,7 @@ def _pixel_details(pixel_buildings, min_depth):
         ui_text.gs_pixel_summary(
             int(pixel_buildings.counts.sum()),
             len(pixel_buildings),
-            _variant_label(st.session_state.gs_variant),
+            _variant_label(VARIANT),
             min_depth,
         )
     )

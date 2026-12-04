@@ -8,7 +8,7 @@
 // latest is applied on 'load'.
 
 import * as maplibregl from "maplibre-gl";
-import type { Map as MapLibreMap } from "maplibre-gl";
+import type { Map as MapLibreMap, PaddingOptions } from "maplibre-gl";
 
 import { ANRISS_LABELS, type AnrissArgs, type VariableValue } from "@/anriss_map/args";
 import { showValueLegend, showVariableButtons } from "@/anriss_map/panels";
@@ -64,6 +64,59 @@ function createMap(args: AnrissArgs, texts: AnrissTexts): MapLibreMap {
     map.resize();
   }).observe(map.getContainer());
   return map;
+}
+
+/** Space between the Anriss and a panel, in CSS pixels. */
+const PANEL_MARGIN = 24;
+
+/** How far the boxes reach into the map: from its left edge, or up from its bottom. */
+function panelExtent(boxes: Element[], map: DOMRect, side: "right" | "top"): number {
+  const shown = boxes
+    .map((box) => box.getBoundingClientRect())
+    .filter((box) => box.width > 0 && box.height > 0);
+  if (shown.length === 0) return 0;
+  return side === "right"
+    ? Math.max(...shown.map((box) => box.right)) - map.left
+    : map.bottom - Math.min(...shown.map((box) => box.top));
+}
+
+const element = (id: string): Element[] => {
+  const found = document.getElementById(id);
+  return found ? [found] : [];
+};
+
+/**
+ * Padding that keeps the framed Anriss clear of the panels over the map: the
+ * variable and layer boxes on the left, the value legend at the bottom, the
+ * map tools on the right. On a small map each side takes at most a third.
+ */
+function panelPadding(map: MapLibreMap): PaddingOptions {
+  const container = map.getContainer().getBoundingClientRect();
+  const side = (extent: number, size: number) =>
+    Math.min(Math.max(extent, 0) + PANEL_MARGIN, size / 3);
+  const tools = document.getElementById("map-tools")?.getBoundingClientRect();
+  return {
+    // #tl-stack spans the map; its boxes are what covers it.
+    left: side(
+      panelExtent([...(document.getElementById("tl-stack")?.children ?? [])], container, "right"),
+      container.width,
+    ),
+    right: side(tools ? container.right - tools.left : 0, container.width),
+    bottom: side(panelExtent(element("value-legend"), container, "top"), container.height),
+    top: side(0, container.height),
+  };
+}
+
+/** Frames the Anriss again once the panels are drawn, so none of them covers it. */
+function frameClearOfPanels(map: MapLibreMap, args: AnrissArgs): void {
+  const [[latMin, lonMin], [latMax, lonMax]] = args.bounds;
+  map.fitBounds(
+    [
+      [lonMin, latMin],
+      [lonMax, latMax],
+    ],
+    { padding: panelPadding(map), duration: 0 },
+  );
 }
 
 function outlineSwatch(ov: OutlineOverlay): HTMLElement {
@@ -153,6 +206,7 @@ export function initAnrissMap(
     parts = addLayers(map);
     wireHover(map, parts, texts);
     applyRender(map, parts, latest, bridge);
+    frameClearOfPanels(map, latest);
   });
 
   return (args) => {

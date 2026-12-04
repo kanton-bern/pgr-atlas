@@ -216,8 +216,8 @@ de = "Vorberechnete Raster für den ganzen Kanton herunterladen, oder für ein G
 fr = "Télécharger les rasters précalculés pour tout le canton, ou pour une zone dessinée sur la carte. Sans mode expert."
 
 [header.anriss_hint]
-de = "Szenario in der Seitenleiste wählen; die Karte zeigt seine Pixel und die Umhüllende aller Szenarien."
-fr = "Choisir un scénario dans la barre latérale ; la carte affiche ses pixels et l’enveloppe de tous les scénarios."
+de = "Szenario in der Seitenleiste wählen; die Karte zeigt seine Pixel. Die Umhüllende aller Szenarien lässt sich unter «Layer» einblenden."
+fr = "Choisir un scénario dans la barre latérale ; la carte affiche ses pixels. L’enveloppe de tous les scénarios s’affiche sous « Couches »."
 
 [header.gs_hint]
 de = "Klick auf ein Gebäude zeigt seinen Schatten; Klick daneben (oder Shift-Klick) zeigt, welche Gebäude diesen Pixel abschatten."
@@ -1249,16 +1249,8 @@ de = "Reichweite"
 fr = "Portée"
 
 [gs.reach_select_help]
-de = "Für jede Reichweite gibt es eine eigene Maske: die ganze Simulation, oder auf 100, 50 bzw. 25 m ab dem Rand der Freisetzungsfläche beschnitten."
-fr = "Chaque portée a son propre masque : la simulation entière, ou tronquée à 100, 50 ou 25 m du bord de la surface de libération."
-
-[gs.reach.800]
-de = "800 m (ganze Simulation)"
-fr = "800 m (simulation entière)"
-
-[gs.reach.100]
-de = "100 m"
-fr = "100 m"
+de = "Für jede Reichweite gibt es eine eigene Maske: die Simulation, auf 25 bzw. 50 m ab dem Rand der Freisetzungsfläche begrenzt."
+fr = "Chaque portée a son propre masque : la simulation, limitée à 25 ou 50 m du bord de la surface de libération."
 
 [gs.reach.50]
 de = "50 m"
@@ -1268,58 +1260,25 @@ fr = "50 m"
 de = "25 m"
 fr = "25 m"
 
-[gs.variant_select]
-de = "Variante der Abschattung"
-fr = "Variante d’ombrage"
-
-[gs.variant_select_help]
-de = "Welche Simulationspixel als «abgeschattet» zählen. Die Karte zeigt die Maske dieser Variante; ausgeschlossene Pixel eines gewählten Gebäudes sind grau."
-fr = "Les pixels de simulation qui comptent comme « ombragés ». La carte montre le masque de cette variante ; les pixels exclus d’un bâtiment choisi sont en gris."
-
-[gs.variant.raw]
-de = "Roh: jede Simulation"
-fr = "Brut : chaque simulation"
-
-[gs.variant.shadowing_building]
-de = "Ohne eigenes Gebäude"
-fr = "Sans le bâtiment lui-même"
-
 [gs.variant.shadowing_building_surrounding]
 de = "Ohne eigenes Gebäude und Umgebung"
 fr = "Sans le bâtiment et ses abords"
 
-[gs.variant_help.raw]
-note = 'Explains the selected variant; {min_depth} is the Mindest-Fliesstiefe, e.g. "0.10 m".'
-de = "Ein Pixel ist abgeschattet, sobald eine Simulation dort mindestens {min_depth} Fliesstiefe erreicht."
-fr = "Un pixel est ombragé dès qu’une simulation y atteint au moins {min_depth} de hauteur d’écoulement."
-
-[gs.variant_help.shadowing_building]
-de = "Wie Roh (ab {min_depth}), aber die Pixel im eigenen Gebäude (Maske 1) zählen für dieses Gebäude nicht. Die Nachbarpixel (Maske 2) zählen, weil der Fluss dort das Gebäude verlässt."
-fr = "Comme Brut (à partir de {min_depth}), mais les pixels du bâtiment lui-même (masque 1) ne comptent pas pour ce bâtiment. Les pixels voisins (masque 2) comptent, car l’écoulement y quitte le bâtiment."
-
 [gs.variant_help.shadowing_building_surrounding]
-de = "Zählt nur Pixel ausserhalb des eigenen Gebäudes und seines Nachbarrings, ab {min_depth}. Bei Gebäuden ohne eigenen Rasterpunkt (zu klein) zählt auch der Ring um ihr Ersatzpixel nicht."
-fr = "Ne compte que les pixels en dehors du bâtiment lui-même et de son anneau voisin, à partir de {min_depth}. Pour les bâtiments sans point de raster propre (trop petits), l’anneau autour de leur pixel de remplacement ne compte pas non plus."
-
-[gs.min_depth_select]
-de = "Mindest-Fliesstiefe"
-fr = "Hauteur d’écoulement minimale"
-
-[gs.min_depth_select_help]
-de = "Ab welcher Fliesstiefe eine Simulation einen Pixel abschattet. Für jede Mindesttiefe gibt es eine eigene Maske."
-fr = "À partir de quelle hauteur d’écoulement une simulation ombrage un pixel. Chaque hauteur minimale a son propre masque."
+de = "Als abgeschattet zählt ein Pixel, den die Simulation ausgehend vom Gebäude mit mindestens {min_depth} Fliesstiefe erreicht. Nicht mitgezählt werden die Pixel des Gebäudes selbst und die direkt angrenzenden Pixel (ein 5 m breiter Ring ums Gebäude). Ist ein Gebäude zu klein für einen eigenen Pixel, gilt das für den Ersatzpixel, an dem es simuliert wurde, und den Ring darum."
+fr = "Un pixel compte comme ombragé si la simulation à partir du bâtiment l’atteint avec une hauteur d’écoulement d’au moins {min_depth}. Les pixels du bâtiment lui-même et les pixels directement voisins (un anneau de 5 m autour du bâtiment) ne comptent pas. Si un bâtiment est trop petit pour avoir son propre pixel, cela vaut pour le pixel de remplacement où il a été simulé et pour l’anneau qui l’entoure."
 
 [gs.simulation]
-de = "Simulation des Gebäudes"
-fr = "Simulation du bâtiment"
+de = "Simulation ausgehend von einem Gebäude"
+fr = "Simulation à partir d’un bâtiment"
 
 [gs.simulation_help]
 de = "Nur für das gewählte Gebäude: seine Pixel für einen Parametersatz statt des Maximums über alle. Die Maske «Im Schatten (Kanton)» und ihr Download umfassen immer alle Simulationen."
 fr = "Uniquement pour le bâtiment choisi : ses pixels pour un jeu de paramètres au lieu du maximum sur tous. Le masque « À l’ombre (canton) » et son téléchargement incluent toujours toutes les simulations."
 
 [gs.variants_expander]
-de = "Wie die Varianten entstehen"
-fr = "Comment naissent les variantes"
+de = "Wie die Abschattung bestimmt wird"
+fr = "Comment l’ombrage est déterminé"
 
 [gs.variants_rules]
 de = "Jeder Datensatz ist eine Simulation eines Gebäudes (Anrissmächtigkeit = 0.5 m, μ = 0.025 oder 0.05, ξ = 100, τ₀ = 0) an einem Pixel. Die Regeln werden pro Gebäude angewendet: ein Pixel, der für sein eigenes Gebäude nicht zählt, kann trotzdem abgeschattet sein, weil ein anderes Gebäude ihn erreicht. Die Karte zeigt die Maske, die aus genau diesen Regeln gebaut ist."
@@ -1504,8 +1463,8 @@ de = "📥 Rohdaten des Gebäudes herunterladen (CSV)"
 fr = "📥 Télécharger les données brutes du bâtiment (CSV)"
 
 [gs.building_csv_help]
-de = "Eine Zeile pro Simulation und Pixel, mit Fliesstiefe [m], Fliessgeschwindigkeit [m/s], Druck [kN/m²] und Maske (1 = Gebäudepixel, 2 = Nachbarpixel, 0 = übrige); «zählt» und «Grund» gelten für die gewählte Variante und Mindest-Fliesstiefe."
-fr = "Une ligne par simulation et pixel, avec hauteur d’écoulement [m], vitesse d’écoulement [m/s], pression [kN/m²] et masque (1 = pixel de bâtiment, 2 = pixel voisin, 0 = autres) ; « compte » et « Motif » valent pour la variante et la hauteur d’écoulement minimale choisies."
+de = "Eine Zeile pro Simulation und Pixel, mit Fliesstiefe [m], Fliessgeschwindigkeit [m/s], Druck [kN/m²] und Maske (1 = Gebäudepixel, 2 = Nachbarpixel, 0 = übrige); «zählt» und «Grund» gelten für die verwendete Variante und Mindest-Fliesstiefe."
+fr = "Une ligne par simulation et pixel, avec hauteur d’écoulement [m], vitesse d’écoulement [m/s], pression [kN/m²] et masque (1 = pixel de bâtiment, 2 = pixel voisin, 0 = autres) ; « compte » et « Motif » valent pour la variante et la hauteur d’écoulement minimale utilisées."
 
 [gs.pixel_csv]
 de = "📥 Tabelle herunterladen (CSV)"
@@ -1516,16 +1475,16 @@ de = "📥 Pixel des Gebäudes herunterladen (GeoTIFF)"
 fr = "📥 Télécharger les pixels du bâtiment (GeoTIFF)"
 
 [gs.building_tif_help]
-de = "Was die Karte zeigt, als Raster (LV95, 5 m) mit vier Bändern: Maske (1 = Gebäudepixel, 2 = Nachbarpixel, 0 = übrige), abgeschattet (1 = zählt, 0 = ausgeschlossen, für die gewählte Variante und Mindest-Fliesstiefe), Fliesstiefe max [m] und Anzahl Simulationen. Pixel, die keine Simulation erreicht, sind NoData."
-fr = "Ce que montre la carte, sous forme de raster (LV95, 5 m) à quatre bandes : masque (1 = pixel de bâtiment, 2 = pixel voisin, 0 = autres), ombragé (1 = compte, 0 = exclu, pour la variante et la hauteur d’écoulement minimale choisies), hauteur d’écoulement max [m] et nombre de simulations. Les pixels qu’aucune simulation n’atteint sont NoData."
+de = "Was die Karte zeigt, als Raster (LV95, 5 m) mit vier Bändern: Maske (1 = Gebäudepixel, 2 = Nachbarpixel, 0 = übrige), abgeschattet (1 = zählt, 0 = ausgeschlossen, für die verwendete Variante und Mindest-Fliesstiefe), Fliesstiefe max [m] und Anzahl Simulationen. Pixel, die keine Simulation erreicht, sind NoData."
+fr = "Ce que montre la carte, sous forme de raster (LV95, 5 m) à quatre bandes : masque (1 = pixel de bâtiment, 2 = pixel voisin, 0 = autres), ombragé (1 = compte, 0 = exclu, pour la variante et la hauteur d’écoulement minimale utilisées), hauteur d’écoulement max [m] et nombre de simulations. Les pixels qu’aucune simulation n’atteint sont NoData."
 
 [gs.mask_download]
 de = "📥 Maske (Kanton) herunterladen (GeoTIFF)"
 fr = "📥 Télécharger le masque (canton) (GeoTIFF)"
 
 [gs.mask_download_help]
-de = "Die Maske «Im Schatten (Kanton)» mit der gewählten Reichweite, Variante und Mindest-Fliesstiefe, für den ganzen Kanton (5 m-Raster, LV95, wenige MB). Ein Pixel ist im Schatten, sobald mindestens eine Simulation ihn abschattet: über alle Parametersätze (z. B. beide μ-Werte) hinweg, unabhängig von der «Simulation des Gebäudes»."
-fr = "Le masque « À l’ombre (canton) » avec la portée, la variante et la hauteur d’écoulement minimale choisies, pour tout le canton (raster de 5 m, LV95, quelques MB). Un pixel est à l’ombre dès qu’au moins une simulation l’ombrage : sur tous les jeux de paramètres (p. ex. les deux valeurs de μ), indépendamment de la « Simulation du bâtiment »."
+de = "Die Maske «Im Schatten (Kanton)» mit der gewählten Reichweite und der verwendeten Variante und Mindest-Fliesstiefe, für den ganzen Kanton (5 m-Raster, LV95, wenige MB). Ein Pixel ist im Schatten, sobald mindestens eine Simulation ihn abschattet: über alle Parametersätze (z. B. beide μ-Werte) hinweg, unabhängig von der «Simulation ausgehend von einem Gebäude»."
+fr = "Le masque « À l’ombre (canton) » avec la portée choisie et la variante et la hauteur d’écoulement minimale utilisées, pour tout le canton (raster de 5 m, LV95, quelques MB). Un pixel est à l’ombre dès qu’au moins une simulation l’ombrage : sur tous les jeux de paramètres (p. ex. les deux valeurs de μ), indépendamment de la « Simulation à partir d’un bâtiment »."
 
 # ── Gebiet (Benutzerdefinierte und Vordefinierte Raster) ────────────────────
 
