@@ -486,11 +486,14 @@ if _current_page is _PAGES[anriss.VIEW_MODE]:
 st.sidebar.markdown(
     """
     <div class="pgr-sidebar-head">
-        <div class="pgr-app-title">"""
-    + ui_text.APP_NAME
-    + """ <span class="pgr-app-topic">"""
-    + ui_text.t("app.topic")
-    + """</span></div>
+        <div class="pgr-app-title-block">
+            <div class="pgr-app-title">"""
+    + ui_text.t("app.sidebar_title", topic=ui_text.t("app.topic"))
+    + """</div>
+            <div class="pgr-app-subtitle">"""
+    + ui_text.t("app.subtitle")
+    + """</div>
+        </div>
         <img src="app/static/logo-be.svg" class="pgr-logo-be">
         <img src="app/static/logo_2026_wide.svg" class="pgr-logo-wide">
     </div>

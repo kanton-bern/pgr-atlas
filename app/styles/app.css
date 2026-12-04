@@ -98,33 +98,43 @@ hr { margin: 0.5em 0 !important; }
   width: 300px !important;
   min-width: 300px !important;
 }
-/* The app's name above the logos: black like the guide's logo caption (A137),
-   but 24 px bold instead of its 16 px/400 so the name reads as the title.
-   A div, not a heading, so Streamlit adds no anchor link to it. */
+/* The app's name above the logos, bold and black. A div, not a heading, so
+   Streamlit adds no anchor link to it. */
 [data-testid="stSidebar"] .pgr-app-title {
-  font-size: 24px;
+  font-size: 19px;
   font-weight: 700;
-  line-height: 28px;
+  line-height: 1.2;
   letter-spacing: 0.01rem;
   margin: 0;
+  color: var(--pgr-text);
 }
-/* The process ("Hangmuren") on its own line below the name. */
-[data-testid="stSidebar"] .pgr-app-title .pgr-app-topic { display: block; }
-/* The block above the navigation: the app's name and the two logos. */
+/* What PGR stands for, small and muted below the name, wrapping over two lines. */
+[data-testid="stSidebar"] .pgr-app-subtitle {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--pgr-text-subtitle);
+}
+/* The block above the navigation: the name with its subtitle, then the two
+   logos, all on one centre axis with the footer. */
 [data-testid="stSidebar"] .pgr-sidebar-head {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.6rem;
+  gap: 1rem;
   text-align: center;
   /* Up into the band Streamlit leaves for the collapse button, and clear of
      the navigation below. The block overlaps that band, so it lets clicks
      through to the button. */
-  margin: -3rem 0 1.75rem 0;
+  margin: -3rem 0 1rem 0;
   pointer-events: none;
 }
+/* Both logos at the same optical width: the škerlak artwork fills about 92 %
+   of its image, so 140 px shows about 128 px, a touch under the Kanton Bern
+   lockup to offset its heavier teal shapes. */
 [data-testid="stSidebar"] img.pgr-logo-be { width: 140px; }
-[data-testid="stSidebar"] img.pgr-logo-wide { width: 200px; }
+[data-testid="stSidebar"] img.pgr-logo-wide { width: 140px; }
 [data-testid="stSidebar"] label { font-weight: 500 !important; }
 /* A heading over sidebar content that is no widget ("Gebiet"), sized as the
    widget labels around it. The bottom margin is the one a markdown paragraph

@@ -33,15 +33,25 @@ def test_sidebar_logos_and_page_header_are_styled(app_page):
     sidebar = app_page.locator("[data-testid='stSidebar']")
     head = sidebar.locator(".pgr-sidebar-head")
     assert _style(head, "display", "flex-direction", "text-align") == ["flex", "column", "center"]
-    # The title and the two logos are spaced evenly, not stacked tightly.
-    assert float(_style(head, "row-gap")[0].removesuffix("px")) >= 20
+    # The title block and the two logos are spaced evenly and compactly.
+    assert _style(head, "row-gap") == ["16px"]
     # The logos are served from app/static/ (enableStaticServing).
     for logo in ("img.pgr-logo-be", "img.pgr-logo-wide"):
         assert sidebar.locator(logo).evaluate("img => img.naturalWidth") > 0, logo
-    # The app's name: black like the guide's logo caption (A137), but 24 px bold.
+    # Both logos at the same width, so neither dominates.
+    for logo in ("img.pgr-logo-be", "img.pgr-logo-wide"):
+        assert _style(sidebar.locator(logo), "width") == ["140px"], logo
+    # The app's name, bold and black, and what PGR stands for below it, small and muted.
     title = sidebar.locator(".pgr-app-title")
-    assert _style(title, "font-size", "font-weight", "color") == ["24px", "700", "rgb(0, 0, 0)"]
-    assert title.locator(".pgr-app-topic").inner_text() == "Hangmuren"
+    assert _style(title, "font-size", "font-weight", "color") == ["19px", "700", "rgb(0, 0, 0)"]
+    assert title.inner_text() == "Atlas Hangmuren"
+    subtitle = sidebar.locator(".pgr-app-subtitle")
+    assert _style(subtitle, "font-size", "font-weight", "color") == [
+        "12px",
+        "400",
+        "rgb(74, 74, 74)",
+    ]
+    assert subtitle.inner_text() == "Probabilistische Gefahren- und Risikogrundlagen"
     # The teal identity band across the top of the whole page.
     band = app_page.locator(".stApp").evaluate(
         """el => {
