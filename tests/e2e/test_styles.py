@@ -38,9 +38,10 @@ def test_sidebar_logos_and_page_header_are_styled(app_page):
     # The logos are served from app/static/ (enableStaticServing).
     for logo in ("img.pgr-logo-be", "img.pgr-logo-wide"):
         assert sidebar.locator(logo).evaluate("img => img.naturalWidth") > 0, logo
-    # Both logos at the same width, so neither dominates.
-    for logo in ("img.pgr-logo-be", "img.pgr-logo-wide"):
-        assert _style(sidebar.locator(logo), "width") == ["140px"], logo
+    # Both logos' artwork spans the same width: the škerlak image has margins
+    # around its artwork, so it is wider than the Kanton Bern image.
+    assert _style(sidebar.locator("img.pgr-logo-be"), "width") == ["140px"]
+    assert _style(sidebar.locator("img.pgr-logo-wide"), "width") == ["154px"]
     # The app's name, bold and black, and what PGR stands for below it, small and muted.
     title = sidebar.locator(".pgr-app-title")
     assert _style(title, "font-size", "font-weight", "color") == ["19px", "700", "rgb(0, 0, 0)"]

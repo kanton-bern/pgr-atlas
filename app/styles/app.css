@@ -130,11 +130,13 @@ hr { margin: 0.5em 0 !important; }
   margin: -3rem 0 1rem 0;
   pointer-events: none;
 }
-/* Both logos at the same optical width: the škerlak artwork fills about 92 %
-   of its image, so 140 px shows about 128 px, a touch under the Kanton Bern
-   lockup to offset its heavier teal shapes. */
+/* Both logos' artwork starts and ends at the same x. The Kanton Bern artwork
+   fills its image; the škerlak artwork leaves 3.6 % on the left and 5.7 % on
+   the right, so its image is 154 px wide for 140 px of artwork, and a 1 px
+   left margin moves it 0.5 px right of centre so the left edges meet
+   (measured on screen). */
 [data-testid="stSidebar"] img.pgr-logo-be { width: 140px; }
-[data-testid="stSidebar"] img.pgr-logo-wide { width: 140px; }
+[data-testid="stSidebar"] img.pgr-logo-wide { width: 154px; margin-left: 1px; }
 [data-testid="stSidebar"] label { font-weight: 500 !important; }
 /* A heading over sidebar content that is no widget ("Gebiet"), sized as the
    widget labels around it. The bottom margin is the one a markdown paragraph
