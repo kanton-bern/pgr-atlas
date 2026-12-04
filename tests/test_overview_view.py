@@ -1,4 +1,4 @@
-"""Simulierte Ereignisse: the map view a link holds (?z=&lat=&lon=) and the Datenstand numbers."""
+"""Einzelne Simulationen: the map view a link holds (?z=&lat=&lon=) and the Datenstand numbers."""
 
 from datetime import UTC, datetime
 

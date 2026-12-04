@@ -36,10 +36,10 @@ _app_log: Path | None = None  # set when this suite started the app itself
 # (nav link label, component iframe title) per view -- see app.py's
 # _PAGES and each *_component.py's declare_component() name.
 VIEWS = {
-    "Overview (All Events)": ("Simulierte Ereignisse", "overview_component.maplibre_overview"),
-    "IFK": ("IFK-Berechnung", "ifk_map_component.ifk_pixel_map"),
-    "Raster-Karten": ("Raster-Karten (ad hoc)", "raster_bbox_component.raster_bbox_map"),
-    "Raster-Derivate": ("Raster-Derivate", "raster_bbox_component.raster_bbox_map"),
+    "Overview (All Events)": ("Einzelne Simulationen", "overview_component.maplibre_overview"),
+    "IFK": ("Intensität-Frequenz", "ifk_map_component.ifk_pixel_map"),
+    "Raster-Derivate": ("Vordefinierte Raster", "raster_bbox_component.raster_bbox_map"),
+    "Raster-Karten": ("Benutzerdefinierte Raster", "raster_bbox_component.raster_bbox_map"),
 }
 
 

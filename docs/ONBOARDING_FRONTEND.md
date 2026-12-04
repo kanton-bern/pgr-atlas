@@ -12,7 +12,7 @@ custom MapLibre map frontends written in TypeScript, and it reads all its data f
 runtime. The repo is the single source for code, image, CI and deployment.
 
 The map UIs are embedded into Streamlit as bidirectional custom components. All five
-(**Simulierte Ereignisse**, **IFK**, the **raster map** for Raster-Karten and Raster-Derivate, the
+(**Einzelne Simulationen**, **IFK**, the **raster map** for Raster-Karten and Raster-Derivate, the
 **Anriss** map and **Gebäudeschatten**) are built from `frontend/src/<component>/` with Vite
 into `app/<component>/dist/` (`npm ci && npm run build` in `frontend/`, see
 `frontend/README.md`). The libraries are bundled; nothing loads from a CDN. The edit loop is
@@ -44,7 +44,7 @@ is none and the environment is used as is.
 | 8503 | `derivate_bbox_server.py` | crops precomputed hazard rasters to a bbox on the fly, serves `/bbox.png` and `/value.json`; also serves finished Raster-Karten jobs as `/job/<id>/<var>.png`, `.f32` (hover grid) and `.tif`, the Raster-Derivate ZIPs as `/download/<id>.zip`, streamed, and the Rohdaten of an area's IFK as `/file/<id>` (see `raster_jobs.py`) |
 
 **The browser talks to all three directly.** This is the single most important thing for
-frontend work: the Simulierte Ereignisse code (`frontend/src/overview/`) fetches tiles from port 8505 and the raster
+frontend work: the Einzelne Simulationen code (`frontend/src/overview/`) fetches tiles from port 8505 and the raster
 map (`frontend/src/raster_bbox_map/`) fetches PNGs from port 8503. Publishing only 8501 gives you a
 silently blank map with no error anywhere.
 
@@ -86,7 +86,7 @@ function setComponentValue(value) {
 ```
 
 Every payload carries a **`nonce`**, and Python compares the nonce, not the payload
-(e.g. the Simulierte Ereignisse handler, `_handle_click` in `views/overview.py`) — Streamlit echoes the last component value back on every rerun, so
+(e.g. the Einzelne Simulationen handler, `_handle_click` in `views/overview.py`) — Streamlit echoes the last component value back on every rerun, so
 without a nonce a single click would re-fire forever.
 
 ### URL building: local vs. cluster
@@ -139,11 +139,11 @@ shell, `st.navigation` and the version footer. Each view is its own module. Navi
 
 | View | URL | Python entry | Frontend file you'd edit |
 |---|---|---|---|
-| Simulierte Ereignisse (overview) | `/`, `/?z=&lat=&lon=` | `views/overview.py` | `frontend/src/overview/` + `frontend/src/shared/` |
+| Einzelne Simulationen (overview) | `/`, `/?z=&lat=&lon=` | `views/overview.py` | `frontend/src/overview/` + `frontend/src/shared/` |
 | Anriss (opens from the map) | `/anriss?id=<id>` | `views/anriss.py` | `frontend/src/anriss_map/` + `frontend/src/shared/` |
-| Raster-Karten (ad hoc) | `/raster-karten` | `views/raster_karten.py` | `frontend/src/raster_bbox_map/` + `frontend/src/shared/` |
-| Raster-Derivate | `/raster-derivate` | `views/raster_derivate.py` | `frontend/src/raster_bbox_map/` + `derivate_bbox_server.py` |
-| IFK-Berechnung | `/ifk`, `/ifk?x=&y=` | `views/ifk.py` | `frontend/src/overview_ifk/` + `frontend/src/shared/` |
+| Benutzerdefinierte Raster | `/benutzerdefinierte-raster` | `views/raster_karten.py` | `frontend/src/raster_bbox_map/` + `frontend/src/shared/` |
+| Vordefinierte Raster | `/vordefinierte-raster` | `views/raster_derivate.py` | `frontend/src/raster_bbox_map/` + `derivate_bbox_server.py` |
+| Intensität-Frequenz | `/intensitaet-frequenz`, `/intensitaet-frequenz?x=&y=` | `views/ifk.py` | `frontend/src/overview_ifk/` + `frontend/src/shared/` |
 | Gebäudeschatten | `/gebaeudeschatten` (where the bucket has its data) | `gebaeudeschatten_view.py` | `frontend/src/gebaeudeschatten_map/` + `frontend/src/shared/` |
 
 Shared Python modules, all in `app/`:
@@ -155,7 +155,7 @@ Shared Python modules, all in `app/`:
   message has no exception text; the view logs the details with `logger.exception`.
 - `ui_common.py`: helpers used by two or more views (coverage load, the Anriss lookup form,
   the Anriss link).
-- `views/expert_mode.py`: the Experten-Modus sidebar, drawn by the IFK and Raster-Karten
+- `views/expert_mode.py`: the Expert-Modus sidebar, drawn by the IFK and Raster-Karten
   pages.
 - `styles/app.css`: the global stylesheet, with the colours as `:root` tokens.
 
@@ -309,8 +309,8 @@ Then the real checks:
 
 1. **Open http://localhost:8501** in a browser and let a session start. First load is slow
    (S3 + DuckDB initialisation).
-2. **Simulierte Ereignisse must render tiles** — exercises the pmtiles path end to end.
-3. **Raster-Karten (ad hoc): pan/zoom** — exercises the derivate-bbox path (`/bbox.png` fires
+2. **Einzelne Simulationen must render tiles** — exercises the pmtiles path end to end.
+3. **Benutzerdefinierte Raster: pan/zoom** — exercises the derivate-bbox path (`/bbox.png` fires
    on a 200 ms debounce as you move the map).
 4. **Script-level check** — simulates a real browser session and reports any exception
    `app.py` would throw on load. Must run in a **separate, temporary container** — not
@@ -412,7 +412,7 @@ right-click inside the map → Inspect → Network tab, hard-reload, and check t
 component's `index.html` loads a new `assets/index-<hash>.js` (the hash changes with every
 build). If it loads the old one, re-check the five `-v` flags from Step 3.
 
-**Check the blast radius.** Switch to **Simulierte Ereignisse**, **Raster-Karten (ad hoc)** and
+**Check the blast radius.** Switch to **Einzelne Simulationen**, **Benutzerdefinierte Raster** and
 **Anriss**: all show the new pill, because every map calls `initChrome` from
 `map-controls.ts`. The scoping rule:
 
@@ -423,7 +423,7 @@ build). If it loads the old one, re-check the five `-v` flags from Step 3.
 
 `frontend/src/overview/index.html`'s entire inline `<style>` block is one rule —
 `#tl-stack { top: 70px; }` — which is what a view-only override looks like.
-Anything that only Simulierte Ereignisse needs goes there, not in `map-controls.css`.
+Anything that only Einzelne Simulationen needs goes there, not in `map-controls.css`.
 
 **Revert when done.** This example is a throwaway:
 

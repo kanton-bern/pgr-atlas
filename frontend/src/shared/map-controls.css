@@ -465,7 +465,7 @@ body {
   font-weight: 600;
 }
 
-/* ── Popups (the Simulierte Ereignisse anriss popup, IFK's anriss/pixel popups) ── */
+/* ── Popups (the Einzelne Simulationen anriss popup, IFK's anriss/pixel popups) ── */
 .maplibregl-popup-content {
   font-family: var(--mc-font);
   font-size: 12px;

@@ -32,13 +32,13 @@ _SEARCH_ZOOM = {"Overview (All Events)": "15.80", "IFK": "17.10", "Raster-Karten
 
 def _ifk_pixel_query(pixel):
     """A regex for the end of an IFK URL that selects `pixel` (LV95)."""
-    return re.escape(f"/ifk?x={pixel[0]:.1f}&y={pixel[1]:.1f}") + "$"
+    return re.escape(f"/intensitaet-frequenz?x={pixel[0]:.1f}&y={pixel[1]:.1f}") + "$"
 
 
 @pytest.mark.parametrize("view", ["Overview (All Events)", "IFK", "Raster-Karten"])
 def test_view_loads_vector_tiles_from_the_tile_sidecar(app_page, go_to_view, view):
     if view == "Overview (All Events)":
-        go_to_view("IFK")  # the Simulierte Ereignisse map was already loaded by the fixture
+        go_to_view("IFK")  # the Einzelne Simulationen map was already loaded by the fixture
     with app_page.expect_response(
         lambda r: ".pmtiles" in r.url and r.status in (200, 206), timeout=60_000
     ):
@@ -121,7 +121,7 @@ def test_ifk_pixel_click_shows_curves_opens_an_anriss_and_deselects(app_page, go
     app_page.get_by_role("button", name="← Pixel abwählen").click()
     wait_for_rerun(app_page)
     expect(charts).to_have_count(0)
-    expect(app_page).to_have_url(re.compile(r"/ifk$"))
+    expect(app_page).to_have_url(re.compile(r"/intensitaet-frequenz$"))
     assert_no_streamlit_exception(app_page)
 
 
@@ -145,7 +145,9 @@ def test_switching_the_language_keeps_the_map_and_the_selected_pixel(app_page, g
     wait_for_rerun(app_page)
     assert_no_streamlit_exception(app_page)
 
-    expect(app_page).to_have_url(re.compile(re.escape(f"/ifk?x={IFK_PIXEL[0]:.1f}&y=")))
+    expect(app_page).to_have_url(
+        re.compile(re.escape(f"/intensitaet-frequenz?x={IFK_PIXEL[0]:.1f}&y="))
+    )
     expect(app_page).to_have_url(re.compile(r"lang=fr"))
     assert frame.locator("#map").evaluate("() => window.__beforeLanguageSwitch") is True
     # The same zoom, in a French text with a decimal comma: "[FR] Zoomstufe = 18,00".
@@ -200,7 +202,7 @@ def _switch_language(app_page, lang: str, nav_label: str):
     ("nav_label", "pick", "picked"),
     [
         ("Gebäudeschatten", "radio", "25 m"),
-        ("Raster-Karten (ad hoc)", "option", "Druck"),
+        ("Benutzerdefinierte Raster", "option", "Druck"),
     ],
 )
 def test_switching_the_language_keeps_the_sidebar_picks(app_page, nav_label, pick, picked):
@@ -227,7 +229,7 @@ def test_switching_the_language_keeps_the_sidebar_picks(app_page, nav_label, pic
 def test_ifk_summary_copies_the_pixel_link_by_keyboard(page, app_url):
     page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=app_url)
     e, n = IFK_PIXEL
-    page.goto(f"{app_url}/ifk?x={e}&y={n}")
+    page.goto(f"{app_url}/intensitaet-frequenz?x={e}&y={n}")
     expect(page.locator("[data-testid='stVegaLiteChart']")).to_have_count(3, timeout=300_000)
     summary = page.locator(".st-key-ifk_summary")
     expect(summary).to_contain_text("Pixel (LV95) 2'598'502.5 / 1'137'502.5")
@@ -242,7 +244,7 @@ def test_ifk_summary_copies_the_pixel_link_by_keyboard(page, app_url):
     page.keyboard.press("Enter")
     expect(summary.get_by_role("status")).to_have_text("Link kopiert")
     copied = page.evaluate("navigator.clipboard.readText()")
-    assert copied == f"{app_url}/ifk?x={e}&y={n}"
+    assert copied == f"{app_url}/intensitaet-frequenz?x={e}&y={n}"
     assert_no_streamlit_exception(page)
 
 
@@ -250,7 +252,7 @@ def test_ifk_summary_says_where_the_link_is_when_the_clipboard_is_missing(page, 
     # Plain HTTP on a non-localhost host has no navigator.clipboard.
     page.add_init_script("Object.defineProperty(navigator, 'clipboard', {value: undefined})")
     e, n = IFK_PIXEL
-    page.goto(f"{app_url}/ifk?x={e}&y={n}")
+    page.goto(f"{app_url}/intensitaet-frequenz?x={e}&y={n}")
     summary = page.locator(".st-key-ifk_summary")
     copy = summary.get_by_role("button", name="Link kopieren")
     expect(copy).to_be_visible(timeout=300_000)
@@ -356,7 +358,9 @@ def test_raster_karten_mode_a_on_an_uploaded_area(app_page, go_to_view, lv95_geo
 
 def test_ifk_of_a_linked_rectangle_shows_curves_the_outline_and_the_rohdaten(page, app_url):
     e, n = IFK_PIXEL
-    page.goto(f"{app_url}/ifk?xmin={e - 50}&ymin={n - 50}&xmax={e + 50}&ymax={n + 50}")
+    page.goto(
+        f"{app_url}/intensitaet-frequenz?xmin={e - 50}&ymin={n - 50}&xmax={e + 50}&ymax={n + 50}"
+    )
     sidebar = page.locator("[data-testid='stSidebar']")
     submit = sidebar.get_by_role("button", name="IFK des Gebiets berechnen")
     # The link only selects the rectangle: its size shows, nothing is computed.
@@ -381,4 +385,4 @@ def test_ifk_of_a_linked_rectangle_shows_curves_the_outline_and_the_rohdaten(pag
 
     sidebar.get_by_role("button", name="Zurücksetzen").click()
     expect(page.locator("[data-testid='stVegaLiteChart']")).to_have_count(0, timeout=60_000)
-    expect(page).to_have_url(f"{app_url}/ifk")
+    expect(page).to_have_url(f"{app_url}/intensitaet-frequenz")

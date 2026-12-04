@@ -1,10 +1,10 @@
-"""Experten-Modus: ad-hoc probability overrides for IFK and Raster-Karten.
+"""Expert-Modus: ad-hoc probability overrides for IFK and Raster-Karten.
 
 Open to every user of the app, off by default. The
 overrides live in this session only and are never written to S3.
 compute_ifk_default and build_raster_for_bbox default every override to
 None, so with the toggle off override_kwargs() returns {} and both views
-compute exactly what they compute without Experten-Modus.
+compute exactly what they compute without Expert-Modus.
 """
 
 import json
@@ -65,14 +65,14 @@ def _ablauf_valid(ablauf_df) -> bool:
 
 def override_kwargs(include_anriss: bool = False) -> dict:
     """kwargs to splat into compute_ifk_default/build_raster_for_bbox from
-    the current Experten-Modus sidebar state.
+    the current Expert-Modus sidebar state.
 
     Args:
         include_anriss: True only for compute_ifk_default (IFK view);
             build_raster_for_bbox has no per-Anriss override parameter.
 
     Returns:
-        {} with Experten-Modus off. A p_Ablauf edit that doesn't sum to 1 is
+        {} with Expert-Modus off. A p_Ablauf edit that doesn't sum to 1 is
         left out rather than passed on to raise: the sidebar already shows it
         as not applied, so it shouldn't break the pixel or raster below.
     """
@@ -280,7 +280,7 @@ def _clear_overrides():
 
 
 def render_sidebar():
-    """The Experten-Modus toggle and, while it is on, the override editors."""
+    """The Expert-Modus toggle and, while it is on, the override editors."""
     st.sidebar.markdown("---")
     # A bordered, teal-tinted box, so the toggle doesn't read as just another
     # sidebar row (client feedback). Styled by .st-key-expert_modus_box in
