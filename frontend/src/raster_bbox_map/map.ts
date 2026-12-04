@@ -29,6 +29,7 @@ import { LayerBox, swatch } from "@/shared/layer-box";
 import { hideLegend, hideTooltip } from "@/raster_bbox_map/panels";
 import { SelectionLayer } from "@/shared/selection";
 import { ringBounds } from "@/shared/selection-geometry";
+import { shareView, sharedView } from "@/shared/shared-view";
 import { toWgs } from "@/shared/lv95";
 import { maplibreLocale } from "@/shared/maplibre-locale";
 import {
@@ -46,7 +47,7 @@ import {
 import { EMPTY, geojsonSource, replaceData } from "@/shared/geojson-source";
 import { addPixelGridLayer } from "@/shared/pixel-grid";
 import type { StreamlitBridge } from "@/shared/streamlit-bridge";
-import type { Selection, SelectionValue } from "@/shared/types";
+import type { MapView, Selection, SelectionValue } from "@/shared/types";
 import { coverageUrl, derivateSidecar, tileSidecar, type Sidecar } from "@/shared/urls";
 
 const DEFAULT_ZOOM = 9;
@@ -86,20 +87,26 @@ interface Applied {
   derivate?: string | null;
 }
 
-function createMap(args: RasterArgs, texts: RasterTexts): MapLibreMap {
+/** Where the map opens: at the shared view, else on the drawn area, else at the given centre. */
+function initialView(args: RasterArgs): MapView {
+  const shared = sharedView();
+  if (shared) return shared;
   const selection = args.selected_selection;
-  let center = { lat: args.center_lat, lon: args.center_lon };
-  if (selection) {
-    const bounds = ringBounds(selection.ring);
-    center = toWgs((bounds.xmin + bounds.xmax) / 2, (bounds.ymin + bounds.ymax) / 2);
-  }
+  if (!selection) return { lat: args.center_lat, lon: args.center_lon, zoom: DEFAULT_ZOOM };
+  const bounds = ringBounds(selection.ring);
+  const centre = toWgs((bounds.xmin + bounds.xmax) / 2, (bounds.ymin + bounds.ymax) / 2);
+  return { ...centre, zoom: SELECTION_ZOOM };
+}
+
+function createMap(args: RasterArgs, texts: RasterTexts): MapLibreMap {
+  const view = initialView(args);
   const map = new maplibregl.Map({
     container: "map",
     style: { version: 8, glyphs: glyphsUrl(), sources: {}, layers: [] },
     attributionControl: ATTRIBUTION,
     locale: maplibreLocale(texts.labels),
-    center: [center.lon, center.lat],
-    zoom: selection ? SELECTION_ZOOM : DEFAULT_ZOOM,
+    center: [view.lon, view.lat],
+    zoom: view.zoom,
     minZoom: MIN_ZOOM,
     maxZoom: MAX_ZOOM,
   });
@@ -257,6 +264,7 @@ export function initRasterMap(
 ): (args: RasterArgs) => void {
   const texts = pageTexts(RASTER_LABELS, first);
   const map = createMap(first, texts);
+  shareView(map);
   const status = initChrome(map, texts, {
     onSearch: (east, north) => {
       const { lat, lon } = toWgs(east, north);

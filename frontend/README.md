@@ -145,6 +145,13 @@ own iframe, so the state lives on `window.top` (`__probeMapChromeState`,
 one Streamlit page. It resets on a page reload, like the rest of the app's
 state, which is why it isn't in `localStorage`.
 
+All maps share one view the same way (`shared/shared-view.ts`,
+`__probeMapView`): every map writes its centre and zoom when it stops moving,
+and the next map opens there, so switching views keeps the extent. The shared
+view wins over what Python sends (a link's `?z=&lat=&lon=`, a selected pixel or
+area); Python's view only places the first map after a page load. The Anriss
+map always opens framed on its Anriss and shares only the moves the user makes.
+
 A raster layer (Raster-Karten's result, the Raster-Derivate preview, the
 Gebäudeschatten mask) has a row in the layer box like any other layer, with an
 opacity slider below it (`layer-box.ts`). Unticked, the layer, its legend and

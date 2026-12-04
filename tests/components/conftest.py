@@ -183,3 +183,33 @@ COVERAGE_GEOJSON = {
         }
     ],
 }
+
+
+# ── The view all maps share (frontend/src/shared/shared-view.ts) ──────────────
+# Each test page is a top-level page, so window.top is the page itself and the
+# shared view starts empty; seed_shared_view stands in for an earlier map.
+SHARED_VIEW = {"lat": 46.7, "lon": 7.8, "zoom": 12.5}
+
+
+def seed_shared_view(page: Page, view: dict = SHARED_VIEW) -> None:
+    """Call before open_component: the page loads with this view shared."""
+    page.add_init_script(f"window.__probeMapView = {json.dumps(view)};")
+
+
+def map_view(page: Page) -> dict:
+    return page.evaluate(
+        "(() => { const c = window.__testMap.getCenter();"
+        " return {lat: c.lat, lon: c.lng, zoom: window.__testMap.getZoom()}; })()"
+    )
+
+
+def shared_view(page: Page) -> dict | None:
+    return page.evaluate("window.__probeMapView ?? null")
+
+
+def wait_for_shared_zoom(page: Page, zoom: float) -> None:
+    page.wait_for_function(
+        "z => !!window.__probeMapView && Math.abs(window.__probeMapView.zoom - z) < 1e-6",
+        arg=zoom,
+        timeout=15_000,
+    )
