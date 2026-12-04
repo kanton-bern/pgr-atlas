@@ -104,7 +104,7 @@ declare global {
 
 function chromeState(): ChromeState {
   const top = window.top ?? window;
-  top.__probeMapChromeState ??= { basemap: "lk", goldVisible: true, prozessquelleVisible: false };
+  top.__probeMapChromeState ??= { basemap: "lk", goldVisible: false, prozessquelleVisible: false };
   return top.__probeMapChromeState;
 }
 

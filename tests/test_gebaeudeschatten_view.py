@@ -79,10 +79,10 @@ def test_colours_follow_mask_then_status():
     assert "Fliesstiefe unter 0.01 m" in cells.loc[17.5, "tooltip"]
 
 
-def test_every_probe_core_value_has_a_label():
-    # The view builds the text keys from probe_core's values; a new one without a text raises.
-    assert all(gv._variant_label(v) for v in gs.VARIANTS)
-    assert all(gv._reach_label(r) for r in gs.REACHES_M)
+def test_every_offered_value_has_a_label():
+    # The view builds the text keys from the values it offers; one without a text raises.
+    assert gv._variant_label(gv.VARIANT)
+    assert all(gv._reach_label(r) for r in gv.REACH_OPTIONS)
     assert all(gv._reason_label(r, 10) for r in gs.REASONS)
     assert gv._reason_label(gs.REASON_BELOW_MIN_DEPTH, 10) == "Fliesstiefe unter 0.10 m"
 
