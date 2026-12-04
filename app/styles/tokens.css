@@ -15,6 +15,7 @@
   --pgr-surface: #F8F8F8;      /* sidebar, quiet boxes */
   --pgr-text: #000000;
   --pgr-text-muted: #707070;   /* secondary text, input borders (4.95:1 on white) */
+  --pgr-text-subtitle: #4A4A4A; /* the sidebar subtitle under the app name (8.3:1 on the sidebar grey) */
   --pgr-line: rgba(112, 112, 112, 0.5); /* the guide's Line Grey 50 %: rules between list rows */
   --pgr-brand: #4E4E4E;        /* Anthrazit: primary buttons, active nav and map buttons */
   --pgr-brand-dark: #404040;   /* Anthrazit on hover */

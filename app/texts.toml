@@ -12,6 +12,16 @@ note = "The process the app is about, shown after the app name in the accent col
 de = "Hangmuren"
 fr = "Coulées de boue de versant"
 
+[app.sidebar_title]
+note = "The app's name at the top of the sidebar, bold: 'Atlas', then app.topic."
+de = "Atlas {topic}"
+fr = "Atlas {topic}"
+
+[app.subtitle]
+note = "Below the sidebar title, small: what PGR stands for. Wraps over two lines in a 240 px column."
+de = "Probabilistische Gefahren- und Risikogrundlagen"
+fr = "Bases probabilistes de dangers et de risques"
+
 [app.title]
 note = "The browser tab title: the app name, then app.topic."
 de = "{app_name} {topic}"
