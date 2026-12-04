@@ -5,6 +5,8 @@ rerun that keep the viewport."""
 import pytest
 from playwright.sync_api import expect
 
+from .conftest import SHARED_VIEW, map_view, seed_shared_view, shared_view, wait_for_shared_zoom
+
 pytestmark = pytest.mark.components
 
 _BOUNDS = [[46.600, 7.600], [46.610, 7.615]]
@@ -316,3 +318,32 @@ def test_variable_switch_sends_pick_and_follows_server(anriss):
 
     anriss.render(**_args(active_variable="velocity"))
     expect(page.locator(".var-btn.active")).to_have_text("Fliessgeschwindigkeit [m/s]")
+
+
+def test_opens_framed_on_its_anriss_over_the_shared_view(page, open_component):
+    seed_shared_view(page)
+    comp = open_component("anriss_map", **_args())
+    page = comp.page
+    page.wait_for_function("!window.__testMap.isMoving()")
+    # Inset by ~10 m: without panels in the way, the bounds sit on the map's edge.
+    inset = 1e-4
+    (south, west), (north, east) = _BOUNDS
+    shows_bounds = page.evaluate(
+        "([w, s, e, n]) => { const view = window.__testMap.getBounds();"
+        " return view.contains([w, s]) && view.contains([e, n]); }",
+        [west + inset, south + inset, east - inset, north - inset],
+    )
+    assert shows_bounds
+    assert map_view(page) != pytest.approx(SHARED_VIEW, abs=1e-3)
+
+
+def test_shares_only_the_moves_the_user_makes(anriss):
+    """Its own framing, or a rerun's, moves no other map; a search or "Zoom
+    Kanton Bern" does, like a drag or a scroll."""
+    page = anriss.page
+    page.evaluate("window.__testMap.jumpTo({zoom: 14})")
+    page.wait_for_function("!window.__testMap.isMoving()")
+    assert shared_view(page) is None
+    page.get_by_role("button", name="Zoom Kanton Bern").click()
+    wait_for_shared_zoom(page, 8)
+    assert shared_view(page) == pytest.approx(map_view(page), abs=1e-6)

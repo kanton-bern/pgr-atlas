@@ -65,8 +65,6 @@ export interface IfkArgs extends TileSidecarArgs, CoverageArgs, TextArgs {
   anriss_outline_geojson: FeatureCollection | null;
   /** Null hides the colour-scale box. */
   anriss_legend: AnrissLegend | null;
-  /** Zoom to mount at when no pixel is selected; null: zoom 9. */
-  initial_zoom: number | null;
   /** Area classes (m²) ticked on mount; null: all of them, empty: none ("Keine"). */
   initial_active_areas: number[] | null;
   /** The anriss that was open last, drawn with a blue ring; null: none. */
