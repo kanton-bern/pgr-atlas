@@ -5,7 +5,7 @@ A click on a pixel of a finished (gold) kachel selects it; the view shows a
 summary row (the pixel, its Anrisse, the highest return period, "Link
 kopieren"), its three curves, their downloads and, as circles on the map,
 the Anrisse that reach it. A circle's "Anriss öffnen" opens the Anriss view.
-A link can select a pixel: /ifk?x=<E>&y=<N> (LV95 metres), and each pixel
+A link can select a pixel: /intensitaet-frequenz?x=<E>&y=<N> (LV95 metres), and each pixel
 click writes the link.
 
 The map and everything below it are one fragment, so a pixel click reruns

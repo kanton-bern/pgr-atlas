@@ -141,9 +141,9 @@ shell, `st.navigation` and the version footer. Each view is its own module. Navi
 |---|---|---|---|
 | Einzelne Simulationen (overview) | `/`, `/?z=&lat=&lon=` | `views/overview.py` | `frontend/src/overview/` + `frontend/src/shared/` |
 | Anriss (opens from the map) | `/anriss?id=<id>` | `views/anriss.py` | `frontend/src/anriss_map/` + `frontend/src/shared/` |
-| Benutzerdefinierte Raster | `/raster-karten` | `views/raster_karten.py` | `frontend/src/raster_bbox_map/` + `frontend/src/shared/` |
-| Raster-Derivate | `/raster-derivate` | `views/raster_derivate.py` | `frontend/src/raster_bbox_map/` + `derivate_bbox_server.py` |
-| IFK-Berechnung | `/ifk`, `/ifk?x=&y=` | `views/ifk.py` | `frontend/src/overview_ifk/` + `frontend/src/shared/` |
+| Benutzerdefinierte Raster | `/benutzerdefinierte-raster` | `views/raster_karten.py` | `frontend/src/raster_bbox_map/` + `frontend/src/shared/` |
+| Vordefinierte Raster | `/vordefinierte-raster` | `views/raster_derivate.py` | `frontend/src/raster_bbox_map/` + `derivate_bbox_server.py` |
+| Intensität-Frequenz | `/intensitaet-frequenz`, `/intensitaet-frequenz?x=&y=` | `views/ifk.py` | `frontend/src/overview_ifk/` + `frontend/src/shared/` |
 | Gebäudeschatten | `/gebaeudeschatten` (where the bucket has its data) | `gebaeudeschatten_view.py` | `frontend/src/gebaeudeschatten_map/` + `frontend/src/shared/` |
 
 Shared Python modules, all in `app/`:

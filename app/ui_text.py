@@ -464,7 +464,7 @@ FILE_GS_VARIANTS = {
     "shadowing_building": "ohne_eigenes_gebaeude",
     "shadowing_building_surrounding": "ohne_eigenes_gebaeude_und_umgebung",
 }
-FILE_EXPERT_SUFFIX = "_expertenmodus"
+FILE_EXPERT_SUFFIX = "_expertmodus"
 
 
 def file_number(value) -> str:

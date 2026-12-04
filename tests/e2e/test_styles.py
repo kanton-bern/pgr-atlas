@@ -66,9 +66,9 @@ def test_sidebar_logos_and_page_header_are_styled(app_page):
 # The URL path of each view (st.Page url_path in app.py), and the Anriss view.
 _ROUTES = {
     "Overview (All Events)": "",
-    "IFK": "ifk",
-    "Raster-Karten": "raster-karten",
-    "Raster-Derivate": "raster-derivate",
+    "IFK": "intensitaet-frequenz",
+    "Raster-Karten": "benutzerdefinierte-raster",
+    "Raster-Derivate": "vordefinierte-raster",
     "Gebäudeschatten": "gebaeudeschatten",
     "Specific Simulation": f"anriss?id={ANRISS_ID}",
 }
@@ -140,7 +140,7 @@ def test_keyboard_focus_is_visible(page, app_url):
 def test_expert_modus_keeps_the_sidebar_width(page, app_url):
     """The sidebar stays 300 px with Expert-Modus on and its editors open; the
     links and buttons fill it and the p_Ablauf buttons show their whole label."""
-    page.goto(f"{app_url}/raster-karten")
+    page.goto(f"{app_url}/benutzerdefinierte-raster")
     sidebar = page.locator("[data-testid='stSidebar']")
     toggle = sidebar.locator(".st-key-_expert_active label")
     toggle.wait_for(timeout=300_000)
@@ -190,7 +190,7 @@ def test_sidebar_foot_stays_in_view_on_a_long_sidebar(page, app_url):
     """The version and DE | FR stay at the bottom of the sidebar, in view
     without scrolling it, and cover nothing at the end of the scroll."""
     page.set_viewport_size({"width": 1024, "height": 600})
-    page.goto(f"{app_url}/raster-derivate")
+    page.goto(f"{app_url}/vordefinierte-raster")
     sidebar = page.locator("[data-testid='stSidebar']")
     version = sidebar.locator(f"{_FOOT} .pgr-version")
     version.wait_for(timeout=300_000)

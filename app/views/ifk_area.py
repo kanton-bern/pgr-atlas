@@ -14,7 +14,7 @@ edit.
 The sidebar part (render_sidebar) is drawn by app.py, outside the IFK view's
 fragment: a fragment can't draw into the sidebar. A new area therefore reruns
 the whole page. A link can select a rectangle:
-/ifk?xmin=<E>&ymin=<N>&xmax=<E>&ymax=<N> (LV95 metres); a drawn rectangle
+/intensitaet-frequenz?xmin=<E>&ymin=<N>&xmax=<E>&ymax=<N> (LV95 metres); a drawn rectangle
 writes the link, a polygon has none.
 """
 

@@ -415,15 +415,19 @@ _PAGES = {
     overview.VIEW_MODE: st.Page(
         _overview_page,
         title=ui_text.t("nav.overview"),
-        url_path="simulierte-ereignisse",
+        url_path="einzelne-simulationen",
         default=True,
     ),
-    ifk.VIEW_MODE: st.Page(_ifk_page, title=ui_text.t("nav.ifk"), url_path="ifk"),
+    ifk.VIEW_MODE: st.Page(_ifk_page, title=ui_text.t("nav.ifk"), url_path="intensitaet-frequenz"),
     raster_derivate.VIEW_MODE: st.Page(
-        _raster_derivate_page, title=ui_text.t("nav.raster_derivate"), url_path="raster-derivate"
+        _raster_derivate_page,
+        title=ui_text.t("nav.raster_derivate"),
+        url_path="vordefinierte-raster",
     ),
     raster_karten.VIEW_MODE: st.Page(
-        _raster_karten_page, title=ui_text.t("nav.raster_karten"), url_path="raster-karten"
+        _raster_karten_page,
+        title=ui_text.t("nav.raster_karten"),
+        url_path="benutzerdefinierte-raster",
     ),
     anriss.VIEW_MODE: st.Page(_anriss_page, title=ui_text.t("nav.anriss"), url_path="anriss"),
 }

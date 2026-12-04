@@ -66,9 +66,9 @@ def test_nav_round_trip_through_all_views(app_page, go_to_view):
 # The URL path of each view's page (st.Page url_path in app.py; Einzelne Simulationen is the default).
 _URL_PATHS = {
     "Overview (All Events)": "",
-    "IFK": "ifk",
-    "Raster-Karten": "raster-karten",
-    "Raster-Derivate": "raster-derivate",
+    "IFK": "intensitaet-frequenz",
+    "Raster-Karten": "benutzerdefinierte-raster",
+    "Raster-Derivate": "vordefinierte-raster",
 }
 
 
@@ -82,7 +82,7 @@ def _expect_on_view(page, app_url, view, timeout=60_000, query=""):
 _NEW_SESSION_TIMEOUT_MS = 300_000
 
 
-# /ifk is opened by test_ifk_url_with_a_pixel_selects_it, /anriss by the test after it.
+# /intensitaet-frequenz is opened by test_ifk_url_with_a_pixel_selects_it, /anriss by the test after it.
 @pytest.mark.parametrize("view", ["Raster-Karten", "Raster-Derivate"])
 def test_view_url_opens_the_view(page, app_url, view):
     page.goto(f"{app_url}/{_URL_PATHS[view]}")
@@ -107,7 +107,7 @@ def test_overview_url_with_a_map_view_starts_the_map_there(page, app_url):
 
 def test_ifk_url_with_a_pixel_selects_it(page, app_url):
     query = f"?x={IFK_PIXEL[0]}&y={IFK_PIXEL[1]}"
-    page.goto(f"{app_url}/ifk{query}")
+    page.goto(f"{app_url}/intensitaet-frequenz{query}")
     _expect_on_view(page, app_url, "IFK", _NEW_SESSION_TIMEOUT_MS, query=query)
     expect(page.locator("[data-testid='stVegaLiteChart']")).to_have_count(3, timeout=180_000)
     assert_no_streamlit_exception(page)
@@ -117,7 +117,7 @@ def test_clicking_the_active_nav_link_keeps_the_selection_in_the_url(page, app_u
     """The open view's own link reruns it with its URL as it was: the pixel the
     view still shows stays in the URL, so reload and shared links keep it."""
     query = f"?x={IFK_PIXEL[0]}&y={IFK_PIXEL[1]}"
-    page.goto(f"{app_url}/ifk{query}")
+    page.goto(f"{app_url}/intensitaet-frequenz{query}")
     charts = page.locator("[data-testid='stVegaLiteChart']")
     expect(charts).to_have_count(3, timeout=_NEW_SESSION_TIMEOUT_MS)
     url = page.url
