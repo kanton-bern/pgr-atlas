@@ -42,7 +42,7 @@ def test_no_view_requests_an_outside_host(app_page, app_url, go_to_view):
     # On the context, so the requests of the map iframes count too.
     app_page.context.on("request", record)
 
-    # app_page opened Simulierte Ereignisse before the listener was there: load it again.
+    # app_page opened Einzelne Simulationen before the listener was there: load it again.
     app_page.reload()
     wait_for_rerun(app_page)
     for view in VIEWS:

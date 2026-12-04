@@ -11,7 +11,7 @@ _component_func = components.declare_component(
     "maplibre_overview",
     path=str(_FRONTEND_DIR),
 )
-# The Simulierte Ereignisse map's own texts (frontend/src/overview/args.ts).
+# The Einzelne Simulationen map's own texts (frontend/src/overview/args.ts).
 _LABELS = ("area", "anriss_popup_prozessquelle")
 
 

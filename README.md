@@ -9,7 +9,7 @@ PGR-Atlas shows where hillslope debris flows were simulated to start, how far th
 **Open the app:** <https://pgr-atlas.apps.be.ch> (test instance:
 <https://pgr-atlas-test.apps.be.ch>)
 
-![PGR-Atlas: Simulierte Ereignisse](docs/images/overview.png)
+![PGR-Atlas: Einzelne Simulationen](docs/images/overview.png)
 
 The data are results of numerical simulations, not a hazard map, and have no legal effect; the
 approved hazard maps remain authoritative.
@@ -42,14 +42,14 @@ views:
 
 | View | What it is for |
 |---|---|
-| **Simulierte Ereignisse** | A map of all Anrisse, the places where a hillslope debris flow can start, drawn as circles by size. Click one to open it. |
-| **Anriss** | Opens from the Simulierte Ereignisse map (or from IFK-Berechnung). One Anriss under one scenario (a set of model parameters): where the simulated flows reach, how deep, fast and forceful they get, and how often. With statistics and downloads. |
-| **IFK-Berechnung** | Intensity-frequency curves (IFK) for depth, velocity and pressure. For one pixel, with the Anrisse that reach it, or for an area you draw or upload. |
-| **Raster-Karten (ad hoc)** | Draw an area and get raster maps for it, calculated on demand. |
-| **Raster-Derivate** | Browse and download the pre-calculated rasters for the whole canton. |
+| **Einzelne Simulationen** | A map of all Anrisse, the places where a hillslope debris flow can start, drawn as circles by size. Click one to open it, or enter its Anriss-ID in the sidebar. |
+| **Anriss** | Opens from the Einzelne Simulationen map (or from Intensität-Frequenz). One Anriss under one scenario (a set of model parameters): where the simulated flows reach, how deep, fast and forceful they get, and how often. With statistics and downloads. |
+| **Intensität-Frequenz** | Intensity-frequency curves (IFK) for depth, velocity and pressure. For one pixel, with the Anrisse that reach it, or for an area you draw or upload. |
+| **Vordefinierte Raster** | Browse and download the pre-calculated rasters for the whole canton. |
+| **Benutzerdefinierte Raster** | Draw an area and get raster maps for it, calculated on demand. |
 | **Gebäudeschatten** | Simulations released from building footprints instead of Anrisse: for the whole canton, which areas a flow starting at a building reaches, and which other buildings it affects. Click a building or a pixel for the details. |
 
-IFK-Berechnung and Raster-Karten (ad hoc) have an **Experten-Modus** (beta), in which you can
+Intensität-Frequenz and Benutzerdefinierte Raster have an **Expert-Modus** (beta), in which you can
 change the probabilities the calculation uses. The IFK charts then keep the standard curve as a
 grey "Original" line for comparison.
 

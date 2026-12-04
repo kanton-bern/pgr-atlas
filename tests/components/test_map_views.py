@@ -1,4 +1,4 @@
-"""View-specific interactions: area-class legend filters (Simulierte Ereignisse, IFK),
+"""View-specific interactions: area-class legend filters (Einzelne Simulationen, IFK),
 the IFK anriss colour legend, Raster-Karten's draw/clear buttons, variable
 switch, raster legend and hover value, and the Raster-Derivate preview
 against a fake crop server."""
@@ -47,7 +47,7 @@ def _overlay(var, label, unit, job_id=_JOB_ID, hover=None):
     }
 
 
-# ── Simulierte Ereignisse ────────────────────────────────────────────────────
+# ── Einzelne Simulationen ────────────────────────────────────────────────────
 
 
 def test_overview_area_rows_filter_circles(open_component):

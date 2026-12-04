@@ -12,8 +12,8 @@ listed in
 | Tier | Marker | Needs | What it covers |
 |---|---|---|---|
 | `components/` | `components` | the `frontend/` build (`npm run build`) | The five MapLibre components (`overview`, `overview_ifk`, `raster_bbox_map`, `anriss_map`, `gebaeudeschatten_map`) loaded on their own in Chromium, fed fake Streamlit render args: the shared chrome (legend, toggles, basemaps, zoom, coordinate search, the map error message), area-class filters, the IFK Anriss legend, reruns and popup, drawing a bbox or polygon (raster map and IFK map), the outline of an IFK area's Anrisse, the raster variable switch, legend and hover value, the raster layer's checkbox and opacity slider, the Raster-Derivate preview and pixel value against a fake crop server. Anriss map: layer box and overlay defaults, hover value, data updates that keep the viewport. Gebäudeschatten map: the mask crop against a fake crop server, its opacity slider, the layer box and cells key, outline overlays, the focus, and the pixel a click or Shift-click sends. |
-| `e2e/` | `e2e` | S3 credentials for `adelboden-test` | The real app via `app/run_app.py` in Chromium: boot, sidebar, navigation, vector tiles from the tile sidecar, map chrome inside Streamlit, Experten-Modus, and the flows where a map click reaches Python: opening an Anriss from Simulierte Ereignisse and IFK and coming back, an IFK pixel, the IFK of an area from a rectangle link, a Raster-Karten Mode A run on an uploaded area, the download dialog's link to Rechtliches. |
-| `apptest/` | `apptest` | S3 credentials for `adelboden-test` | `app.py` run in-process by Streamlit's `AppTest`, with widget state set directly: the Anriss view and lookup, IFK results and messages for a pixel and for an area (job, Rohdaten, link, reset), Raster-Karten limits, threshold, cancel, reset and Experten-Modus, the Gebäudeschatten view (a building's pixels, a pixel's buildings, reach options). |
+| `e2e/` | `e2e` | S3 credentials for `adelboden-test` | The real app via `app/run_app.py` in Chromium: boot, sidebar, navigation, vector tiles from the tile sidecar, map chrome inside Streamlit, Expert-Modus, and the flows where a map click reaches Python: opening an Anriss from Einzelne Simulationen and IFK and coming back, an IFK pixel, the IFK of an area from a rectangle link, a Raster-Karten Mode A run on an uploaded area, the download dialog's link to Rechtliches. |
+| `apptest/` | `apptest` | S3 credentials for `adelboden-test` | `app.py` run in-process by Streamlit's `AppTest`, with widget state set directly: the Anriss view and lookup, IFK results and messages for a pixel and for an area (job, Rohdaten, link, reset), Raster-Karten limits, threshold, cancel, reset and Expert-Modus, the Gebäudeschatten view (a building's pixels, a pixel's buildings, reach options). |
 
 The e2e and AppTest suites read fixed places in the test bucket, listed in
 [`lake_data.py`](lake_data.py). Both default to `adelboden-test`, so they
@@ -29,7 +29,7 @@ turn red once the bug is fixed, so the marker comes off with the fix.
    running app: clicks that reach Python, tiles, URLs, styles.
 2. **Test shared code once**: in Vitest, plus one smoke test per component
    that uses it. Don't parametrize a test over every component, except the
-   per-component smoke test. Example: the map chrome is tested on Simulierte Ereignisse,
+   per-component smoke test. Example: the map chrome is tested on Einzelne Simulationen,
    and `test_loads_without_js_errors` checks the other components.
 3. **One behaviour, one test.** Name a new test's flow in
    [`behavior-inventory.md`](../docs/frontend-app/behavior-inventory.md), so

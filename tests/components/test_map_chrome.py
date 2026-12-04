@@ -2,7 +2,7 @@
 box + its close button, Gold/Prozessquellen toggles, the control column (zoom
 buttons, "Zoom Kanton Bern", coordinate search and basemap popovers).
 
-The chrome is one module, so its behaviour is tested once, on Simulierte Ereignisse. Each
+The chrome is one module, so its behaviour is tested once, on Einzelne Simulationen. Each
 component that uses it gets one smoke test: it loads, shows the chrome, and a
 toggle responds. The input rules of the coordinate search are in
 frontend/src/shared/search-input.test.ts, the popover rules in

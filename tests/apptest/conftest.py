@@ -56,10 +56,10 @@ def _test_lake():
 
 # The url_path of each view's st.Page in app.py.
 PAGE_URL_PATHS = {
-    "Overview (All Events)": "simulierte-ereignisse",
-    "IFK": "ifk",
-    "Raster-Karten": "raster-karten",
-    "Raster-Derivate": "raster-derivate",
+    "Overview (All Events)": "einzelne-simulationen",
+    "IFK": "intensitaet-frequenz",
+    "Raster-Karten": "benutzerdefinierte-raster",
+    "Raster-Derivate": "vordefinierte-raster",
     "Specific Simulation": "anriss",
     "Gebäudeschatten": "gebaeudeschatten",
     "Kontakt": "kontakt",
