@@ -199,7 +199,7 @@ def _switch_language(app_page, lang: str, nav_label: str):
 @pytest.mark.parametrize(
     ("nav_label", "pick", "picked"),
     [
-        ("Gebäudeschatten", "radio", "Ohne eigenes Gebäude"),
+        ("Gebäudeschatten", "radio", "25 m"),
         ("Raster-Karten (ad hoc)", "option", "Druck"),
     ],
 )
