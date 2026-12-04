@@ -42,13 +42,13 @@ def test_sidebar_logos_and_page_header_are_styled(app_page):
     # around its artwork, so it is wider than the Kanton Bern image.
     assert _style(sidebar.locator("img.pgr-logo-be"), "width") == ["160px"]
     assert _style(sidebar.locator("img.pgr-logo-wide"), "width") == ["183px"]
-    # The app's name, bold and black, and what PGR stands for below it, small and muted.
+    # The app's name, bold and black, and what PGR stands for below it, muted.
     title = sidebar.locator(".pgr-app-title")
-    assert _style(title, "font-size", "font-weight", "color") == ["19px", "700", "rgb(0, 0, 0)"]
+    assert _style(title, "font-size", "font-weight", "color") == ["24px", "700", "rgb(0, 0, 0)"]
     assert title.inner_text() == "Atlas Hangmuren"
     subtitle = sidebar.locator(".pgr-app-subtitle")
     assert _style(subtitle, "font-size", "font-weight", "color") == [
-        "12px",
+        "14px",
         "400",
         "rgb(74, 74, 74)",
     ]

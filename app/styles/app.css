@@ -98,23 +98,27 @@ hr { margin: 0.5em 0 !important; }
   width: 300px !important;
   min-width: 300px !important;
 }
-/* The app's name above the logos, bold and black. A div, not a heading, so
+/* The app's name above the logos, bold and black, as large as the page titles. A div, not a heading, so
    Streamlit adds no anchor link to it. */
 [data-testid="stSidebar"] .pgr-app-title {
-  font-size: 19px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.01rem;
   margin: 0;
   color: var(--pgr-text);
+  text-wrap: balance;
 }
-/* What PGR stands for, small and muted below the name, wrapping over two lines. */
+/* What PGR stands for, below the name in the navigation's 14 px, muted,
+   wrapping over two lines. */
 [data-testid="stSidebar"] .pgr-app-subtitle {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.25;
   color: var(--pgr-text-subtitle);
+  /* Lines of even length, so no word is left alone on the second (French). */
+  text-wrap: balance;
 }
 /* The block above the navigation: the name with its subtitle, then the two
    logos, all on one centre axis with the footer. */
