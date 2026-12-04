@@ -128,10 +128,31 @@ def _cells_data(comp):
     return comp.page.evaluate("window.__testMap.getSource('cells').serialize().data")
 
 
-def test_opens_on_bounds_with_legend_and_chrome(anriss):
+# The bounds' corners on screen, and the panels' boxes, in the map's CSS pixels.
+_FRAMING_JS = """([[latMin, lonMin], [latMax, lonMax]]) => {
+  const map = window.__testMap;
+  const sw = map.project([lonMin, latMin]), ne = map.project([lonMax, latMax]);
+  const box = id => document.getElementById(id).getBoundingClientRect().toJSON();
+  const stackRight = Math.max(...[...document.getElementById('tl-stack').children]
+    .map(child => child.getBoundingClientRect().right));
+  return {bounds: {left: sw.x, right: ne.x, top: ne.y, bottom: sw.y},
+          stack: {right: stackRight}, legend: box('value-legend'), tools: box('map-tools')};
+}"""
+
+
+def test_opens_on_bounds_clear_of_the_panels(anriss):
+    """A client found the Anriss under the layer box: the framing leaves room for the panels."""
     page = anriss.page
-    center = page.evaluate("window.__testMap.getCenter().toArray()")
-    assert center == pytest.approx([7.6075, 46.605], abs=1e-3)
+    page.wait_for_function("!window.__testMap.isMoving()")
+    framing = page.evaluate(_FRAMING_JS, _BOUNDS)
+    bounds = framing["bounds"]
+    assert bounds["left"] >= framing["stack"]["right"]
+    assert bounds["bottom"] <= framing["legend"]["top"]
+    assert bounds["right"] <= framing["tools"]["left"]
+
+
+def test_opens_with_legend_and_chrome(anriss):
+    page = anriss.page
     expect(page.locator("#vl-title")).to_have_text("Fliesstiefe [m]")
     expect(page.locator("#vl-max")).to_have_text("0.97")
     expect(page.locator("#map-tools")).to_be_visible()
