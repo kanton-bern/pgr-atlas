@@ -164,6 +164,22 @@ def test_anriss_view_shows_the_scenario(anriss_view):
     assert args["active_variable"] == "depth"
 
 
+def test_the_map_hides_pixels_under_10_cm_and_says_so(anriss_view):
+    """A client request: the thin fringe distracted from the flow's extent.
+    The Statistik still counts every pixel."""
+    at = anriss_view
+    depths = [
+        float(feature["properties"]["value_label"].split()[0])
+        for feature in map_args(at)["cells_geojson"]["features"]
+    ]
+    assert min(depths) >= 0.10
+    assert len(depths) < int(at.metric[2].value)  # Datenpunkte: every pixel
+    assert any(
+        "Pixel mit weniger als 0.10 m Fliesstiefe sind auf der Karte ausgeblendet" in caption
+        for caption in texts(at.caption)
+    )
+
+
 def test_anriss_view_offers_the_scenario_downloads(anriss_view):
     downloads = labels(anriss_view.main.get("download_button"))
     for label in (

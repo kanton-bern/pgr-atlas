@@ -1081,6 +1081,11 @@ fr = "Toutes les tuiles nécessaires ne sont pas encore prêtes : {kacheln}"
 de = "Anriss {id}: Die Umhüllende ist noch nicht berechnet."
 fr = "Zone de déclenchement {id} : l’enveloppe n’est pas encore calculée."
 
+[anriss.shallow_pixels_hidden]
+note = "Caption under the Anriss map. {min_depth} is e.g. \"0.10 m\"."
+de = "Pixel mit weniger als {min_depth} Fliesstiefe sind auf der Karte ausgeblendet, bei allen drei Variablen. Statistik und Downloads enthalten alle Pixel."
+fr = "Les pixels dont la hauteur d’écoulement est inférieure à {min_depth} sont masqués sur la carte, pour les trois variables. Les statistiques et les téléchargements contiennent tous les pixels."
+
 [anriss.stats_heading]
 de = "Statistik"
 fr = "Statistiques"

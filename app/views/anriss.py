@@ -48,6 +48,12 @@ _VARIABLES = ("depth", "velocity", "pressure")
 _TO_WGS84 = Transformer.from_crs("EPSG:2056", "EPSG:4326", always_xy=True)
 _PIXEL_SIZE = event_export.PIXEL_SIZE
 
+# The map hides pixels shallower than this (gold Fliesstiefe, integer cm), for
+# every variable: the thin fringe AvaFrame spreads around a flow distracted
+# from its extent, and could look like it flowed uphill. A client request; the
+# statistics and downloads keep every pixel.
+_MAP_MIN_DEPTH_CM = 10
+
 # Margin (metres, LV95) added around the Umhüllende bbox when framing the
 # map on open -- keeps the envelope from touching the viewport edge.
 _MAP_VIEWPORT_BUFFER_M = 30
@@ -671,9 +677,9 @@ def _map(loaded: _Loaded, servers: dict):
     entry, view_target = loaded.entry, loaded.view_target
     if entry.map_bounds is None:
         entry.map_bounds = _map_bounds(entry.hull, loaded.df_sim)
-    cells_geojson, cells_legend = _continuous_cells_geojson(
-        loaded.df_sim, view_target, cmap="viridis"
-    )
+    df_sim = loaded.df_sim
+    shown = df_sim[df_sim["Fliesstiefe"] >= _MAP_MIN_DEPTH_CM]
+    cells_geojson, cells_legend = _continuous_cells_geojson(shown, view_target, cmap="viridis")
     # Keyed per Anriss: a new Anriss remounts the map (framed on map_bounds),
     # a scenario or variable change only swaps the data, keeping pan/zoom.
     picked = anriss_result_map(
@@ -695,6 +701,8 @@ def _map(loaded: _Loaded, servers: dict):
     if picked and picked.get("variable") != view_target:
         st.session_state["_anriss_view_target"] = picked["variable"]
         st.rerun()
+    min_depth = ui_text.in_locale(f"{_MAP_MIN_DEPTH_CM / 100:.2f}")
+    st.caption(ui_text.t("anriss.shallow_pixels_hidden", min_depth=f"{min_depth} m"))
 
 
 def _geotiff_downloads(scenario: Scenario) -> list[dict]:
