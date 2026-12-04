@@ -64,11 +64,10 @@ def test_nav_labels_carry_no_emoji():
     assert all(char.isalpha() or char in " -()" for label in labels for char in label)
 
 
-def test_every_gebaeudeschatten_variant_has_a_help():
-    from probe_core import gebaeudeschatten as gs
+def test_the_offered_gebaeudeschatten_variant_has_a_help():
+    import gebaeudeschatten_view
 
-    for variant in gs.VARIANTS:
-        assert ui_text.gs_variant_help(variant, 10)
+    assert ui_text.gs_variant_help(gebaeudeschatten_view.VARIANT, gebaeudeschatten_view.MIN_DEPTH)
 
 
 def test_every_derivate_metric_has_a_label_and_help():

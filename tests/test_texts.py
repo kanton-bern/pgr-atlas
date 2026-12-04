@@ -319,7 +319,7 @@ def test_ui_text_does_not_import_streamlit():
         text=True,
         check=True,
     )
-    assert result.stdout.split() == ["False", "IFK-Berechnung"]
+    assert result.stdout.split() == ["False", "Intensität-Frequenz"]
 
 
 def test_language_is_german_without_streamlit(monkeypatch):

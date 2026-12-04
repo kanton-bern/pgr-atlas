@@ -1,4 +1,4 @@
-// The overview map (Simulierte Ereignisse): every anriss as a circle coloured by its area
+// The overview map (Einzelne Simulationen): every anriss as a circle coloured by its area
 // class, a popup with "Anriss öffnen", and the shared chrome.
 
 import * as maplibregl from "maplibre-gl";

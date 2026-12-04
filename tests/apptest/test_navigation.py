@@ -16,11 +16,12 @@ from tests.lake_data import ANRISS_ID, IFK_PIXEL
 pytestmark = pytest.mark.apptest
 
 # Each view's page header title: its label in the navigation.
+# In the navigation's order.
 _TITLES = {
-    "Overview (All Events)": "Simulierte Ereignisse",
-    "IFK": "IFK-Berechnung",
-    "Raster-Karten": "Raster-Karten (ad hoc)",
-    "Raster-Derivate": "Raster-Derivate",
+    "Overview (All Events)": "Einzelne Simulationen",
+    "IFK": "Intensität-Frequenz",
+    "Raster-Derivate": "Vordefinierte Raster",
+    "Raster-Karten": "Benutzerdefinierte Raster",
     "Gebäudeschatten": "Gebäudeschatten",
 }
 
@@ -41,11 +42,11 @@ def test_french_is_picked_in_the_sidebar_and_shown_in_the_url(french_texts):
     at.sidebar.button(key="lang_fr").click().run()
     assert_no_exception(at)
     assert _language_buttons(at) == {"DE": False, "FR": True}
-    assert page_title(at) == "[FR] Simulierte Ereignisse"
-    assert "[FR] IFK-Berechnung" in nav_links(at)
+    assert page_title(at) == "[FR] Einzelne Simulationen"
+    assert "[FR] Intensität-Frequenz" in nav_links(at)
     assert at.query_params == {"lang": "fr"}
     at.sidebar.button(key="lang_de").click().run()
-    assert page_title(at) == "Simulierte Ereignisse"
+    assert page_title(at) == "Einzelne Simulationen"
     assert at.query_params == {}
 
 
@@ -54,7 +55,7 @@ def test_a_link_opens_in_its_language(french_texts):
     at.query_params.update({"lang": "fr"})
     at.run()
     assert_no_exception(at)
-    assert page_title(at) == "[FR] Simulierte Ereignisse"
+    assert page_title(at) == "[FR] Einzelne Simulationen"
 
 
 def test_a_link_in_a_language_the_app_lacks_opens_german(german_only_texts):
@@ -62,13 +63,14 @@ def test_a_link_in_a_language_the_app_lacks_opens_german(german_only_texts):
     at.query_params.update({"lang": "fr"})
     at.run()
     assert_no_exception(at)
-    assert page_title(at) == "Simulierte Ereignisse"
+    assert page_title(at) == "Einzelne Simulationen"
     assert at.query_params == {}
 
 
 def test_the_navigation_links_every_view():
     at = run_view("Overview (All Events)")
     assert nav_links(at) == {title: view for view, title in _TITLES.items()}
+    assert list(nav_links(at)) == list(_TITLES.values())
 
 
 # The legal pages' titles, which are also their keys in PAGE_URL_PATHS.
@@ -100,17 +102,19 @@ def test_each_legal_page_has_one_h1_and_the_footer(page):
 
 
 @pytest.mark.parametrize("view", list(_TITLES))
-def test_each_view_has_its_header_and_the_anriss_lookup(view):
+def test_each_view_has_its_header_and_the_anriss_lookup_only_on_einzelne_simulationen(view):
     """run_view also checks that the view's own link is the one marked."""
     at = run_view(view)
     assert page_title(at) == _TITLES[view]
-    assert at.sidebar.number_input(key="_anriss_input").label == "Anriss-ID"
+    lookups = [w for w in at.sidebar.number_input if w.key == "_anriss_input"]
+    assert len(lookups) == (1 if view == "Overview (All Events)" else 0)
 
 
-def test_the_open_anriss_is_the_last_link_and_its_page_title():
+def test_the_open_anriss_is_under_einzelne_simulationen_and_has_the_lookup():
     at = run_view("Specific Simulation", selected_id_anriss=ANRISS_ID)
     links = nav_links(at)
-    assert list(links)[-1] == f"Anriss {ANRISS_ID}"
+    assert list(links)[:2] == ["Einzelne Simulationen", f"Anriss {ANRISS_ID}"]
+    assert at.sidebar.number_input(key="_anriss_input").label == "Anriss-ID"
     assert links[f"Anriss {ANRISS_ID}"] == "Specific Simulation"
     assert page_title(at) == f"Anriss {ANRISS_ID}"
 

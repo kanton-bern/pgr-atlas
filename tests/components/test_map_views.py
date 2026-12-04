@@ -1,4 +1,4 @@
-"""View-specific interactions: area-class legend filters (Simulierte Ereignisse, IFK),
+"""View-specific interactions: area-class legend filters (Einzelne Simulationen, IFK),
 the IFK anriss colour legend, Raster-Karten's draw/clear buttons, variable
 switch, raster legend and hover value, and the Raster-Derivate preview
 against a fake crop server."""
@@ -54,7 +54,7 @@ def _overlay(var, label, unit, job_id=_JOB_ID, hover=None):
     }
 
 
-# ── Simulierte Ereignisse ────────────────────────────────────────────────────
+# ── Einzelne Simulationen ────────────────────────────────────────────────────
 
 
 def test_overview_area_rows_filter_circles(open_component):
@@ -950,6 +950,7 @@ def test_derivate_coverage_is_fetched_again_when_its_version_changes(open_compon
     comp = open_component(
         "raster_bbox_map", coverage_version=COVERAGE_VERSION, center_lat=46.95, center_lon=7.45
     )
+    comp.page.locator("#gold-toggle").check()  # off by default; MapLibre loads it once shown
     comp.page.wait_for_function(
         "window.__testMap.querySourceFeatures('gold-coverage').length > 0", timeout=10_000
     )

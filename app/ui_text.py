@@ -367,10 +367,6 @@ def gs_variant_help(variant: str, min_depth: int) -> str:
     return t(f"gs.variant_help.{variant}", min_depth=depth_m(min_depth))
 
 
-def gs_min_depth_option(cm: int) -> str:
-    return depth_m(cm)
-
-
 def gs_cell_tooltip(kind: str, depth: int, n_sims: int, status: str) -> str:
     """kind is GS_OWN_PIXEL / GS_RING_PIXEL or '' for a pixel outside both masks."""
     prefix = f"{kind}\n" if kind else ""
@@ -464,7 +460,7 @@ FILE_GS_VARIANTS = {
     "shadowing_building": "ohne_eigenes_gebaeude",
     "shadowing_building_surrounding": "ohne_eigenes_gebaeude_und_umgebung",
 }
-FILE_EXPERT_SUFFIX = "_expertenmodus"
+FILE_EXPERT_SUFFIX = "_expertmodus"
 
 
 def file_number(value) -> str:

@@ -121,7 +121,7 @@ def test_summary_counts_the_anrisse_and_takes_the_highest_return_period_of_all_c
 
 
 def test_summary_leaves_out_anrisse_set_to_zero_and_infinite_return_periods():
-    """Experten-Modus can set an Anriss's rate to zero: an intensity only its
+    """Expert-Modus can set an Anriss's rate to zero: an intensity only its
     events reach has p_exceedance 0, so an infinite return period."""
     result = _result(
         [1e-6, 0.0],

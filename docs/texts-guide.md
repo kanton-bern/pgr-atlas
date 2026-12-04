@@ -30,13 +30,13 @@ app shows it in German in both languages.
 4. Press `Ctrl+F` (`Cmd+F` on a Mac) and type the words from step 1.
 
 The file is ordered like the app: first the texts used everywhere, then the sidebar, then one
-part per view (Simulierte Ereignisse, IFK-Berechnung, Raster-Karten, Raster-Derivate, Anriss,
+part per view (Einzelne Simulationen, Intensität-Frequenz, Benutzerdefinierte Raster, Vordefinierte Raster, Anriss,
 Gebäudeschatten), then texts shared by several views, and last the texts on the maps (part
 "Karten": buttons, legends, popups and hover texts). Each part starts with a heading line like
 this one:
 
 ```toml
-# ── IFK-Berechnung ──────────────────────────────────────────────────────────
+# ── Intensität-Frequenz ─────────────────────────────────────────────────────
 ```
 
 A text shown with a number or a name in it (e.g. "Version 2.3.0") is in the file without
@@ -140,7 +140,7 @@ Before:
 
 ```toml
 [nav.raster_derivate]
-de = "Raster-Derivate"
+de = "Vordefinierte Raster"
 fr = ""
 ```
 
@@ -148,8 +148,8 @@ After:
 
 ```toml
 [nav.raster_derivate]
-de = "Raster-Derivate"
-fr = "Dérivés raster"
+de = "Vordefinierte Raster"
+fr = "Rasters prédéfinis"
 ```
 
 The changed wordings in these recipes are examples, not texts of the app.
