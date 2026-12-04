@@ -2,7 +2,7 @@
 box + its close button, Gold/Prozessquellen toggles, the control column (zoom
 buttons, "Zoom Kanton Bern", coordinate search and basemap popovers).
 
-The chrome is one module, so its behaviour is tested once, on Simulierte Ereignisse. Each
+The chrome is one module, so its behaviour is tested once, on Einzelne Simulationen. Each
 component that uses it gets one smoke test: it loads, shows the chrome, and a
 toggle responds. The input rules of the coordinate search are in
 frontend/src/shared/search-input.test.ts, the popover rules in
@@ -57,6 +57,8 @@ def test_loads_without_js_errors(open_component, component):
     expect(page.locator("#zoom-debug")).to_contain_text("Zoomstufe")
 
     # Each component sets the coverage URL itself (Raster-Karten on a render).
+    # The layer starts off; MapLibre loads its features once it is shown.
+    page.locator("#gold-toggle").check()
     page.wait_for_function(
         "window.__testMap.querySourceFeatures('gold-coverage').length > 0", timeout=10_000
     )
@@ -160,6 +162,7 @@ def test_coverage_is_fetched_from_the_tile_sidecar_by_version(comp):
     # The request itself, not the source's data: MapLibre 6 replaces the URL
     # with the loaded GeoJSON once it has arrived.
     port = comp.page.evaluate("location.port")
+    comp.page.locator("#gold-toggle").check()
     comp.page.wait_for_function(
         "window.__testMap.querySourceFeatures('gold-coverage').length > 0", timeout=10_000
     )
@@ -168,17 +171,18 @@ def test_coverage_is_fetched_from_the_tile_sidecar_by_version(comp):
     ]
 
 
-def test_gold_toggle_hides_and_shows_coverage(comp):
+def test_gold_toggle_starts_off_and_shows_and_hides_coverage(comp):
+    # "Berechnete Kacheln" is off until the user ticks it (a client request).
     toggle = comp.page.locator("#gold-toggle")
-    expect(toggle).to_be_checked()
-    assert comp.layer_visibility("gold-coverage-fill") == "visible"
-
-    toggle.uncheck()
+    expect(toggle).not_to_be_checked()
     assert comp.layer_visibility("gold-coverage-fill") == "none"
-    assert comp.layer_visibility("gold-coverage-outline") == "none"
 
     toggle.check()
     assert comp.layer_visibility("gold-coverage-fill") == "visible"
+    assert comp.layer_visibility("gold-coverage-outline") == "visible"
+
+    toggle.uncheck()
+    assert comp.layer_visibility("gold-coverage-fill") == "none"
 
 
 def _paint(comp, layer_id, prop):

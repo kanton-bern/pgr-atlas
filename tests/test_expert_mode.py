@@ -1,4 +1,4 @@
-"""Experten-Modus: merging an edit in the IFK view's per-Anriss factor editor."""
+"""Expert-Modus: merging an edit in the IFK view's per-Anriss factor editor."""
 
 import pandas as pd
 

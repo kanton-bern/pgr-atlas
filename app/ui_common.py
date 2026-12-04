@@ -310,7 +310,7 @@ def page_header(title: str, hint: str, chips: Sequence[str] = ()) -> DeltaGenera
     below it never moves.
 
     Returns:
-        The header row, for a control at its right end (the Datenstand of Simulierte Ereignisse).
+        The header row, for a control at its right end (the Datenstand of Einzelne Simulationen).
     """
     row = st.container(
         key="pgr_page_header",
@@ -326,7 +326,7 @@ def page_header(title: str, hint: str, chips: Sequence[str] = ()) -> DeltaGenera
 
 
 def expert_chip() -> list[str]:
-    """The header chip while the Experten-Modus is on, else none."""
+    """The header chip while the Expert-Modus is on, else none."""
     return [ui_text.t("header.chip_expert")] if st.session_state.get("_expert_active") else []
 
 
@@ -357,8 +357,9 @@ def anriss_query_params(id_anriss: int) -> dict[str, str]:
 
 
 def anriss_lookup_form(anriss_page: StreamlitPage):
-    """ "Anriss öffnen" by ID, in the sidebar under the navigation on every
-    view; opens `anriss_page` for a known ID. 61.3M anrisse at MAXI
+    """ "Anriss öffnen" by ID, in the sidebar under the navigation (app.py
+    shows it on Einzelne Simulationen and the Anriss view); opens `anriss_page`
+    for a known ID. 61.3M anrisse at MAXI
     scale -- no preloaded options list (a selectbox would have to ship every
     ID to the browser). A single indexed lookup via id_anriss_exists() instead."""
     with st.sidebar.form("anriss_lookup", clear_on_submit=False, border=False):

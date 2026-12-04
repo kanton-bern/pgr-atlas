@@ -5,11 +5,11 @@ A click on a pixel of a finished (gold) kachel selects it; the view shows a
 summary row (the pixel, its Anrisse, the highest return period, "Link
 kopieren"), its three curves, their downloads and, as circles on the map,
 the Anrisse that reach it. A circle's "Anriss öffnen" opens the Anriss view.
-A link can select a pixel: /ifk?x=<E>&y=<N> (LV95 metres), and each pixel
+A link can select a pixel: /intensitaet-frequenz?x=<E>&y=<N> (LV95 metres), and each pixel
 click writes the link.
 
 The map and everything below it are one fragment, so a pixel click reruns
-only that part. The Experten-Modus sidebar (views/expert_mode.py) and the
+only that part. The Expert-Modus sidebar (views/expert_mode.py) and the
 area's sidebar (ifk_area.render_sidebar) are drawn by app.py, outside the
 fragment.
 """
@@ -187,7 +187,7 @@ def _anriss_events_geojson(df, cmap="YlOrRd"):
 
 def _computed_or_none(pixel, prefetched):
     """The production result for `pixel`, or None if it fails: it is only the
-    comparison line, so it must not take the Experten-Modus curve down."""
+    comparison line, so it must not take the Expert-Modus curve down."""
     try:
         if prefetched is not None:
             return prefetched.result()
@@ -199,10 +199,10 @@ def _computed_or_none(pixel, prefetched):
 
 def _result(pixel):
     """The pixel's IFK result {'data', 'failed', 'original'}, computed once
-    per pixel and override state (the Experten-Modus signature: an edit on the
+    per pixel and override state (the Expert-Modus signature: an edit on the
     same pixel must recompute).
 
-    'original' is the production result next to an Experten-Modus one (None
+    'original' is the production result next to an Expert-Modus one (None
     without overrides, or if it failed). It depends on the pixel only, so it
     is kept under '_ifk_original' across override edits."""
     expert_sig = expert_mode.cache_signature()
@@ -234,7 +234,7 @@ def _result(pixel):
                         if prefetched is not None
                         else ifk_and_raster.compute_ifk_default(*pixel)
                     )
-                    # Kept for when Experten-Modus is switched on for this pixel.
+                    # Kept for when Expert-Modus is switched on for this pixel.
                     st.session_state["_ifk_original"] = data
                     original = None
                 st.session_state["_ifk_result"] = {
@@ -268,14 +268,13 @@ def _map(pixel, circles, outline, servers: dict, default_center: tuple[float, fl
         circles: (geojson, legend) of the selected pixel's Anrisse.
         outline: the outline of the selected area's Anrisse.
 
-    It starts at the view of the last "Anriss öffnen" click, so "Anriss
-    abwählen" comes back to the same place, else at the manifest's centre. A
-    selected pixel sets its own zoom (frontend/src/overview_ifk/map.ts)."""
+    The map opens at the view every map shares in the browser; on the first
+    map after a page load, on the selected pixel (a link's), else at the
+    manifest's centre (frontend/src/shared/shared-view.ts)."""
     anriss_circles_geojson, anriss_legend = circles
-    last_view = st.session_state.get("_ifk_last_view") or {}
     return ifk_pixel_map(
-        center_lat=last_view.get("lat", default_center[0]),
-        center_lon=last_view.get("lon", default_center[1]),
+        center_lat=default_center[0],
+        center_lon=default_center[1],
         coverage_version=load_coverage()[0],
         selected_pixel=pixel,
         selected_selection=st.session_state.get(ifk_area.SELECTION),
@@ -285,7 +284,6 @@ def _map(pixel, circles, outline, servers: dict, default_center: tuple[float, fl
         anriss_legend=anriss_legend,
         pmtiles_port=servers["pmtiles_port"],
         pmtiles_path_prefix=servers["pmtiles_path_prefix"],
-        initial_zoom=last_view.get("zoom"),
         initial_active_areas=st.session_state.get("_ifk_last_areas"),
         highlight_id_anriss=st.session_state.get("_ifk_last_selected_id"),
         highlight_pixel=st.session_state.get("_ifk_deselected_pixel"),
@@ -317,7 +315,6 @@ def _open_anriss(map_value, anriss_page: StreamlitPage):
     if st.session_state.get("_ifk_anriss_nonce") == map_value.get("nonce"):
         return
     st.session_state["_ifk_anriss_nonce"] = map_value.get("nonce")
-    st.session_state["_ifk_last_view"] = map_value.get("view")
     st.session_state["_return_view"] = VIEW_MODE
     st.session_state["_ifk_last_areas"] = map_value.get("active_areas")
     st.session_state["_ifk_last_selected_id"] = int(map_value["id_anriss"])
@@ -354,7 +351,7 @@ def result_summary(result: dict) -> tuple[int, float | None]:
     return period in years).
 
     An Anriss contributes if its events have a positive summed rate (in
-    Experten-Modus a rate can be set to zero); the map's circles are the same
+    Expert-Modus a rate can be set to zero); the map's circles are the same
     Anrisse. The highest return period is the largest finite one over the
     three curves: that of the rarest intensity simulated at the pixel, where
     the curves end. None if no curve has one."""
@@ -416,7 +413,7 @@ def _render_result(pixel, ifk):
     # compute_ifk_default's per-(id_anriss, parameter combination) table, with
     # every factor up to lambda_Ereignis.
     ereignisse = result["ereignisse"]
-    # One row: the Rohdaten and, in Experten-Modus, the probabilities that
+    # One row: the Rohdaten and, in Expert-Modus, the probabilities that
     # produced all three curves.
     with downloads_section(), st.container(horizontal=True):
         st.download_button(
@@ -462,7 +459,7 @@ def render(servers: dict, default_center: tuple[float, float], anriss_page: Stre
         servers: pmtiles_port and pmtiles_path_prefix of the tile sidecar,
             and bbox_server, the port and path_prefix of
             derivate_bbox_server.py (it serves an area's Rohdaten).
-        default_center: (lat, lon) the map starts at without a remembered view.
+        default_center: (lat, lon) the map starts at without a shared view or a selected pixel.
         anriss_page: the Anriss view's page, opened from a circle's popup.
     """
     _select_from_link()

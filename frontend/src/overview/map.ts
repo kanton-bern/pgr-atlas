@@ -1,4 +1,4 @@
-// The overview map (Simulierte Ereignisse): every anriss as a circle coloured by its area
+// The overview map (Einzelne Simulationen): every anriss as a circle coloured by its area
 // class, a popup with "Anriss öffnen", and the shared chrome.
 
 import * as maplibregl from "maplibre-gl";
@@ -6,7 +6,6 @@ import type { Map as MapLibreMap, MapGeoJSONFeature, MapMouseEvent } from "mapli
 
 import { OVERVIEW_LABELS, type OverviewArgs } from "@/overview/args";
 import { AREA_COLOR_EXPR, AREA_PROPERTY, AREA_SORT_KEY } from "@/overview/areas";
-import { readSavedView, saveView } from "@/overview/saved-view";
 import { areaFilter, initialAreas } from "@/shared/anriss-areas";
 import { buildAreaLegend } from "@/shared/area-legend";
 import { escapeHtml } from "@/shared/escape";
@@ -25,6 +24,7 @@ import {
   setCanvasCursor,
 } from "@/shared/map-controls";
 import { prefetchAnriss } from "@/shared/prefetch";
+import { currentView, shareView, sharedView } from "@/shared/shared-view";
 import type { StreamlitBridge } from "@/shared/streamlit-bridge";
 import { TextPopup } from "@/shared/text-popup";
 import { fill, type Labels, type TextSource } from "@/shared/texts";
@@ -49,17 +49,15 @@ const SEARCH_ZOOM = 15.8;
 const CIRCLE_LAYERS = ["anrisse-circles-fill", "anrisse-circles-outline"] as const;
 const HIGHLIGHT_LAYERS = ["anrisse-circles-highlight-halo", "anrisse-circles-highlight"] as const;
 
-/** Python's viewport if it sent one, else the saved one, else its centre at zoom 8. */
+/** The shared view, else Python's (a link's viewport), else its centre at zoom 8. */
 function startView(args: OverviewArgs): MapView {
-  if (args.initial_zoom != null) {
-    return { lat: args.center_lat, lon: args.center_lon, zoom: args.initial_zoom };
-  }
-  return readSavedView() ?? { lat: args.center_lat, lon: args.center_lon, zoom: DEFAULT_ZOOM };
-}
-
-function currentView(map: MapLibreMap): MapView {
-  const { lat, lng } = map.getCenter();
-  return { lat, lon: lng, zoom: map.getZoom() };
+  return (
+    sharedView() ?? {
+      lat: args.center_lat,
+      lon: args.center_lon,
+      zoom: args.initial_zoom ?? DEFAULT_ZOOM,
+    }
+  );
 }
 
 function legendElement(id: string): HTMLElement {
@@ -239,6 +237,7 @@ export function initOverviewMap(
   const tiles = tileSidecar(args);
   const active = initialAreas(args.initial_active_areas);
   const map = createMap(args, texts);
+  shareView(map);
   let loaded = false;
   let highlightId = args.highlight_id_anriss;
   buildAreaLegend({
@@ -275,9 +274,6 @@ export function initOverviewMap(
     addAnrissLayers(map, args.source_layer ?? DEFAULT_SOURCE_LAYER, highlightId);
     loaded = true;
     applyAreaFilter(map, active);
-    map.on("moveend", () => {
-      saveView(currentView(map));
-    });
     wireClicks({ map, texts, tiles, prozessquelle, active, bridge });
   });
 

@@ -1,4 +1,4 @@
-"""Simulierte Ereignisse, the Anriss-ID lookup and the Anriss view (Specific Simulation)."""
+"""Einzelne Simulationen, the Anriss-ID lookup and the Anriss view (Specific Simulation)."""
 
 import threading
 
@@ -65,12 +65,6 @@ def test_a_link_with_a_bad_map_view_says_so_and_starts_the_map_as_usual():
     assert map_args(at)["initial_zoom"] is None
 
 
-def test_the_view_at_the_last_anriss_click_wins_over_the_link():
-    last_click = {"lat": 46.6, "lon": 7.7, "zoom": 15.0}
-    args = map_args(_open_link(_LINK_VIEW, _overview_last_view=last_click))
-    assert (args["initial_zoom"], args["center_lat"], args["center_lon"]) == (15.0, 46.6, 7.7)
-
-
 def test_deselecting_the_anriss_puts_the_overview_map_view_in_the_url():
     at = run_view(
         ANRISS_VIEW,
@@ -116,7 +110,7 @@ def test_a_link_opens_its_anriss():
 def test_a_link_to_an_unknown_anriss_says_so_and_offers_the_lookup():
     at = _open_link({"id": str(UNKNOWN_ANRISS_ID)}, view=ANRISS_VIEW)
     # Still the Anriss page (its error, and the lookup in the sidebar), not
-    # Simulierte Ereignisse: no Anriss is selected, so no nav link is marked.
+    # Einzelne Simulationen: no Anriss is selected, so no nav link is marked.
     assert current_view(at) is None
     assert at.session_state["selected_id_anriss"] is None
     assert f"Anriss {UNKNOWN_ANRISS_ID} nicht im Manifest." in texts(at.error)
@@ -299,6 +293,23 @@ def slow_hull(monkeypatch):
     monkeypatch.setattr(data_interface, "get_anriss_hull_fragment", _read_when_released)
     yield gate
     gate.set()
+
+
+def test_an_anriss_opens_on_the_default_scenario_with_the_umhuellende_off():
+    """μ 0.15, ξ 400, τ₀ 1000 where the Anriss has them (a client request),
+    else the smallest value; A and h start at their smallest."""
+    at = run_view(ANRISS_VIEW, selected_id_anriss=ANRISS_ID)
+    for name, preferred in (("mu", 0.15), ("xsi", 400), ("tau0", 1000)):
+        box = at.sidebar.selectbox(key=f"{name}_{ANRISS_ID}")
+        values = [float(option.replace(",", ".")) for option in box.options]
+        if any(abs(value - preferred) < 1e-6 for value in values):
+            assert float(box.value) == pytest.approx(preferred), name
+        else:
+            assert float(box.value) == pytest.approx(values[0]), name
+    for name in ("area", "h"):
+        box = at.sidebar.selectbox(key=f"{name}_{ANRISS_ID}")
+        assert box.index == 0, name
+    assert _hull_overlay(at)["visible"] is False
 
 
 def test_the_page_does_not_wait_for_the_hull(slow_hull):
