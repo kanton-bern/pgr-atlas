@@ -122,21 +122,23 @@ hr { margin: 0.5em 0 !important; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: 20px;
   text-align: center;
   /* Up into the band Streamlit leaves for the collapse button, and clear of
-     the navigation below. The block overlaps that band, so it lets clicks
+     the navigation below (32 px, of which Streamlit's pull on the next element
+     leaves about 20 px). The block overlaps that band, so it lets clicks
      through to the button. */
-  margin: -3rem 0 1rem 0;
+  margin: -3rem 0 32px 0;
   pointer-events: none;
 }
-/* Both logos' artwork starts and ends at the same x. The Kanton Bern artwork
-   fills its image; the škerlak artwork leaves 3.6 % on the left and 5.7 % on
-   the right, so its image is 154 px wide for 140 px of artwork, and a 1 px
-   left margin moves it 0.5 px right of centre so the left edges meet
-   (measured on screen). */
-[data-testid="stSidebar"] img.pgr-logo-be { width: 140px; }
-[data-testid="stSidebar"] img.pgr-logo-wide { width: 154px; margin-left: 1px; }
+/* Both logos' artwork spans the same width. The Kanton Bern artwork fills its
+   image; the škerlak artwork leaves 3.6 % on the left and 5.7 % on the right,
+   so its image is wider. It reaches 3 px past the Kanton Bern edges on each
+   side: its chevron ends in a point, which looks set in when it ends exactly
+   on the edge. The 2 px left margin moves it 1 px right of centre to even out
+   its unequal margins (measured on screen). */
+[data-testid="stSidebar"] img.pgr-logo-be { width: 160px; }
+[data-testid="stSidebar"] img.pgr-logo-wide { width: 183px; margin-left: 2px; }
 [data-testid="stSidebar"] label { font-weight: 500 !important; }
 /* A heading over sidebar content that is no widget ("Gebiet"), sized as the
    widget labels around it. The bottom margin is the one a markdown paragraph

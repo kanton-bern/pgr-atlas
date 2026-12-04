@@ -34,14 +34,14 @@ def test_sidebar_logos_and_page_header_are_styled(app_page):
     head = sidebar.locator(".pgr-sidebar-head")
     assert _style(head, "display", "flex-direction", "text-align") == ["flex", "column", "center"]
     # The title block and the two logos are spaced evenly and compactly.
-    assert _style(head, "row-gap") == ["16px"]
+    assert _style(head, "row-gap") == ["20px"]
     # The logos are served from app/static/ (enableStaticServing).
     for logo in ("img.pgr-logo-be", "img.pgr-logo-wide"):
         assert sidebar.locator(logo).evaluate("img => img.naturalWidth") > 0, logo
     # Both logos' artwork spans the same width: the škerlak image has margins
     # around its artwork, so it is wider than the Kanton Bern image.
-    assert _style(sidebar.locator("img.pgr-logo-be"), "width") == ["140px"]
-    assert _style(sidebar.locator("img.pgr-logo-wide"), "width") == ["154px"]
+    assert _style(sidebar.locator("img.pgr-logo-be"), "width") == ["160px"]
+    assert _style(sidebar.locator("img.pgr-logo-wide"), "width") == ["183px"]
     # The app's name, bold and black, and what PGR stands for below it, small and muted.
     title = sidebar.locator(".pgr-app-title")
     assert _style(title, "font-size", "font-weight", "color") == ["19px", "700", "rgb(0, 0, 0)"]
