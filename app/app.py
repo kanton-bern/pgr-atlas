@@ -42,7 +42,7 @@ language.init_language()
 st.set_page_config(
     layout="wide",
     page_title=ui_text.t("app.title", app_name=ui_text.APP_NAME, topic=ui_text.t("app.topic")),
-    page_icon=str(Path(__file__).parent / "static" / "logo_2026_small.svg"),
+    page_icon=str(Path(__file__).parent / "static" / "favicon.svg"),
 )
 
 st.markdown('<meta name="referrer" content="no-referrer-when-downgrade">', unsafe_allow_html=True)
