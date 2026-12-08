@@ -479,7 +479,7 @@ Markdown, `docs/`, `tests/`, `deploy/` or `.github/` (the `paths-ignore` of
 `build-and-push.yml`). Release tags always build.
 
 GitHub Actions and base images are pinned to commit SHAs and digests.
-Dependabot (`.github/dependabot.yml`) proposes updates weekly.
+Dependabot (`.github/dependabot.yml`) proposes the updates of all four ecosystems (Actions, npm, Docker, Python) in one pull request a week.
 Dependabot alerts and security updates are on for the repository: a known vulnerability in a Python or npm dependency raises an
 alert and, where a fixed version exists, a pull request.
 

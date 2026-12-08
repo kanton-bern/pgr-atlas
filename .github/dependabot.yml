@@ -1,21 +1,22 @@
 # Keeps the SHA-pinned actions in .github/workflows/, frontend/'s npm packages, the
 # digest-pinned base images of both Dockerfiles and the app's Python packages current.
+# All four ecosystems land in one weekly pull request (the "all" group), which
+# Dependabot opens itself, so one maintainer can approve and merge it (AGENTS.md).
 version: 2
+multi-ecosystem-groups:
+  all:
+    schedule:
+      interval: weekly
 updates:
   - package-ecosystem: github-actions
     directory: /
-    schedule:
-      interval: weekly
     cooldown:
       default-days: 7
-    groups:
-      actions:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: all
   # frontend/ (build-only Node tooling and the bundled map libraries).
   - package-ecosystem: npm
     directory: /frontend
-    schedule:
-      interval: weekly
     cooldown:
       default-days: 7
     # TypeScript majors wait until typescript-eslint supports them (8.70.1:
@@ -23,14 +24,11 @@ updates:
     ignore:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
-    groups:
-      npm:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: all
   # Base images of the app, s3tools and proxy images (pinned by digest).
   - package-ecosystem: docker
     directories: ["/docker", "/tools/s3", "/tools/proxy"]
-    schedule:
-      interval: weekly
     cooldown:
       default-days: 7
     # Python stays on 3.12 (pyproject.toml: requires-python <3.13, the lockfile is
@@ -43,15 +41,12 @@ updates:
       # patch releases come through; moving to the next stable is done by hand.
       - dependency-name: nginx/nginx-unprivileged
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
-    groups:
-      docker:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: all
   # The app's Python packages (pyproject.toml pins and uv.lock, which also covers
   # packages/probe-core); tools/s3 has its own lockfile, not covered here.
   - package-ecosystem: uv
     directory: /
-    schedule:
-      interval: weekly
     cooldown:
       default-days: 7
     # The geo stack (GDAL in rasterio/pyogrio, DuckDB, numpy) needs a manual
@@ -81,6 +76,5 @@ updates:
       # Moves with the CI containers' tag (frontend.yml, e2e.yml), by hand.
       - dependency-name: playwright
       - dependency-name: pytest-playwright
-    groups:
-      python:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: all
