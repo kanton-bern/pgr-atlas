@@ -232,11 +232,20 @@ _MAPS = {
 # The window of a 1912 x 914 screen at 150 % and at 50 % browser zoom.
 _ZOOMED_IN = {"width": 1275, "height": 609}
 _ZOOMED_OUT = {"width": 3824, "height": 1828}
+# What sits at the map's bottom edge (issue #33): the value legends, the zoom
+# level and the scale bar. The map frames are same-origin, so their documents
+# can be read; a box's bottom in the page is the frame's top plus its own.
 _MAP_BOX = """(box) => {
   window.scrollTo(0, 0);
-  const map = document.querySelector(box + ' iframe').getBoundingClientRect();
+  const frame = document.querySelector(box + ' iframe');
+  const map = frame.getBoundingClientRect();
   const footer = document.querySelector('.st-key-pgr_footer').getBoundingClientRect();
-  return {top: map.top, height: map.height, bottom: map.bottom, footer: footer.top};
+  const edge = [...frame.contentDocument.querySelectorAll(
+      '#value-legend, #anriss-legend, #zoom-debug, .maplibregl-ctrl-scale')]
+    .filter(el => el.offsetParent !== null)
+    .map(el => map.top + el.getBoundingClientRect().bottom);
+  return {top: map.top, height: map.height, bottom: map.bottom, footer: footer.top,
+          edge_bottom: Math.max(...edge), edge_items: edge.length};
 }"""
 
 
@@ -253,6 +262,8 @@ def test_each_map_follows_the_window_height(page, app_url, view):
     zoomed_in = page.evaluate(_MAP_BOX, box)
     # Its bottom edge (legend, zoom level, scale bar) is in view, above the footer.
     assert zoomed_in["bottom"] <= zoomed_in["footer"] + 0.5, zoomed_in
+    assert zoomed_in["edge_items"] >= 2, zoomed_in  # at least the zoom level and scale bar
+    assert zoomed_in["edge_bottom"] <= zoomed_in["footer"] + 0.5, zoomed_in
     assert zoomed_in["height"] >= 400 - 0.5, zoomed_in
 
     page.set_viewport_size(_ZOOMED_OUT)
