@@ -6,8 +6,8 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from tests.e2e.conftest import VIEWS, active_nav, nav_link
-from tests.lake_data import ANRISS_ID, GEBAEUDESCHATTEN_BUILDING
+from tests.e2e.conftest import VIEWS, active_nav, nav_link, wait_for_rerun
+from tests.lake_data import ANRISS_ID, GEBAEUDESCHATTEN_BUILDING, IFK_PIXEL
 
 pytestmark = pytest.mark.e2e
 
@@ -217,6 +217,50 @@ def test_sidebar_foot_sits_at_the_bottom_of_a_short_sidebar(page, app_url):
     boxes = page.evaluate(_FOOT_BOXES)
     assert not boxes["overflows"]
     assert boxes["foot"]["bottom"] == pytest.approx(boxes["sidebar"], abs=1)
+
+
+# Each map, on its page in the state with the most above the map (IFK with a
+# selected pixel), and the CSS class of its box (app.css, "Map heights").
+_MAPS = {
+    "Overview (All Events)": ("", ".st-key-overview_map"),
+    "IFK": (f"ifk?x={IFK_PIXEL[0]}&y={IFK_PIXEL[1]}", ".st-key-ifk_pixel_map"),
+    "Raster-Karten": ("raster-karten", ".st-key-raster_karten_map"),
+    "Raster-Derivate": ("raster-derivate", ".st-key-raster_derivate_map"),
+    "Gebäudeschatten": ("gebaeudeschatten", ".st-key-gebaeudeschatten_map"),
+    "Specific Simulation": (f"anriss?id={ANRISS_ID}", '[class*="st-key-anriss_map_"]'),
+}
+# The window of a 1912 x 914 screen at 150 % and at 50 % browser zoom.
+_ZOOMED_IN = {"width": 1275, "height": 609}
+_ZOOMED_OUT = {"width": 3824, "height": 1828}
+_MAP_BOX = """(box) => {
+  window.scrollTo(0, 0);
+  const map = document.querySelector(box + ' iframe').getBoundingClientRect();
+  const footer = document.querySelector('.st-key-pgr_footer').getBoundingClientRect();
+  return {top: map.top, height: map.height, bottom: map.bottom, footer: footer.top};
+}"""
+
+
+@pytest.mark.parametrize("view", list(_MAPS))
+def test_each_map_follows_the_window_height(page, app_url, view):
+    """A fixed frame height made the map a strip with the browser zoomed out
+    and cut its bottom edge off zoomed in; the zoom changes the window's size
+    in CSS pixels, which is what the test sets."""
+    path, box = _MAPS[view]
+    page.set_viewport_size(_ZOOMED_IN)
+    page.goto(f"{app_url}/{path}")
+    page.locator(f"{box} iframe").wait_for(timeout=300_000)
+    wait_for_rerun(page)
+    zoomed_in = page.evaluate(_MAP_BOX, box)
+    # Its bottom edge (legend, zoom level, scale bar) is in view, above the footer.
+    assert zoomed_in["bottom"] <= zoomed_in["footer"] + 0.5, zoomed_in
+    assert zoomed_in["height"] >= 400 - 0.5, zoomed_in
+
+    page.set_viewport_size(_ZOOMED_OUT)
+    page.wait_for_timeout(1_000)
+    zoomed_out = page.evaluate(_MAP_BOX, box)
+    # No strip: three quarters of the window or more, still above the footer.
+    assert zoomed_out["height"] >= 0.75 * _ZOOMED_OUT["height"] - 0.5, zoomed_out
+    assert zoomed_out["bottom"] <= zoomed_out["footer"] + 0.5, zoomed_out
 
 
 def test_download_buttons_with_help_are_readable(page, app_url):
