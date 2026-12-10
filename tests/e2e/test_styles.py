@@ -289,8 +289,8 @@ def test_download_buttons_with_help_are_readable(page, app_url):
     """A button with help= sits in a tooltip wrapper; app.css must still reach it."""
     page.goto(f"{app_url}/gebaeudeschatten")
     sidebar = page.locator("[data-testid='stSidebar']")
-    sidebar.get_by_text("800 m (ganze Simulation)").click(timeout=300_000)
     field = sidebar.get_by_label("Gebäude-ID (id_start)")
+    field.wait_for(timeout=300_000)
     field.fill(str(GEBAEUDESCHATTEN_BUILDING))
     # Streamlit's English "Press Enter to submit form" stays hidden.
     expect(sidebar.get_by_test_id("InputInstructions")).to_be_hidden()
