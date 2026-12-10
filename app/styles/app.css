@@ -323,23 +323,38 @@ hr { margin: 0.5em 0 !important; }
   text-overflow: clip;
 }
 
+/* ── Map heights ────────────────────────────────────────────────────────────
+   Every map follows the window's height instead of the component's fixed frame
+   height (setFrameHeight), which grows and shrinks with the browser zoom. */
+
 /* The Simulierte Ereignisse map (key "overview_map", views/overview.py) takes the height the
-   column leaves between the header and the footer, instead of the component's
-   fixed frame height. The column is a flex column at least as tall as the window
-   (Footer, below), so the map grows to the footer and follows window resizes.
-   Basis 0 and an explicit min-height make the frame's own height attribute,
-   which Streamlit sets from setFrameHeight, irrelevant. */
+   column leaves between the header and the footer. The column is a flex column
+   at least as tall as the window (Footer, below), so the map grows to the
+   footer and follows window resizes. Basis 0 and an explicit min-height make
+   the frame's own height attribute irrelevant. */
 .st-key-overview_map,
 .st-key-overview_map > div {
   display: flex;
   flex-direction: column;
   flex: 1 1 0;
-  min-height: var(--pgr-overview-map-min-height);
+  min-height: var(--pgr-map-min-height);
 }
 .st-key-overview_map iframe {
   display: block;
   flex: 1 1 0;
-  min-height: var(--pgr-overview-map-min-height);
+  min-height: var(--pgr-map-min-height);
+}
+
+/* The other maps show results or downloads below them, so each has a set
+   share of the window: the results start below it, and the map keeps its
+   height when they appear. The Anriss map's key ends in the Anriss's id
+   (views/anriss.py). */
+.st-key-ifk_pixel_map iframe,
+.st-key-raster_karten_map iframe,
+.st-key-raster_derivate_map iframe,
+.st-key-gebaeudeschatten_map iframe,
+[class*="st-key-anriss_map_"] iframe {
+  height: var(--pgr-map-height) !important;
 }
 
 /* The Datenstand in the Simulierte Ereignisse header (views/overview.py): wide enough

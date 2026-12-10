@@ -42,8 +42,15 @@
   --mc-title-size: 13px;
   --mc-body-size: 12px;
 
-  /* The Simulierte Ereignisse map fills the window down to the footer, but not below this
-     height: on a short window the page scrolls instead, so the map's corner
-     boxes (layers, zoom, scale bar, basemaps) keep room between them. */
-  --pgr-overview-map-min-height: 400px;
+  /* Every map's height follows the window (app.css, "Map heights"). None is
+     lower than --pgr-map-min-height: on a short window the page scrolls
+     instead, so the map's corner boxes (layers, zoom, scale bar, basemaps)
+     keep room between them. --pgr-map-height is three quarters of the window,
+     so the start of what follows the map shows below it, but never so tall
+     that the map's bottom edge (legend, zoom level, scale bar) slips under the
+     footer: 240 px are the deepest page header above a map (170 px: IFK with a
+     selected pixel, its hint on two lines in a 1275 px wide window) plus the
+     footer (35 px) and room for one more line of hint. */
+  --pgr-map-min-height: 400px;
+  --pgr-map-height: max(var(--pgr-map-min-height), min(75vh, calc(100vh - 240px)));
 }
