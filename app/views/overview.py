@@ -128,7 +128,8 @@ def _map(stats: Stats, servers: dict):
         source_layer=SOURCE_LAYER,
         initial_zoom=view.get("zoom"),
         initial_active_areas=st.session_state.get("_overview_last_areas"),
-        highlight_id_anriss=st.session_state.get("_overview_last_selected_id"),
+        # The ring marks the Anriss "Zuletzt geöffnet" names, however it was opened.
+        highlight_id_anriss=st.session_state.get("_last_opened_id_anriss"),
     )
 
 
@@ -149,7 +150,6 @@ def _handle_click(map_value, anriss_page: StreamlitPage):
     st.session_state["_overview_last_view"] = map_value.get("view")
     st.session_state["_return_view"] = VIEW_MODE
     st.session_state["_overview_last_areas"] = map_value.get("active_areas")
-    st.session_state["_overview_last_selected_id"] = int(map_value["id_anriss"])
     st.session_state.selected_id_anriss = int(map_value["id_anriss"])
     st.switch_page(anriss_page, query_params=anriss_query_params(map_value["id_anriss"]))
 

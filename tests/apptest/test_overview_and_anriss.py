@@ -114,13 +114,26 @@ def test_deselecting_empties_the_lookup_and_offers_the_last_anriss():
     assert last_opened.label == f"Zuletzt geöffnet: Anriss {ANRISS_ID}"
 
 
-def test_the_cross_removes_the_last_opened_anriss():
+def test_the_cross_removes_the_last_opened_anriss_and_its_ring():
     at = run_view(OVERVIEW, _last_opened_id_anriss=ANRISS_ID)
+    assert map_args(at)["highlight_id_anriss"] == ANRISS_ID
     next(b for b in at.sidebar.button if b.key == "btn_last_opened_clear").click()
     at.run()
     assert_no_exception(at)
     assert current_view(at) == OVERVIEW
     assert not any(b.key in ("btn_last_opened", "btn_last_opened_clear") for b in at.sidebar.button)
+    assert map_args(at)["highlight_id_anriss"] is None
+
+
+def test_the_ring_marks_an_anriss_opened_by_id():
+    """Opened through the lookup, not the map: the overview rings it too, as
+    "Zuletzt geöffnet" names it."""
+    at = run_view(ANRISS_VIEW, selected_id_anriss=ANRISS_ID, _return_view=OVERVIEW)
+    next(b for b in at.button if b.key == "btn_zurueck").click()
+    at.run()
+    assert_no_exception(at)
+    assert current_view(at) == OVERVIEW
+    assert map_args(at)["highlight_id_anriss"] == ANRISS_ID
 
 
 def test_a_link_opens_its_anriss():

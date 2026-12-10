@@ -58,9 +58,9 @@ def maplibre_overview(
     ("Keine").
 
     highlight_id_anriss: draws a blue highlight ring around this one
-    id_anriss (views/overview.py's _overview_last_selected_id) -- the anriss that was
-    open just before navigating away, so "Anriss abwählen" visibly marks
-    where the user was. None draws no ring.
+    id_anriss (the session's _last_opened_id_anriss) -- the last opened
+    anriss, the one "Zuletzt geöffnet" names, so "Anriss abwählen" visibly
+    marks where the user was. None draws no ring.
 
     key: the default is also the map's height rule: app.css (.st-key-overview_map)
     stretches the frame down to the footer."""

@@ -399,9 +399,9 @@ def anriss_lookup_form(anriss_page: StreamlitPage, return_view: str | None, labe
 
 
 def clear_last_opened_anriss():
-    """Forgets the last opened Anriss and its highlight on the overview map."""
+    """Forgets the last opened Anriss: its "Zuletzt geöffnet" line and its
+    ring on the overview map, which both read _last_opened_id_anriss."""
     st.session_state.pop("_last_opened_id_anriss", None)
-    st.session_state.pop("_overview_last_selected_id", None)
 
 
 def last_opened_anriss_link(anriss_page: StreamlitPage, return_view: str | None):
