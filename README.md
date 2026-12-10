@@ -43,7 +43,7 @@ views:
 | View | What it is for |
 |---|---|
 | **Einzelne Simulationen** | A map of all Anrisse, the places where a hillslope debris flow can start, drawn as circles by size. Click one to open it, or enter its Anriss-ID in the sidebar. |
-| **Anriss** | Opens from the Einzelne Simulationen map (or from Intensität-Frequenz). One Anriss under one scenario (a set of model parameters): where the simulated flows reach, how deep, fast and forceful they get, and how often. With statistics and downloads. |
+| **Anriss** | Opens from the Einzelne Simulationen map (or from Intensität-Frequenz). One Anriss under one parameter combination (A, h, μ, ξ, τ₀): where the simulated flows reach, how deep, fast and forceful they get, and how often. With statistics and downloads. |
 | **Intensität-Frequenz** | Intensity-frequency curves (IFK) for depth, velocity and pressure. For one pixel, with the Anrisse that reach it, or for an area you draw or upload. |
 | **Vordefinierte Raster** | Browse and download the pre-calculated rasters for the whole canton. |
 | **Benutzerdefinierte Raster** | Draw an area and get raster maps for it, calculated on demand. |

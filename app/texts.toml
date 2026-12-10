@@ -226,8 +226,8 @@ de = "Vorberechnete Raster für den ganzen Kanton herunterladen, oder für ein G
 fr = "Télécharger les rasters précalculés pour tout le canton, ou pour une zone dessinée sur la carte. Sans mode expert."
 
 [header.anriss_hint]
-de = "Szenario in der Seitenleiste wählen; die Karte zeigt seine Pixel. Die Umhüllende aller Szenarien lässt sich unter «Layer» einblenden."
-fr = "Choisir un scénario dans la barre latérale ; la carte affiche ses pixels. L’enveloppe de tous les scénarios s’affiche sous « Couches »."
+de = "Parameterkombination in der Seitenleiste wählen; die Karte zeigt die zugehörigen Pixel. Die Umhüllende aller Parameterkombinationen lässt sich unter «Layer» einblenden."
+fr = "Choisir une combinaison de paramètres dans la barre latérale ; la carte affiche les pixels correspondants. L’enveloppe de toutes les combinaisons de paramètres s’affiche sous « Couches »."
 
 [header.gs_hint]
 de = "Klick auf ein Gebäude zeigt seinen Schatten; Klick daneben (oder Shift-Klick) zeigt, welche Gebäude diesen Pixel abschatten."
@@ -491,8 +491,8 @@ de = "🔬 Expert-Modus"
 fr = "🔬 Mode expert"
 
 [expert.toggle_help]
-de = 'Überschreibt probabilistische Annahmen ad-hoc für diese Sitzung (p_h/Anrissmächtigkeit, p_Ablauf/μ-ξ-τ₀, pro-Anriss-Faktoren). Wirkt auf Intensität-Frequenz und Benutzerdefinierte Raster. Nichts wird gespeichert oder in der Produktion verwendet - nur zum Testen "was wäre wenn"-Szenarien. Beta.'
-fr = "Remplace des hypothèses probabilistes de façon ad hoc pour cette session (p_h/épaisseur de déclenchement, p_Ablauf/μ-ξ-τ₀, facteurs par zone de déclenchement). Agit sur Intensité-fréquence et Rasters personnalisés. Rien n’est enregistré ni utilisé en production - uniquement pour tester des scénarios « et si ». Bêta."
+de = 'Überschreibt probabilistische Annahmen ad-hoc für diese Sitzung (p_h/Anrissmächtigkeit, p_Ablauf/μ-ξ-τ₀, pro-Anriss-Faktoren). Wirkt auf Intensität-Frequenz und Benutzerdefinierte Raster. Nichts wird gespeichert oder in der Produktion verwendet - nur zum Ausprobieren veränderter Annahmen. Beta.'
+fr = "Remplace des hypothèses probabilistes de façon ad hoc pour cette session (p_h/épaisseur de déclenchement, p_Ablauf/μ-ξ-τ₀, facteurs par zone de déclenchement). Agit sur Intensité-fréquence et Rasters personnalisés. Rien n’est enregistré ni utilisé en production - uniquement pour essayer des hypothèses modifiées. Bêta."
 
 [expert.beta_note]
 note = "{contact} is the address for feedback on the app."
@@ -501,8 +501,8 @@ fr = "**Fonction bêta.** Probabilités modifiées - les résultats ne sont **pa
 
 [expert.p_h_expander]
 note = "h is the Anrissmächtigkeit (the simulated thickness); p_h weights the two h scenarios (mean, max)."
-de = "p_h (Szenario der Anrissmächtigkeit h)"
-fr = "p_h (scénario d’épaisseur de déclenchement h)"
+de = "p_h (Wahrscheinlichkeit der Anrissmächtigkeit h)"
+fr = "p_h (probabilité de l’épaisseur de déclenchement h)"
 
 [expert.p_h_intro]
 de = "Die beiden Werte ergeben zusammen 1. Wird ein Regler verschoben, passt sich der andere automatisch an."
@@ -755,8 +755,8 @@ fr = "Nombre d’événements attendus par an qui atteignent le seuil au pixel (
 
 [derivate.metric_help.combined_hit_rate]
 note = "Keep the formulas between $ signs exactly as they are."
-de = "**Rate** $\\lambda$: erwartete Anzahl Ereignisse pro Jahr, bei denen alle Bedingungen im selben Ereignis am selben Pixel erfüllt sind: die Summe der Ereignisraten dieser Szenarien.  \n**Wahrscheinlichkeit in 80 Jahren** von mindestens einem solchen Ereignis (Poisson-Prozess): $P = 1 - e^{-80\\,\\lambda}$."
-fr = "**Taux** $\\lambda$ : nombre d’événements attendus par an pour lesquels toutes les conditions sont remplies dans le même événement au même pixel : la somme des taux d’événements de ces scénarios.  \n**Probabilité en 80 ans** d’au moins un tel événement (processus de Poisson) : $P = 1 - e^{-80\\,\\lambda}$."
+de = "**Rate** $\\lambda$: erwartete Anzahl Ereignisse pro Jahr, bei denen alle Bedingungen im selben Ereignis am selben Pixel erfüllt sind: die Summe der Ereignisraten dieser Parameterkombinationen.  \n**Wahrscheinlichkeit in 80 Jahren** von mindestens einem solchen Ereignis (Poisson-Prozess): $P = 1 - e^{-80\\,\\lambda}$."
+fr = "**Taux** $\\lambda$ : nombre d’événements attendus par an pour lesquels toutes les conditions sont remplies dans le même événement au même pixel : la somme des taux d’événements de ces combinaisons de paramètres.  \n**Probabilité en 80 ans** d’au moins un tel événement (processus de Poisson) : $P = 1 - e^{-80\\,\\lambda}$."
 
 [derivate.metric_help.start_rate]
 de = "Erwartete Anzahl Anrisse pro Jahr (ab der gewählten Anrissmächtigkeit), deren Anrisskreis den Pixel überdeckt - jeder überdeckte Pixel erhält die volle Rate des Anrisses, Flächensummen zählen Anrisse daher mehrfach."
@@ -1140,12 +1140,12 @@ de = "Derivate & Export"
 fr = "Dérivés & export"
 
 [anriss.export_caption]
-de = "GeoTIFF: die gewählte Simulation. Rohdaten: alle Simulationen dieses Anrisses, eine Zeile pro Pixel und Szenario, inkl. Wahrscheinlichkeiten/Raten. Umhüllende: die Fläche aller Simulationen zusammen."
-fr = "GeoTIFF : la simulation choisie. Données brutes : toutes les simulations de cette zone de déclenchement, une ligne par pixel et scénario, probabilités/taux inclus. Enveloppe : la surface de toutes les simulations ensemble."
+de = "GeoTIFF: die gewählte Simulation. Rohdaten: alle Simulationen dieses Anrisses, eine Zeile pro Pixel und Parameterkombination, inkl. Wahrscheinlichkeiten/Raten. Umhüllende: die Fläche aller Simulationen zusammen."
+fr = "GeoTIFF : la simulation choisie. Données brutes : toutes les simulations de cette zone de déclenchement, une ligne par pixel et combinaison de paramètres, probabilités/taux inclus. Enveloppe : la surface de toutes les simulations ensemble."
 
 [anriss.spinner_rohdaten]
-de = "Berechne die Ereignisrate λ für alle Szenarien dieses Anrisses…"
-fr = "Calcul du taux d’événements λ pour tous les scénarios de cette zone de déclenchement…"
+de = "Berechne die Ereignisrate λ für alle Parameterkombinationen dieses Anrisses…"
+fr = "Calcul du taux d’événements λ pour toutes les combinaisons de paramètres de cette zone de déclenchement…"
 
 [anriss.rohdaten_download]
 de = "Rohdaten"
@@ -1241,8 +1241,8 @@ fr = "Probabilité de la combinaison de paramètres de propagation mu/xsi/tau0"
 
 [anriss.rohdaten_meaning.lambda_ereignis]
 note = "The names in the formula are the CSV's column names and stay as they are."
-de = "Rate des Szenarios = lambda_Hangmuren · p_raeumlich · p_A · p_h · p_Ablauf"
-fr = "Taux du scénario = lambda_Hangmuren · p_raeumlich · p_A · p_h · p_Ablauf"
+de = "Rate der Parameterkombination = lambda_Hangmuren · p_raeumlich · p_A · p_h · p_Ablauf"
+fr = "Taux de la combinaison de paramètres = lambda_Hangmuren · p_raeumlich · p_A · p_h · p_Ablauf"
 
 [anriss.hull_download_geopackage]
 de = "Umhüllende, LV95"
@@ -1303,8 +1303,8 @@ de = "Simulation ausgehend von einem Gebäude"
 fr = "Simulation à partir d’un bâtiment"
 
 [gs.simulation_help]
-de = "Nur für das gewählte Gebäude: seine Pixel für einen Parametersatz statt des Maximums über alle. Die Maske «Im Schatten (Kanton)» und ihr Download umfassen immer alle Simulationen."
-fr = "Uniquement pour le bâtiment choisi : ses pixels pour un jeu de paramètres au lieu du maximum sur tous. Le masque « À l’ombre (canton) » et son téléchargement incluent toujours toutes les simulations."
+de = "Nur für das gewählte Gebäude: seine Pixel für eine Parameterkombination statt des Maximums über alle. Die Maske «Im Schatten (Kanton)» und ihr Download umfassen immer alle Simulationen."
+fr = "Uniquement pour le bâtiment choisi : ses pixels pour une combinaison de paramètres au lieu du maximum sur tous. Le masque « À l’ombre (canton) » et son téléchargement incluent toujours toutes les simulations."
 
 [gs.variants_expander]
 de = "Wie die Abschattung bestimmt wird"
@@ -1513,8 +1513,8 @@ de = "📥 Maske (Kanton) herunterladen (GeoTIFF)"
 fr = "📥 Télécharger le masque (canton) (GeoTIFF)"
 
 [gs.mask_download_help]
-de = "Die Maske «Im Schatten (Kanton)» mit der gewählten Reichweite und der verwendeten Variante und Mindest-Fliesstiefe, für den ganzen Kanton (5 m-Raster, LV95, wenige MB). Ein Pixel ist im Schatten, sobald mindestens eine Simulation ihn abschattet: über alle Parametersätze (z. B. beide μ-Werte) hinweg, unabhängig von der «Simulation ausgehend von einem Gebäude»."
-fr = "Le masque « À l’ombre (canton) » avec la portée choisie et la variante et la hauteur d’écoulement minimale utilisées, pour tout le canton (raster de 5 m, LV95, quelques MB). Un pixel est à l’ombre dès qu’au moins une simulation l’ombrage : sur tous les jeux de paramètres (p. ex. les deux valeurs de μ), indépendamment de la « Simulation à partir d’un bâtiment »."
+de = "Die Maske «Im Schatten (Kanton)» mit der gewählten Reichweite und der verwendeten Variante und Mindest-Fliesstiefe, für den ganzen Kanton (5 m-Raster, LV95, wenige MB). Ein Pixel ist im Schatten, sobald mindestens eine Simulation ihn abschattet: über alle Parameterkombinationen (z. B. beide μ-Werte) hinweg, unabhängig von der «Simulation ausgehend von einem Gebäude»."
+fr = "Le masque « À l’ombre (canton) » avec la portée choisie et la variante et la hauteur d’écoulement minimale utilisées, pour tout le canton (raster de 5 m, LV95, quelques MB). Un pixel est à l’ombre dès qu’au moins une simulation l’ombrage : sur toutes les combinaisons de paramètres (p. ex. les deux valeurs de μ), indépendamment de la « Simulation à partir d’un bâtiment »."
 
 # ── Gebiet (Benutzerdefinierte und Vordefinierte Raster) ────────────────────
 
