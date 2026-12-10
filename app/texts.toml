@@ -230,8 +230,8 @@ de = "Parameterkombination in der Seitenleiste wählen; die Karte zeigt die zuge
 fr = "Choisir une combinaison de paramètres dans la barre latérale ; la carte affiche les pixels correspondants. L’enveloppe de toutes les combinaisons de paramètres s’affiche sous « Couches »."
 
 [header.gs_hint]
-de = "Klick auf ein Gebäude zeigt seinen Schatten; Klick daneben (oder Shift-Klick) zeigt, welche Gebäude diesen Pixel abschatten."
-fr = "Un clic sur un bâtiment affiche son ombre ; un clic à côté (ou Maj + clic) affiche les bâtiments qui ombragent ce pixel."
+de = "Klick auf ein Gebäude zeigt seinen Schatten; Klick daneben (oder Shift-Klick) zeigt, welche Gebäude diesen Pixel abschatten. Simuliert pro Gebäude mit Anrissmächtigkeit = 0.5 m, μ = 0.025 oder 0.05, ξ = 100, τ₀ = 0."
+fr = "Un clic sur un bâtiment affiche son ombre ; un clic à côté (ou Maj + clic) affiche les bâtiments qui ombragent ce pixel. Simulation par bâtiment avec épaisseur de déclenchement = 0,5 m, μ = 0,025 ou 0,05, ξ = 100, τ₀ = 0."
 
 [header.chip_expert]
 de = "Expert-Modus aktiv"
