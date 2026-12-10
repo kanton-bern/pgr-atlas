@@ -98,17 +98,27 @@ hr { margin: 0.5em 0 !important; }
   width: 300px !important;
   min-width: 300px !important;
 }
-/* The app's name above the logos, bold and black, as large as the page titles. A div, not a heading, so
-   Streamlit adds no anchor link to it. */
+/* The app's name above the logos, bold and black: "PGR-Atlas", then the topic
+   (app.sidebar_topic, its lines broken there). Sized so the widest line's
+   ink spans exactly the Kanton Bern logo's 160 px (measured on screen in
+   Chromium, Roboto 700, with smooth font scaling as on Windows and macOS;
+   Linux font hinting can be a pixel or two off): "Hangmuren" at 31 px. The French topic is too
+   long for that, so it is smaller, its longer line "boue de versant" fitted
+   at 22.3 px; "PGR-Atlas" keeps one size in both languages. A div, not a
+   heading, so Streamlit adds no anchor link to it. */
 [data-testid="stSidebar"] .pgr-app-title {
-  font-size: 24px;
+  font-size: 31px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
   letter-spacing: 0.01rem;
   margin: 0;
   color: var(--pgr-text);
-  text-wrap: balance;
 }
+[data-testid="stSidebar"] .pgr-app-title > span {
+  display: block;
+  white-space: nowrap;
+}
+[data-testid="stSidebar"] .pgr-app-title:lang(fr) .pgr-app-topic { font-size: 22.3px; }
 /* What PGR stands for, below the name in the navigation's 14 px, muted,
    wrapping over two lines. */
 [data-testid="stSidebar"] .pgr-app-subtitle {

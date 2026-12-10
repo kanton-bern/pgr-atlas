@@ -1,4 +1,5 @@
 import contextlib
+import html
 import logging
 import os
 import subprocess
@@ -480,6 +481,19 @@ if _current_page is _PAGES[anriss.VIEW_MODE]:
     if st.session_state.selected_id_anriss is None and _anriss_link_error is None:
         st.switch_page(_PAGES[overview.VIEW_MODE])
 
+
+def _sidebar_title_html() -> str:
+    """ "PGR-Atlas" over the topic, its lines as app.sidebar_topic breaks them;
+    lang= lets app.css size the French topic."""
+    topic_lines = ui_text.t("app.sidebar_topic").split("\n")
+    topic = "<br>".join(html.escape(line) for line in topic_lines)
+    return (
+        f'<div class="pgr-app-title" lang="{ui_text.language()}">'
+        f'<span class="pgr-app-name">{html.escape(ui_text.APP_NAME)}</span>'
+        f'<span class="pgr-app-topic">{topic}</span></div>'
+    )
+
+
 # --- SIDEBAR ---
 # The logos are served from app/static/ (enableStaticServing in
 # app/.streamlit/config.toml), so the page loads nothing from third-party hosts.
@@ -487,9 +501,9 @@ st.sidebar.markdown(
     """
     <div class="pgr-sidebar-head">
         <div class="pgr-app-title-block">
-            <div class="pgr-app-title">"""
-    + ui_text.t("app.sidebar_title", topic=ui_text.t("app.topic"))
-    + """</div>
+            """
+    + _sidebar_title_html()
+    + """
             <div class="pgr-app-subtitle">"""
     + ui_text.t("app.subtitle")
     + """</div>
