@@ -315,6 +315,21 @@ fr = "Le jeu de tuiles de la carte « Événements simulés » est absent de S3 
 de = "Anriss-ID"
 fr = "ID de la zone de déclenchement"
 
+[lookup.label_other]
+note = "The lookup's label on the Anriss view, below the open Anriss's parameters."
+de = "Anderen Anriss öffnen"
+fr = "Ouvrir une autre zone de déclenchement"
+
+[lookup.last_opened]
+note = "Link-styled button under the lookup on every other view: back to the last opened Anriss."
+de = "Zuletzt geöffnet: Anriss {id}"
+fr = "Ouverte en dernier : zone de déclenchement {id}"
+
+[lookup.last_opened_clear]
+note = "Tooltip of the small cross next to \"Zuletzt geöffnet\": removes that line from the menu."
+de = "Aus dem Menü entfernen"
+fr = "Retirer du menu"
+
 [lookup.placeholder]
 de = "Anriss-ID eingeben…"
 fr = "Saisir l’ID…"

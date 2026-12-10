@@ -314,8 +314,7 @@ hr { margin: 0.5em 0 !important; }
 .st-key-pgr_nav .st-key-nav_current [data-testid="stPageLink-NavLink"]:hover p {
   text-decoration: none;
 }
-.st-key-pgr_nav_sub [data-testid="stPageLink-NavLink"] { padding-left: 32px; }
-/* A long link ("Zone de déclenchement 977441") wraps instead of ending in "…". */
+/* A long link (a French view name) wraps instead of ending in "…". */
 .st-key-pgr_nav [data-testid="stPageLink-NavLink"] span,
 .st-key-pgr_nav [data-testid="stPageLink-NavLink"] p {
   white-space: normal;
@@ -496,6 +495,9 @@ input::placeholder, textarea::placeholder {
 }
 /* The cross that closes a legal page, at the header row's right end. */
 .st-key-pgr_legal_close { margin-left: auto; }
+/* The grey cross that forgets "Zuletzt geöffnet", right after its link. */
+.st-key-btn_last_opened_clear button { color: var(--pgr-text-muted); min-height: 0; padding: 0 0.25rem; }
+.st-key-btn_last_opened_clear button:hover { color: var(--pgr-accent); }
 
 /* ── Downloads cue (downloads_cue_component.py) ─────────────────────────── */
 

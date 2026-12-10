@@ -10,6 +10,7 @@ from tests.lake_data import ANRISS_ID, IFK_PIXEL
 from .conftest import (
     VIEWS,
     active_nav,
+    page_title,
     assert_no_streamlit_exception,
     nav_link,
     wait_for_rerun,
@@ -132,7 +133,9 @@ def test_clicking_the_active_nav_link_keeps_the_selection_in_the_url(page, app_u
 
 def test_anriss_url_with_an_id_opens_that_anriss(page, app_url):
     page.goto(f"{app_url}/anriss?id={ANRISS_ID}")
-    expect(active_nav(page, f"Anriss {ANRISS_ID}")).to_be_visible(timeout=_NEW_SESSION_TIMEOUT_MS)
+    expect(page_title(page, f"Anriss {ANRISS_ID}")).to_be_visible(timeout=_NEW_SESSION_TIMEOUT_MS)
+    # A link has no view it came from: Simulierte Ereignisse stays marked.
+    expect(active_nav(page, VIEWS["Overview (All Events)"][0])).to_be_visible()
     expect(page.get_by_role("button", name="← Anriss abwählen")).to_be_visible(timeout=180_000)
     # Below the Rohdaten, whose probability join can take a while under load.
     expect(page.locator("[data-testid='stMetric']", has_text="Datenpunkte")).to_be_visible(

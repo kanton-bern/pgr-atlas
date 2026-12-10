@@ -150,7 +150,6 @@ def _handle_click(map_value, anriss_page: StreamlitPage):
     st.session_state["_return_view"] = VIEW_MODE
     st.session_state["_overview_last_areas"] = map_value.get("active_areas")
     st.session_state["_overview_last_selected_id"] = int(map_value["id_anriss"])
-    st.session_state["_anriss_pending"] = int(map_value["id_anriss"])
     st.session_state.selected_id_anriss = int(map_value["id_anriss"])
     st.switch_page(anriss_page, query_params=anriss_query_params(map_value["id_anriss"]))
 

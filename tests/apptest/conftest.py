@@ -54,6 +54,9 @@ def _test_lake():
         yield
 
 
+# The Anriss view's name in PAGE_URL_PATHS.
+ANRISS_PAGE = "Specific Simulation"
+
 # The url_path of each view's st.Page in app.py.
 PAGE_URL_PATHS = {
     "Overview (All Events)": "simulierte-ereignisse",
@@ -94,7 +97,10 @@ def run_view(view: str, **state) -> AppTest:
         at.session_state[key] = value
     at.run()
     assert_no_exception(at)
-    assert current_view(at) == view
+    if view == ANRISS_PAGE:
+        assert anriss_page_shown(at)
+    else:
+        assert current_view(at) == view
     return at
 
 
@@ -117,12 +123,19 @@ def _current_links(node) -> list:
 
 def current_view(at: AppTest) -> str | None:
     """The view whose sidebar nav link is marked active, as the user sees it.
-    None on the Anriss page without a selected Anriss, which has no link."""
+    The Anriss page has no link of its own: there the view it was opened from
+    stays marked (Simulierte Ereignisse after a link). See anriss_page_shown."""
     links = _current_links(at.sidebar)
     assert len(links) <= 1, links
     if not links:
         return None
     return _VIEW_OF_PAGE_HASH[links[0].proto.page_script_hash]
+
+
+def anriss_page_shown(at: AppTest) -> bool:
+    """Whether the Anriss page is open. It has no navigation link, so its page
+    title ("Anriss 977441", or "Anriss" after a bad link) tells it."""
+    return page_title(at).split(" ", 1)[0] == "Anriss"
 
 
 def page_title(at: AppTest) -> str:
