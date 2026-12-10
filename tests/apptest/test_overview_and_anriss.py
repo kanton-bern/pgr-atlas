@@ -183,6 +183,27 @@ def test_anriss_view_shows_the_scenario(anriss_view):
     assert args["active_variable"] == "depth"
 
 
+def test_the_map_draws_pixels_under_10_cm_faint_and_says_so(anriss_view):
+    """A client request: the thin fringe distracted from the flow's extent.
+    It stays on the map, faint; the colour scale and the Statistik still
+    cover every pixel."""
+    at = anriss_view
+    args = map_args(at)
+    features = args["cells_geojson"]["features"]
+    depths = [float(feature["properties"]["value_label"].split()[0]) for feature in features]
+    faint = [feature["properties"].get("fillOpacity") is not None for feature in features]
+    assert any(faint) and not all(faint)
+    assert all(is_faint == (depth < 0.10) for depth, is_faint in zip(depths, faint, strict=True))
+    # Datenpunkte counts every pixel; the map leaves out only those of depth 0,
+    # as before (a velocity without depth).
+    assert len(features) <= int(at.metric[2].value)
+    assert float(args["legend"]["vmin_label"]) == min(depths)  # the scale covers the pale pixels
+    assert any(
+        "Pixel mit weniger als 0.10 m Fliesstiefe sind auf der Karte blass dargestellt" in caption
+        for caption in texts(at.caption)
+    )
+
+
 def test_anriss_view_offers_the_scenario_downloads(anriss_view):
     downloads = labels(anriss_view.main.get("download_button"))
     for label in (

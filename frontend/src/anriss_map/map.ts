@@ -155,8 +155,13 @@ function addLayers(map: MapLibreMap): Parts {
     type: "fill",
     source: "cells",
     // No antialiasing: with it, the edges between neighbouring 5 m squares
-    // show as faint seams at this opacity.
-    paint: { "fill-color": ["get", "fillColor"], "fill-opacity": 0.7, "fill-antialias": false },
+    // show as faint seams at this opacity. A cell may set its own opacity
+    // (the pale pixels under 0.10 m Fliesstiefe, views/anriss.py).
+    paint: {
+      "fill-color": ["get", "fillColor"],
+      "fill-opacity": ["coalesce", ["get", "fillOpacity"], 0.7],
+      "fill-antialias": false,
+    },
   });
   const box = new LayerBox(map);
   return { box, overlays: new OutlineOverlays(map, box, outlineSwatch), cellsLabel: "" };
