@@ -72,7 +72,10 @@ hr { margin: 0.5em 0 !important; }
 /* Sidebar separators: Streamlit pulls the element below a markdown block up
    by 1rem, so the bottom margin needs that much more to leave 12 px on both
    sides of the line. */
-[data-testid="stSidebar"] hr { margin: 0.5rem 0 1.5rem 0 !important; }
+[data-testid="stSidebar"] hr {
+  margin: 0.5rem 0 1.5rem 0 !important;
+  border-color: var(--pgr-line);
+}
 
 /* Keyboard focus: the guide only scales a focused button, which is easy to
    miss, so buttons and links get an outline (client-approved). */
@@ -335,11 +338,26 @@ hr { margin: 0.5em 0 !important; }
   line-height: 32px;
 }
 
-/* The bordered Expert-Modus box (st.container key="expert_modus_box"). */
+/* The Expert-Modus box (st.container key="expert_modus_box"): the toggle and,
+   while it is on, the beta note and the two editors. White on the grey sidebar
+   and a light edge set it apart; the bottom margin adds to Streamlit's 1rem gap
+   the space a rule would otherwise give before the submit button. */
 .st-key-expert_modus_box {
   background-color: var(--pgr-bg) !important;
-  border: 1px solid var(--pgr-brand) !important;
+  border: 1px solid var(--pgr-line) !important;
   padding: 4px 8px !important;
+  margin-bottom: 0.5rem;
+}
+/* While the mode is on, a warning-coloured left edge marks that results are
+   not official; the beta note says it in words. */
+.st-key-expert_modus_box:has(.st-key-_expert_active input:checked) {
+  border-left: 4px solid var(--pgr-warning) !important;
+}
+/* Its editors are rows divided by a rule, not boxes inside the box. */
+.st-key-expert_modus_box [data-testid="stExpander"] details {
+  border: 0;
+  border-top: 1px solid var(--pgr-line);
+  border-radius: 0;
 }
 
 /* The IFK curve cards (st.container keys ifk_curve_card_depth/_velocity/_pressure):

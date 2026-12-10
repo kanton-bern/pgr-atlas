@@ -9,8 +9,8 @@ A link can select a pixel: /intensitaet-frequenz?x=<E>&y=<N> (LV95 metres), and 
 click writes the link.
 
 The map and everything below it are one fragment, so a pixel click reruns
-only that part. The Expert-Modus sidebar (views/expert_mode.py) and the
-area's sidebar (ifk_area.render_sidebar) are drawn by app.py, outside the
+only that part. The sidebar (ifk_area.render_sidebar, which holds the
+Expert-Modus box from views/expert_mode.py) is drawn by app.py, outside the
 fragment.
 """
 
@@ -455,8 +455,7 @@ def _chips(pixel) -> list[str]:
 def render(servers: dict, default_center: tuple[float, float], anriss_page: StreamlitPage):
     """The view's main area: the header, the map and the curves of the
     selected pixel or area. It is a fragment, so a pixel click reruns only this
-    part. app.py draws the sidebar (expert_mode.render_sidebar,
-    ifk_area.render_sidebar).
+    part. app.py draws the sidebar (ifk_area.render_sidebar).
 
     Args:
         servers: pmtiles_port and pmtiles_path_prefix of the tile sidecar,

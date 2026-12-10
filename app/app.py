@@ -363,7 +363,6 @@ def _overview_page():
 
 
 def _ifk_page():
-    expert_mode.render_sidebar()
     ifk_area.render_sidebar()
     ifk.render(
         servers=dict(
@@ -377,7 +376,6 @@ def _ifk_page():
 
 
 def _raster_karten_page():
-    expert_mode.render_sidebar()
     raster_karten.render(
         servers=dict(pmtiles_port=PMTILES_SERVER_PORT, pmtiles_path_prefix=PMTILES_PATH_PREFIX),
         bbox_server=_BBOX_SERVER,

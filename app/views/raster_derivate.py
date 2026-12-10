@@ -430,7 +430,7 @@ def _tick_shown_metric():
 
 def _sidebar(available: dict) -> _Picks:
     """The pickers and the area section."""
-    st.sidebar.markdown("---")
+    # No rule above: the navigation's last rule and its margin separate enough.
     # Every known metric is listed, also one whose producer hasn't written
     # anything yet -- marked, so it's visible what's coming (selectbox options
     # can't be disabled). Picking one shows a note instead of map/downloads.

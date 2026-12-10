@@ -264,11 +264,10 @@ def _reset_button(selection: dict | None):
 
 def render_sidebar():
     """The area's part of the sidebar: its size and limits, the file upload,
-    "IFK des Gebiets berechnen" and "Zurücksetzen". Called by app.py before
+    the Expert-Modus box, "IFK des Gebiets berechnen" and "Zurücksetzen". Called by app.py before
     the view's fragment."""
     _select_from_link()
     _sync_selection()
-    st.sidebar.markdown("---")
     st.sidebar.markdown(
         f"<div class='pgr-field-label'>{ui_text.t('area.heading')}</div>",
         unsafe_allow_html=True,
@@ -280,6 +279,9 @@ def render_sidebar():
     else:
         too_large = selection_caption(selection)
     area_upload.expander(_PREFIX)
+    # Last before "IFK des Gebiets berechnen": the mode changes the inputs of
+    # the computation.
+    expert_mode.render_sidebar()
     _submit_button(selection, disabled=selection is None or too_large)
     _reset_button(selection)
 

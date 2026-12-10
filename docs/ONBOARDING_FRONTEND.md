@@ -155,8 +155,8 @@ Shared Python modules, all in `app/`:
   message has no exception text; the view logs the details with `logger.exception`.
 - `ui_common.py`: helpers used by two or more views (coverage load, the Anriss lookup form,
   the Anriss link).
-- `views/expert_mode.py`: the Expert-Modus sidebar, drawn by the IFK and Raster-Karten
-  pages.
+- `views/expert_mode.py`: the Expert-Modus sidebar box, drawn by the IFK and Raster-Karten
+  pages just above their submit button.
 - `styles/app.css`: the global stylesheet, with the colours as `:root` tokens.
 
 Ruff enforces complexity ≤ 8, ≤ 5 arguments and a statement limit per function

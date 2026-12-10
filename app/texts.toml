@@ -471,8 +471,8 @@ fr = "Remplace des hypothèses probabilistes de façon ad hoc pour cette session
 
 [expert.beta_note]
 note = "{contact} is the address for feedback on the app."
-de = "⚠️ **Beta-Feature.** Angepasste Wahrscheinlichkeiten - Ergebnisse sind **nicht offiziell**. Die Wahrscheinlichkeiten werden nicht gespeichert. Feedback an {contact}."
-fr = "⚠️ **Fonction bêta.** Probabilités modifiées - les résultats ne sont **pas officiels**. Les probabilités ne sont pas enregistrées. Commentaires à {contact}."
+de = "**Beta-Feature.** Angepasste Wahrscheinlichkeiten - Ergebnisse sind **nicht offiziell**. Die Wahrscheinlichkeiten werden nicht gespeichert. Feedback an {contact}."
+fr = "**Fonction bêta.** Probabilités modifiées - les résultats ne sont **pas officiels**. Les probabilités ne sont pas enregistrées. Commentaires à {contact}."
 
 [expert.p_h_expander]
 note = "h is the Anrissmächtigkeit (the simulated thickness); p_h weights the two h scenarios (mean, max)."
@@ -505,8 +505,8 @@ de = "p_Ablauf (μ/ξ/τ₀)"
 fr = "p_Ablauf (μ/ξ/τ₀)"
 
 [expert.ablauf_zero_heading]
-de = "**Zeilen gruppenweise auf Null setzen**"
-fr = "**Mettre des lignes à zéro par groupe**"
+de = "Gruppe auf Null setzen"
+fr = "Mettre un groupe à zéro"
 
 [expert.ablauf_zero_param]
 de = "Parameter"
@@ -521,8 +521,8 @@ de = "Auf Null setzen"
 fr = "Mettre à zéro"
 
 [expert.ablauf_normalize]
-de = "🔄 Normalisieren"
-fr = "🔄 Normaliser"
+de = "↻ Normalisieren"
+fr = "↻ Normaliser"
 
 [expert.ablauf_reset]
 de = "↺ Zurücksetzen"

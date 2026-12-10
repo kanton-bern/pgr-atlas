@@ -251,7 +251,6 @@ def _reset_button():
 
 
 def _sidebar():
-    st.sidebar.markdown("---")
     inputs = _mode_inputs()
     st.sidebar.markdown(
         f"<div class='pgr-field-label'>{ui_text.t('area.heading')}</div>", unsafe_allow_html=True
@@ -265,6 +264,8 @@ def _sidebar():
     # The estimated duration shows next to the progress bar once the job runs
     # (area_job.progress_fragment), where it is useful to read.
     area_upload.expander("_raster")
+    # Last before "Raster erzeugen": the mode changes the inputs of the run.
+    expert_mode.render_sidebar()
     _submit_button(inputs, disabled=selection is None or too_large)
     _reset_button()
 
