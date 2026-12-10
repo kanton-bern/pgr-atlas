@@ -104,15 +104,21 @@ def test_each_view_has_its_header_and_the_anriss_lookup(view):
     """run_view also checks that the view's own link is the one marked."""
     at = run_view(view)
     assert page_title(at) == _TITLES[view]
-    assert at.sidebar.number_input(key="_anriss_input").label == "Anriss-ID"
+    lookup = at.sidebar.number_input(key="_anriss_input")
+    assert lookup.label == "Anriss-ID"
+    assert lookup.value is None
 
 
-def test_the_open_anriss_is_the_last_link_and_its_page_title():
-    at = run_view("Specific Simulation", selected_id_anriss=ANRISS_ID)
-    links = nav_links(at)
-    assert list(links)[-1] == f"Anriss {ANRISS_ID}"
-    assert links[f"Anriss {ANRISS_ID}"] == "Specific Simulation"
+def test_the_open_anriss_is_its_page_title_and_its_view_stays_marked():
+    """The ID is shown once, in the title: no navigation link of its own, and
+    the lookup field stays empty."""
+    at = run_view("Specific Simulation", selected_id_anriss=ANRISS_ID, _return_view="IFK")
     assert page_title(at) == f"Anriss {ANRISS_ID}"
+    assert current_view(at) == "IFK"
+    assert not [label for label in nav_links(at) if label.startswith("Anriss")]
+    lookup = at.sidebar.number_input(key="_anriss_input")
+    assert lookup.label == "Anderen Anriss öffnen"
+    assert lookup.value is None
 
 
 def test_anriss_page_without_a_selected_anriss_opens_the_overview():

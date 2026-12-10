@@ -5,13 +5,12 @@ import threading
 import pytest
 
 from tests.apptest.conftest import (
+    anriss_page_shown,
     assert_no_exception,
     current_view,
     labels,
     map_args,
-    nav_links,
     new_app,
-    open_page,
     run_until,
     run_view,
     texts,
@@ -88,36 +87,62 @@ def test_deselecting_the_anriss_puts_the_overview_map_view_in_the_url():
 
 
 def test_lookup_of_a_known_anriss_opens_its_view_and_link():
-    at = _lookup(run_view(OVERVIEW), ANRISS_ID)
-    assert current_view(at) == ANRISS_VIEW
+    at = _lookup(run_view("IFK"), ANRISS_ID)
+    assert anriss_page_shown(at)
     assert at.session_state["selected_id_anriss"] == ANRISS_ID
     assert at.query_params == {"id": str(ANRISS_ID)}
+    # The view it was opened from stays marked, and "Anriss abwählen" goes back there.
+    assert current_view(at) == "IFK"
+    assert at.sidebar.number_input(key="_anriss_input").value is None
 
 
-def test_the_sidebar_anriss_link_opens_the_anriss():
-    at = run_view(OVERVIEW, selected_id_anriss=ANRISS_ID)
-    (link,) = [
-        link for link in at.sidebar.get("page_link") if link.proto.label == f"Anriss {ANRISS_ID}"
-    ]
-    assert link.proto.query_string == f"id={ANRISS_ID}"
-    open_page(at, ANRISS_VIEW).run()
+def test_last_opened_reopens_the_anriss_and_remembers_the_view():
+    at = run_view("IFK", _last_opened_id_anriss=ANRISS_ID)
+    last_opened = next(b for b in at.sidebar.button if b.key == "btn_last_opened")
+    assert last_opened.label == f"Zuletzt geöffnet: Anriss {ANRISS_ID}"
+    last_opened.click()
+    at.run()
     assert_no_exception(at)
-    assert current_view(at) == ANRISS_VIEW
+    assert anriss_page_shown(at)
+    assert at.session_state["selected_id_anriss"] == ANRISS_ID
+    assert at.query_params == {"id": str(ANRISS_ID)}
+    assert current_view(at) == "IFK"
+
+
+def test_deselecting_empties_the_lookup_and_offers_the_last_anriss():
+    at = run_view(ANRISS_VIEW, selected_id_anriss=ANRISS_ID, _return_view=OVERVIEW)
+    next(b for b in at.button if b.key == "btn_zurueck").click()
+    at.run()
+    assert_no_exception(at)
+    assert current_view(at) == OVERVIEW
+    assert at.sidebar.number_input(key="_anriss_input").value is None
+    last_opened = next(b for b in at.sidebar.button if b.key == "btn_last_opened")
+    assert last_opened.label == f"Zuletzt geöffnet: Anriss {ANRISS_ID}"
+
+
+def test_the_cross_removes_the_last_opened_anriss():
+    at = run_view(OVERVIEW, _last_opened_id_anriss=ANRISS_ID)
+    next(b for b in at.sidebar.button if b.key == "btn_last_opened_clear").click()
+    at.run()
+    assert_no_exception(at)
+    assert current_view(at) == OVERVIEW
+    assert not any(b.key in ("btn_last_opened", "btn_last_opened_clear") for b in at.sidebar.button)
 
 
 def test_a_link_opens_its_anriss():
     at = _open_link({"id": str(ANRISS_ID)}, view=ANRISS_VIEW)
-    assert current_view(at) == ANRISS_VIEW
+    assert anriss_page_shown(at)
     assert at.session_state["selected_id_anriss"] == ANRISS_ID
-    assert f"Anriss {ANRISS_ID}" in nav_links(at)
+    # A link has no view it came from: Simulierte Ereignisse is marked, and
+    # "Anriss abwählen" goes there.
+    assert current_view(at) == OVERVIEW
     assert int(at.metric[2].value) > 0
 
 
 def test_a_link_to_an_unknown_anriss_says_so_and_offers_the_lookup():
     at = _open_link({"id": str(UNKNOWN_ANRISS_ID)}, view=ANRISS_VIEW)
-    # Still the Anriss page (its error, and the lookup in the sidebar), not
-    # Simulierte Ereignisse: no Anriss is selected, so no nav link is marked.
-    assert current_view(at) is None
+    # Still the Anriss page (its error, and the lookup in the sidebar).
+    assert anriss_page_shown(at)
     assert at.session_state["selected_id_anriss"] is None
     assert f"Anriss {UNKNOWN_ANRISS_ID} nicht im Manifest." in texts(at.error)
     assert at.sidebar.number_input(key="_anriss_input")

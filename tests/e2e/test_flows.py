@@ -12,6 +12,7 @@ from tests.e2e.conftest import (
     FRENCH_MARKER,
     VIEWS,
     active_nav,
+    page_title,
     assert_no_streamlit_exception,
     click_map_centre_until,
     jump_to,
@@ -58,7 +59,9 @@ def test_overview_popup_opens_the_anriss_and_back_restores_the_map(app_page, go_
     anriss_id = open_btn.get_attribute("data-id")
     open_btn.click()
 
-    expect(active_nav(app_page, f"Anriss {anriss_id}")).to_be_visible(timeout=60_000)
+    expect(page_title(app_page, f"Anriss {anriss_id}")).to_be_visible(timeout=60_000)
+    # The Anriss has no navigation link: the view it came from stays marked.
+    expect(active_nav(app_page, VIEWS[view][0])).to_be_visible()
     expect(app_page).to_have_url(re.compile(rf"/anriss\?id={anriss_id}$"))
     back = app_page.get_by_role("button", name="← Anriss abwählen")
     expect(back).to_be_visible(timeout=180_000)
@@ -76,7 +79,9 @@ def test_overview_popup_opens_the_anriss_and_back_restores_the_map(app_page, go_
     expect(map_frame(app_page, view).locator("#zoom-debug")).to_have_text(
         f"Zoomstufe = {_SEARCH_ZOOM[view]}", timeout=30_000
     )
-    expect(nav_link(app_page, f"Anriss {anriss_id}")).to_have_count(0)
+    expect(
+        app_page.get_by_role("button", name=f"Zuletzt geöffnet: Anriss {anriss_id}")
+    ).to_be_visible()
     # The URL holds that map view too, so a reload or a shared link opens it.
     expect(app_page).to_have_url(re.compile(rf"\?z={_SEARCH_ZOOM[view]}&lat=[\d.]+&lon=[\d.]+$"))
 
@@ -107,7 +112,8 @@ def test_ifk_pixel_click_shows_curves_opens_an_anriss_and_deselects(app_page, go
     anriss_id = open_btn.get_attribute("data-anriss-id")
     open_btn.click()
 
-    expect(active_nav(app_page, f"Anriss {anriss_id}")).to_be_visible(timeout=60_000)
+    expect(page_title(app_page, f"Anriss {anriss_id}")).to_be_visible(timeout=60_000)
+    expect(active_nav(app_page, VIEWS["IFK"][0])).to_be_visible()
     expect(app_page).to_have_url(re.compile(rf"/anriss\?id={anriss_id}$"))
     back = app_page.get_by_role("button", name="← Anriss abwählen")
     expect(back).to_be_visible(timeout=180_000)
@@ -169,13 +175,15 @@ def test_download_gate_link_opens_rechtliches_in_the_same_session(page, app_url)
 
     expect(page).to_have_url(f"{app_url}/rechtliches?lang=fr#donnees-de-simulation")
     expect(page.locator("#donnees-de-simulation")).to_be_in_viewport()
-    # Only this session knows the Anriss: a new one would not list it.
-    expect(nav_link(page, str(ANRISS_ID))).to_be_visible()
+    # Only this session knows the Anriss: a new one would not offer it as the last opened.
+    expect(
+        page.locator("[data-testid='stSidebar'] .st-key-btn_last_opened", has_text=str(ANRISS_ID))
+    ).to_be_visible()
     assert len(page.context.pages) == 1
     assert downloads == []
 
     page.get_by_role("button", name="✕").first.click()
-    expect(active_nav(page, str(ANRISS_ID))).to_be_visible(timeout=60_000)
+    expect(page_title(page, str(ANRISS_ID))).to_be_visible(timeout=60_000)
     expect(page).to_have_url(f"{app_url}/anriss?id={ANRISS_ID}&lang=fr")
     assert_no_streamlit_exception(page)
 

@@ -124,8 +124,9 @@ def id_from_query(params: Mapping[str, str]) -> int | None:
 
 def select_from_link() -> str | None:
     """Selects the Anriss a link names, unless it is the selected one already.
-    Called by app.py before the sidebar, whose "Anriss" link shows the
-    selection.
+    Called by app.py before the sidebar, whose navigation marks the view
+    "Anriss abwählen" goes back to. A link opened from outside (a shared URL,
+    the address bar) has no view it came from, so that is Simulierte Ereignisse.
 
     Returns:
         The message for a bad link (the lookup form's one for an unknown id),
@@ -140,7 +141,7 @@ def select_from_link() -> str | None:
     if not data.id_anriss_exists(id_anriss):
         return ui_text.lookup_unknown(id_anriss)
     st.session_state.hull_geojson = None
-    st.session_state["_anriss_pending"] = id_anriss
+    st.session_state["_return_view"] = overview.VIEW_MODE
     st.session_state.selected_id_anriss = id_anriss
     return None
 
@@ -597,15 +598,19 @@ def _sidebar(id_anriss) -> _Loaded:
 
 def _back_button(pages: Mapping[str, StreamlitPage]):
     """ "Anriss abwählen" goes back to the view the Anriss was opened from
-    (_return_view, set by its click handler), else to Simulierte Ereignisse (e.g. after
-    the Anriss-ID lookup). That view restores its map as it was at the click
-    (pan/zoom, Anrissfläche filter, the Anriss highlighted), and the URL gets
-    that view's link. A static label with a back arrow, not "Zurück zu
-    {view}": the client preferred it."""
+    (_return_view: set by the map popups, the Anriss-ID lookup and "Zuletzt
+    geöffnet"), else to Simulierte Ereignisse (e.g. after a link). Simulierte
+    Ereignisse and IFK restore their map as it was at the click (pan/zoom,
+    Anrissfläche filter, the Anriss highlighted), and the URL gets that view's
+    link; the other views open as they are. A static label with a back arrow,
+    not "Zurück zu {view}": the client preferred it."""
     target = st.session_state.get("_return_view", overview.VIEW_MODE)
+    if target not in pages:
+        target = overview.VIEW_MODE
     if st.button(ui_text.t("anriss.deselect"), key="btn_zurueck"):
         st.session_state.selected_id_anriss = None
-        st.switch_page(pages[target], query_params=_RETURN_QUERY[target]())
+        return_query = _RETURN_QUERY.get(target)
+        st.switch_page(pages[target], query_params=return_query() if return_query else None)
 
 
 def _load_problem(cached: dict, id_anriss: int) -> bool:
@@ -909,4 +914,6 @@ def render(pages: Mapping[str, StreamlitPage], servers: dict, link_error: str | 
         # Only after a bad link: without one, app.py opens Simulierte Ereignisse instead.
         # The sidebar's "Anriss öffnen" (app.py) picks another one.
         return
+    # For "Zuletzt geöffnet" on the other views (ui_common.last_opened_anriss_link).
+    st.session_state["_last_opened_id_anriss"] = id_anriss
     _main(_sidebar(id_anriss), pages, servers)

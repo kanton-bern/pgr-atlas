@@ -126,6 +126,11 @@ def nav_link(page: Page, label: str) -> Locator:
     return page.locator("[data-testid='stSidebar'] .st-key-pgr_nav a", has_text=label)
 
 
+def page_title(page: Page, text: str) -> Locator:
+    """The page header's h1 (ui_common.page_header), if it contains `text`."""
+    return page.locator("h1.pgr-page-title", has_text=text)
+
+
 def active_nav(page: Page, label: str) -> Locator:
     """The navigation link marked as the current page, if it is `label`."""
     return page.locator("[data-testid='stSidebar'] .st-key-nav_current a", has_text=label)
