@@ -94,6 +94,7 @@ Anthrazit, `borderColor` `#707070`, `buttonRadius = "full"`).
 | `--pgr-accent` | `#EA161F` | Red, used sparingly: active-nav marker, link hover line |
 | `--pgr-text` | `#000000` | All guide text is black; hover and focus are black too |
 | `--pgr-text-muted` | `#707070` | Secondary text and input borders (4.95:1 on white) |
+| `--pgr-text-subtitle` | `#4A4A4A` | The sidebar subtitle under the app name, darker than muted (8.3:1 on the sidebar grey) |
 | `--pgr-line` | `rgba(112,112,112,.5)` | Line Grey 50 %: rules between the sidebar nav rows |
 | `--pgr-input-bg` | `#FEFEFE` | M9, with a 1 px `#707070` border from the theme |
 | `--pgr-radius-input` | `0` | M9's square corners; buttons are pills through the theme (A27) |
