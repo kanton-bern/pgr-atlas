@@ -25,6 +25,7 @@ import {
   pageTexts,
 } from "@/shared/map-controls";
 import { type OutlineOverlay, OutlineOverlays } from "@/shared/outline-overlays";
+import { shareView, USER_MOVE } from "@/shared/shared-view";
 import type { StreamlitBridge } from "@/shared/streamlit-bridge";
 import { fill, type TextSource } from "@/shared/texts";
 
@@ -136,14 +137,16 @@ export function initAnrissMap(
 ): (args: AnrissArgs) => void {
   const texts = pageTexts(ANRISS_LABELS, first);
   const map = createMap(first, texts);
+  // Always opens framed on its Anriss; only the user's own moves go to the other maps.
+  shareView(map, { userMovesOnly: true });
   initChrome(map, texts, {
     onSearch: (east, north) => {
       const { lat, lon } = toWgs(east, north);
-      map.flyTo({ center: [lon, lat], zoom: SEARCH_ZOOM, speed: 1.4 });
+      map.flyTo({ center: [lon, lat], zoom: SEARCH_ZOOM, speed: 1.4 }, USER_MOVE);
     },
     onCanton: () => {
       const canton = CANTON_BERN_VIEW;
-      map.flyTo({ center: [canton.lon, canton.lat], zoom: canton.zoom, speed: 1.4 });
+      map.flyTo({ center: [canton.lon, canton.lat], zoom: canton.zoom, speed: 1.4 }, USER_MOVE);
     },
   });
 
