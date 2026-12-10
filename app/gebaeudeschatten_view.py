@@ -330,7 +330,7 @@ def _select_pixel(e, n):
 
 def render_sidebar():
     _init_state()
-    st.sidebar.markdown("---")
+    # No rule above: the navigation's last rule and its margin separate enough.
     st.sidebar.radio(
         ui_text.t("gs.reach_select"),
         REACH_OPTIONS,

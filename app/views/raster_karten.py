@@ -228,7 +228,7 @@ def _submit_button(inputs: dict, disabled: bool):
     st.session_state["_raster_request"] = {
         **inputs,
         "selection": st.session_state["_raster_selection"],
-        # Snapshotted at submit: a later Experten-Modus edit doesn't change a
+        # Snapshotted at submit: a later Expert-Modus edit doesn't change a
         # running or finished job. No per-Anriss overrides: build_raster_for_bbox
         # has no such parameter.
         "expert_kwargs": expert_mode.override_kwargs(),
@@ -251,7 +251,6 @@ def _reset_button():
 
 
 def _sidebar():
-    st.sidebar.markdown("---")
     inputs = _mode_inputs()
     st.sidebar.markdown(
         f"<div class='pgr-field-label'>{ui_text.t('area.heading')}</div>", unsafe_allow_html=True
@@ -265,6 +264,8 @@ def _sidebar():
     # The estimated duration shows next to the progress bar once the job runs
     # (area_job.progress_fragment), where it is useful to read.
     area_upload.expander("_raster")
+    # Last before "Raster erzeugen": the mode changes the inputs of the run.
+    expert_mode.render_sidebar()
     _submit_button(inputs, disabled=selection is None or too_large)
     _reset_button()
 
@@ -428,7 +429,7 @@ def _handle_selection(map_value: dict | None):
 
 
 def _outcome(request: dict):
-    """The finished job's outcome above the map: the Experten-Modus caveat,
+    """The finished job's outcome above the map: the Expert-Modus caveat,
     which holds for every outcome, and anything that is not a plain success.
     A success without the caveat draws no card at all -- its downloads are
     below the map, and an empty bordered box would push the map down for

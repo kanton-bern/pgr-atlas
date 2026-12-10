@@ -1,4 +1,4 @@
-"""Simulierte Ereignisse, the Anriss-ID lookup and the Anriss view (Specific Simulation)."""
+"""Einzelne Simulationen, the Anriss-ID lookup and the Anriss view (Specific Simulation)."""
 
 import threading
 
@@ -127,7 +127,7 @@ def test_a_link_opens_its_anriss():
     at = _open_link({"id": str(ANRISS_ID)}, view=ANRISS_VIEW)
     assert anriss_page_shown(at)
     assert at.session_state["selected_id_anriss"] == ANRISS_ID
-    # A link has no view it came from: Simulierte Ereignisse is marked, and
+    # A link has no view it came from: Einzelne Simulationen is marked, and
     # "Anriss abwählen" goes there.
     assert current_view(at) == OVERVIEW
     assert int(at.metric[2].value) > 0

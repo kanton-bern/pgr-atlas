@@ -310,7 +310,7 @@ def page_header(title: str, hint: str, chips: Sequence[str] = ()) -> DeltaGenera
     below it never moves.
 
     Returns:
-        The header row, for a control at its right end (the Datenstand of Simulierte Ereignisse).
+        The header row, for a control at its right end (the Datenstand of Einzelne Simulationen).
     """
     row = st.container(
         key="pgr_page_header",
@@ -326,7 +326,7 @@ def page_header(title: str, hint: str, chips: Sequence[str] = ()) -> DeltaGenera
 
 
 def expert_chip() -> list[str]:
-    """The header chip while the Experten-Modus is on, else none."""
+    """The header chip while the Expert-Modus is on, else none."""
     return [ui_text.t("header.chip_expert")] if st.session_state.get("_expert_active") else []
 
 

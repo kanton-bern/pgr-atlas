@@ -364,7 +364,6 @@ def _overview_page():
 
 
 def _ifk_page():
-    expert_mode.render_sidebar()
     ifk_area.render_sidebar()
     ifk.render(
         servers=dict(
@@ -378,7 +377,6 @@ def _ifk_page():
 
 
 def _raster_karten_page():
-    expert_mode.render_sidebar()
     raster_karten.render(
         servers=dict(pmtiles_port=PMTILES_SERVER_PORT, pmtiles_path_prefix=PMTILES_PATH_PREFIX),
         bbox_server=_BBOX_SERVER,
@@ -416,15 +414,19 @@ _PAGES = {
     overview.VIEW_MODE: st.Page(
         _overview_page,
         title=ui_text.t("nav.overview"),
-        url_path="simulierte-ereignisse",
+        url_path="einzelne-simulationen",
         default=True,
     ),
-    ifk.VIEW_MODE: st.Page(_ifk_page, title=ui_text.t("nav.ifk"), url_path="ifk"),
-    raster_karten.VIEW_MODE: st.Page(
-        _raster_karten_page, title=ui_text.t("nav.raster_karten"), url_path="raster-karten"
-    ),
+    ifk.VIEW_MODE: st.Page(_ifk_page, title=ui_text.t("nav.ifk"), url_path="intensitaet-frequenz"),
     raster_derivate.VIEW_MODE: st.Page(
-        _raster_derivate_page, title=ui_text.t("nav.raster_derivate"), url_path="raster-derivate"
+        _raster_derivate_page,
+        title=ui_text.t("nav.raster_derivate"),
+        url_path="vordefinierte-raster",
+    ),
+    raster_karten.VIEW_MODE: st.Page(
+        _raster_karten_page,
+        title=ui_text.t("nav.raster_karten"),
+        url_path="benutzerdefinierte-raster",
     ),
     anriss.VIEW_MODE: st.Page(_anriss_page, title=ui_text.t("nav.anriss"), url_path="anriss"),
 }
@@ -473,7 +475,7 @@ if _current_page not in _LEGAL_PAGES.values():
     )
     st.session_state["_query_before_legal"] = st.query_params.to_dict()
 # The Anriss page needs a selected Anriss: from its link (/anriss?id=), else
-# the one already selected. Without either it opens Simulierte Ereignisse; a bad link
+# the one already selected. Without either it opens Einzelne Simulationen; a bad link
 # stays, to say what's wrong with it.
 _anriss_link_error = None
 if _current_page is _PAGES[anriss.VIEW_MODE]:

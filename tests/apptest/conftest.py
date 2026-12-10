@@ -59,10 +59,10 @@ ANRISS_PAGE = "Specific Simulation"
 
 # The url_path of each view's st.Page in app.py.
 PAGE_URL_PATHS = {
-    "Overview (All Events)": "simulierte-ereignisse",
-    "IFK": "ifk",
-    "Raster-Karten": "raster-karten",
-    "Raster-Derivate": "raster-derivate",
+    "Overview (All Events)": "einzelne-simulationen",
+    "IFK": "intensitaet-frequenz",
+    "Raster-Karten": "benutzerdefinierte-raster",
+    "Raster-Derivate": "vordefinierte-raster",
     "Specific Simulation": "anriss",
     "Gebäudeschatten": "gebaeudeschatten",
     "Kontakt": "kontakt",
@@ -124,7 +124,7 @@ def _current_links(node) -> list:
 def current_view(at: AppTest) -> str | None:
     """The view whose sidebar nav link is marked active, as the user sees it.
     The Anriss page has no link of its own: there the view it was opened from
-    stays marked (Simulierte Ereignisse after a link). See anriss_page_shown."""
+    stays marked (Einzelne Simulationen after a link). See anriss_page_shown."""
     links = _current_links(at.sidebar)
     assert len(links) <= 1, links
     if not links:

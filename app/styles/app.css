@@ -72,7 +72,10 @@ hr { margin: 0.5em 0 !important; }
 /* Sidebar separators: Streamlit pulls the element below a markdown block up
    by 1rem, so the bottom margin needs that much more to leave 12 px on both
    sides of the line. */
-[data-testid="stSidebar"] hr { margin: 0.5rem 0 1.5rem 0 !important; }
+[data-testid="stSidebar"] hr {
+  margin: 0.5rem 0 1.5rem 0 !important;
+  border-color: var(--pgr-line);
+}
 
 /* Keyboard focus: the guide only scales a focused button, which is easy to
    miss, so buttons and links get an outline (client-approved). */
@@ -274,7 +277,7 @@ hr { margin: 0.5em 0 !important; }
   color: var(--pgr-text);
   margin: 0;
 }
-/* What is selected ("Pixel …", "Experten-Modus aktiv"): a quiet outlined pill. */
+/* What is selected ("Pixel …", "Expert-Modus aktiv"): a quiet outlined pill. */
 .pgr-chip {
   display: inline-block;
   padding: 2px 10px;
@@ -290,11 +293,12 @@ hr { margin: 0.5em 0 !important; }
 /* The sidebar navigation (app.py): plain black links in a ruled list
    (a Line Grey rule above the first row and under every row), the active one
    marked by a 4 px red bar on its left and weight 500 (the guide's accent),
-   the open Anriss indented below the views. Streamlit's own highlight of the
-   current page is replaced by the bar. */
+   the open Anriss indented under Einzelne Simulationen. Streamlit's own
+   highlight of the current page is replaced by the bar. */
 [data-testid="stVerticalBlock"].st-key-pgr_nav,
 .st-key-pgr_nav [data-testid="stVerticalBlock"] { gap: 0 !important; }
-/* The rule above the first row; space, not another rule, before the Anriss lookup. */
+/* The rule above the first row; space, not another rule, before the view's own
+   sidebar content (the Anriss lookup, the raster parameters, ...). */
 .st-key-pgr_nav { margin-bottom: 1.5rem; border-top: 1px solid var(--pgr-line); }
 /* Streamlit pulls each page link 6 px into its neighbours; rows must not overlap,
    or the rules and the red bar land inside the next row. */
@@ -336,7 +340,7 @@ hr { margin: 0.5em 0 !important; }
    Every map follows the window's height instead of the component's fixed frame
    height (setFrameHeight), which grows and shrinks with the browser zoom. */
 
-/* The Simulierte Ereignisse map (key "overview_map", views/overview.py) takes the height the
+/* The Einzelne Simulationen map (key "overview_map", views/overview.py) takes the height the
    column leaves between the header and the footer. The column is a flex column
    at least as tall as the window (Footer, below), so the map grows to the
    footer and follows window resizes. Basis 0 and an explicit min-height make
@@ -366,7 +370,7 @@ hr { margin: 0.5em 0 !important; }
   height: var(--pgr-map-height) !important;
 }
 
-/* The Datenstand in the Simulierte Ereignisse header (views/overview.py): wide enough
+/* The Datenstand in the Einzelne Simulationen header (views/overview.py): wide enough
    for three counts of up to eleven digits in a row, in a smaller size. */
 [data-testid="stPopoverBody"]:has(.st-key-overview_stats_counts) {
   min-width: min(660px, 90vw);
@@ -376,11 +380,26 @@ hr { margin: 0.5em 0 !important; }
   line-height: 32px;
 }
 
-/* The bordered Experten-Modus box (st.container key="expert_modus_box"). */
+/* The Expert-Modus box (st.container key="expert_modus_box"): the toggle and,
+   while it is on, the beta note and the two editors. White on the grey sidebar
+   and a light edge set it apart; the bottom margin adds to Streamlit's 1rem gap
+   the space a rule would otherwise give before the submit button. */
 .st-key-expert_modus_box {
   background-color: var(--pgr-bg) !important;
-  border: 1px solid var(--pgr-brand) !important;
+  border: 1px solid var(--pgr-line) !important;
   padding: 4px 8px !important;
+  margin-bottom: 0.5rem;
+}
+/* While the mode is on, a warning-coloured left edge marks that results are
+   not official; the beta note says it in words. */
+.st-key-expert_modus_box:has(.st-key-_expert_active input:checked) {
+  border-left: 4px solid var(--pgr-warning) !important;
+}
+/* Its editors are rows divided by a rule, not boxes inside the box. */
+.st-key-expert_modus_box [data-testid="stExpander"] details {
+  border: 0;
+  border-top: 1px solid var(--pgr-line);
+  border-radius: 0;
 }
 
 /* The IFK curve cards (st.container keys ifk_curve_card_depth/_velocity/_pressure):
@@ -388,7 +407,7 @@ hr { margin: 0.5em 0 !important; }
    pair, so each pair reads as that chart's. The card fills the column's full
    height and its last child (the two buttons) is pushed to the bottom, so the
    three button rows line up across the columns even when one variable has no
-   data or the Experten-Modus legend makes a chart taller. */
+   data or the Expert-Modus legend makes a chart taller. */
 [class*="st-key-ifk_curve_card_"] {
   height: 100%;
   background-color: var(--pgr-bg) !important;

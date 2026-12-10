@@ -1,4 +1,4 @@
-"""Simulierte Ereignisse: every Anriss on one map, and how much of the lake is done.
+"""Einzelne Simulationen: every Anriss on one map, and how much of the lake is done.
 
 A click on "Anriss öffnen" in the map's popup opens the Anriss view. A link
 can set where the map starts: /?z=<zoom>&lat=<lat>&lon=<lon> (WGS84).

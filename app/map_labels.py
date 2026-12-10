@@ -57,7 +57,7 @@ CHROME = (
     "map_data_error",
     "layers",
 )
-# The Kacheln and Prozessquellen layers of the Simulierte Ereignisse, IFK and Raster maps.
+# The Kacheln and Prozessquellen layers of the Einzelne Simulationen, IFK and Raster maps.
 TILES = ("gold_coverage", "prozessquellen", "prozessquelle_popup")
 # The drawing buttons and the size readout (shared/selection.ts).
 SELECTION = (
@@ -71,9 +71,9 @@ SELECTION = (
 )
 # The opacity slider of a raster layer (shared/layer-box.ts): Raster and Gebäudeschatten maps.
 RASTER_OPACITY = ("opacity", "opacity_aria", "opacity_value")
-# The Anriss popup of the Simulierte Ereignisse and IFK maps.
+# The Anriss popup of the Einzelne Simulationen and IFK maps.
 ANRISS_POPUP = ("anriss_popup_title", "anriss_popup_area", "anriss_open")
-# "Alle · Keine" next to the area-class filter of the Simulierte Ereignisse and IFK maps.
+# "Alle · Keine" next to the area-class filter of the Einzelne Simulationen and IFK maps.
 AREA_CLASSES = (
     "area_classes_all",
     "area_classes_none",

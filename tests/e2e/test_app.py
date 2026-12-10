@@ -64,12 +64,12 @@ def test_nav_round_trip_through_all_views(app_page, go_to_view):
     assert app_page.js_errors == []
 
 
-# The URL path of each view's page (st.Page url_path in app.py; Simulierte Ereignisse is the default).
+# The URL path of each view's page (st.Page url_path in app.py; Einzelne Simulationen is the default).
 _URL_PATHS = {
     "Overview (All Events)": "",
-    "IFK": "ifk",
-    "Raster-Karten": "raster-karten",
-    "Raster-Derivate": "raster-derivate",
+    "IFK": "intensitaet-frequenz",
+    "Raster-Karten": "benutzerdefinierte-raster",
+    "Raster-Derivate": "vordefinierte-raster",
 }
 
 
@@ -83,7 +83,7 @@ def _expect_on_view(page, app_url, view, timeout=60_000, query=""):
 _NEW_SESSION_TIMEOUT_MS = 300_000
 
 
-# /ifk is opened by test_ifk_url_with_a_pixel_selects_it, /anriss by the test after it.
+# /intensitaet-frequenz is opened by test_ifk_url_with_a_pixel_selects_it, /anriss by the test after it.
 @pytest.mark.parametrize("view", ["Raster-Karten", "Raster-Derivate"])
 def test_view_url_opens_the_view(page, app_url, view):
     page.goto(f"{app_url}/{_URL_PATHS[view]}")
@@ -108,7 +108,7 @@ def test_overview_url_with_a_map_view_starts_the_map_there(page, app_url):
 
 def test_ifk_url_with_a_pixel_selects_it(page, app_url):
     query = f"?x={IFK_PIXEL[0]}&y={IFK_PIXEL[1]}"
-    page.goto(f"{app_url}/ifk{query}")
+    page.goto(f"{app_url}/intensitaet-frequenz{query}")
     _expect_on_view(page, app_url, "IFK", _NEW_SESSION_TIMEOUT_MS, query=query)
     expect(page.locator("[data-testid='stVegaLiteChart']")).to_have_count(3, timeout=180_000)
     assert_no_streamlit_exception(page)
@@ -118,7 +118,7 @@ def test_clicking_the_active_nav_link_keeps_the_selection_in_the_url(page, app_u
     """The open view's own link reruns it with its URL as it was: the pixel the
     view still shows stays in the URL, so reload and shared links keep it."""
     query = f"?x={IFK_PIXEL[0]}&y={IFK_PIXEL[1]}"
-    page.goto(f"{app_url}/ifk{query}")
+    page.goto(f"{app_url}/intensitaet-frequenz{query}")
     charts = page.locator("[data-testid='stVegaLiteChart']")
     expect(charts).to_have_count(3, timeout=_NEW_SESSION_TIMEOUT_MS)
     url = page.url
@@ -134,7 +134,7 @@ def test_clicking_the_active_nav_link_keeps_the_selection_in_the_url(page, app_u
 def test_anriss_url_with_an_id_opens_that_anriss(page, app_url):
     page.goto(f"{app_url}/anriss?id={ANRISS_ID}")
     expect(page_title(page, f"Anriss {ANRISS_ID}")).to_be_visible(timeout=_NEW_SESSION_TIMEOUT_MS)
-    # A link has no view it came from: Simulierte Ereignisse stays marked.
+    # A link has no view it came from: Einzelne Simulationen stays marked.
     expect(active_nav(page, VIEWS["Overview (All Events)"][0])).to_be_visible()
     expect(page.get_by_role("button", name="← Anriss abwählen")).to_be_visible(timeout=180_000)
     # Below the Rohdaten, whose probability join can take a while under load.
@@ -165,7 +165,7 @@ def test_browser_back_and_forward_move_between_views(app_page, app_url, go_to_vi
 
 
 def test_map_legend_and_toggles_inside_app(app_page):
-    view = "Overview (All Events)"  # app_page opens on Simulierte Ereignisse (test_app_boots_on_overview)
+    view = "Overview (All Events)"  # app_page opens on Einzelne Simulationen (test_app_boots_on_overview)
     frame = app_page.frame_locator(f"iframe[title='{VIEWS[view][1]}']")
     frame.get_by_role("button", name="Hintergrundkarte").click(timeout=30_000)
     expect(frame.locator("#basemap-ctrl")).to_be_visible()
@@ -187,10 +187,10 @@ def test_map_legend_and_toggles_inside_app(app_page):
     assert_no_streamlit_exception(app_page)
 
 
-def test_experten_modus_toggle_and_expanders(app_page, go_to_view):
+def test_expert_modus_toggle_and_expanders(app_page, go_to_view):
     go_to_view("IFK")
     sidebar = app_page.locator("[data-testid='stSidebar']")
-    toggle = sidebar.locator("[data-testid='stCheckbox']", has_text="Experten-Modus")
+    toggle = sidebar.locator("[data-testid='stCheckbox']", has_text="Expert-Modus")
     toggle.click()
     wait_for_rerun(app_page)
     assert_no_streamlit_exception(app_page)

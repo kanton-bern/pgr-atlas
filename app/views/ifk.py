@@ -5,12 +5,12 @@ A click on a pixel of a finished (gold) kachel selects it; the view shows a
 summary row (the pixel, its Anrisse, the highest return period, "Link
 kopieren"), its three curves, their downloads and, as circles on the map,
 the Anrisse that reach it. A circle's "Anriss öffnen" opens the Anriss view.
-A link can select a pixel: /ifk?x=<E>&y=<N> (LV95 metres), and each pixel
+A link can select a pixel: /intensitaet-frequenz?x=<E>&y=<N> (LV95 metres), and each pixel
 click writes the link.
 
 The map and everything below it are one fragment, so a pixel click reruns
-only that part. The Experten-Modus sidebar (views/expert_mode.py) and the
-area's sidebar (ifk_area.render_sidebar) are drawn by app.py, outside the
+only that part. The sidebar (ifk_area.render_sidebar, which holds the
+Expert-Modus box from views/expert_mode.py) is drawn by app.py, outside the
 fragment.
 """
 
@@ -187,7 +187,7 @@ def _anriss_events_geojson(df, cmap="YlOrRd"):
 
 def _computed_or_none(pixel, prefetched):
     """The production result for `pixel`, or None if it fails: it is only the
-    comparison line, so it must not take the Experten-Modus curve down."""
+    comparison line, so it must not take the Expert-Modus curve down."""
     try:
         if prefetched is not None:
             return prefetched.result()
@@ -199,10 +199,10 @@ def _computed_or_none(pixel, prefetched):
 
 def _result(pixel):
     """The pixel's IFK result {'data', 'failed', 'original'}, computed once
-    per pixel and override state (the Experten-Modus signature: an edit on the
+    per pixel and override state (the Expert-Modus signature: an edit on the
     same pixel must recompute).
 
-    'original' is the production result next to an Experten-Modus one (None
+    'original' is the production result next to an Expert-Modus one (None
     without overrides, or if it failed). It depends on the pixel only, so it
     is kept under '_ifk_original' across override edits."""
     expert_sig = expert_mode.cache_signature()
@@ -234,7 +234,7 @@ def _result(pixel):
                         if prefetched is not None
                         else ifk_and_raster.compute_ifk_default(*pixel)
                     )
-                    # Kept for when Experten-Modus is switched on for this pixel.
+                    # Kept for when Expert-Modus is switched on for this pixel.
                     st.session_state["_ifk_original"] = data
                     original = None
                 st.session_state["_ifk_result"] = {
@@ -350,7 +350,7 @@ def result_summary(result: dict) -> tuple[int, float | None]:
     return period in years).
 
     An Anriss contributes if its events have a positive summed rate (in
-    Experten-Modus a rate can be set to zero); the map's circles are the same
+    Expert-Modus a rate can be set to zero); the map's circles are the same
     Anrisse. The highest return period is the largest finite one over the
     three curves: that of the rarest intensity simulated at the pixel, where
     the curves end. None if no curve has one."""
@@ -412,7 +412,7 @@ def _render_result(pixel, ifk):
     # compute_ifk_default's per-(id_anriss, parameter combination) table, with
     # every factor up to lambda_Ereignis.
     ereignisse = result["ereignisse"]
-    # One row: the Rohdaten and, in Experten-Modus, the probabilities that
+    # One row: the Rohdaten and, in Expert-Modus, the probabilities that
     # produced all three curves.
     with downloads_section(), st.container(horizontal=True):
         st.download_button(
@@ -451,8 +451,7 @@ def _chips(pixel) -> list[str]:
 def render(servers: dict, default_center: tuple[float, float], anriss_page: StreamlitPage):
     """The view's main area: the header, the map and the curves of the
     selected pixel or area. It is a fragment, so a pixel click reruns only this
-    part. app.py draws the sidebar (expert_mode.render_sidebar,
-    ifk_area.render_sidebar).
+    part. app.py draws the sidebar (ifk_area.render_sidebar).
 
     Args:
         servers: pmtiles_port and pmtiles_path_prefix of the tile sidecar,

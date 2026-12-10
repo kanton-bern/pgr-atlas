@@ -16,11 +16,12 @@ from tests.lake_data import ANRISS_ID, IFK_PIXEL
 pytestmark = pytest.mark.apptest
 
 # Each view's page header title: its label in the navigation.
+# In the navigation's order.
 _TITLES = {
-    "Overview (All Events)": "Simulierte Ereignisse",
-    "IFK": "IFK-Berechnung",
-    "Raster-Karten": "Raster-Karten (ad hoc)",
-    "Raster-Derivate": "Raster-Derivate",
+    "Overview (All Events)": "Einzelne Simulationen",
+    "IFK": "Intensität-Frequenz",
+    "Raster-Derivate": "Vordefinierte Raster",
+    "Raster-Karten": "Benutzerdefinierte Raster",
     "Gebäudeschatten": "Gebäudeschatten",
 }
 
@@ -41,11 +42,11 @@ def test_french_is_picked_in_the_sidebar_and_shown_in_the_url(french_texts):
     at.sidebar.button(key="lang_fr").click().run()
     assert_no_exception(at)
     assert _language_buttons(at) == {"DE": False, "FR": True}
-    assert page_title(at) == "[FR] Simulierte Ereignisse"
-    assert "[FR] IFK-Berechnung" in nav_links(at)
+    assert page_title(at) == "[FR] Einzelne Simulationen"
+    assert "[FR] Intensität-Frequenz" in nav_links(at)
     assert at.query_params == {"lang": "fr"}
     at.sidebar.button(key="lang_de").click().run()
-    assert page_title(at) == "Simulierte Ereignisse"
+    assert page_title(at) == "Einzelne Simulationen"
     assert at.query_params == {}
 
 
@@ -54,7 +55,7 @@ def test_a_link_opens_in_its_language(french_texts):
     at.query_params.update({"lang": "fr"})
     at.run()
     assert_no_exception(at)
-    assert page_title(at) == "[FR] Simulierte Ereignisse"
+    assert page_title(at) == "[FR] Einzelne Simulationen"
 
 
 def test_a_link_in_a_language_the_app_lacks_opens_german(german_only_texts):
@@ -62,13 +63,14 @@ def test_a_link_in_a_language_the_app_lacks_opens_german(german_only_texts):
     at.query_params.update({"lang": "fr"})
     at.run()
     assert_no_exception(at)
-    assert page_title(at) == "Simulierte Ereignisse"
+    assert page_title(at) == "Einzelne Simulationen"
     assert at.query_params == {}
 
 
 def test_the_navigation_links_every_view():
     at = run_view("Overview (All Events)")
     assert nav_links(at) == {title: view for view, title in _TITLES.items()}
+    assert list(nav_links(at)) == list(_TITLES.values())
 
 
 # The legal pages' titles, which are also their keys in PAGE_URL_PATHS.

@@ -1,10 +1,10 @@
-"""Experten-Modus: ad-hoc probability overrides for IFK and Raster-Karten.
+"""Expert-Modus: ad-hoc probability overrides for IFK and Raster-Karten.
 
 Open to every user of the app, off by default. The
 overrides live in this session only and are never written to S3.
 compute_ifk_default and build_raster_for_bbox default every override to
 None, so with the toggle off override_kwargs() returns {} and both views
-compute exactly what they compute without Experten-Modus.
+compute exactly what they compute without Expert-Modus.
 """
 
 import json
@@ -39,7 +39,11 @@ _OVERRIDE_KEYS = (
 _WIDGET_KEYS = ("_expert_active", "_expert_p_h_mean")
 
 # Pixels; wide enough for "1000" and "1500" in the p_Ablauf editor.
-_PARAM_COLUMN_WIDTH = 44
+_PARAM_COLUMN_WIDTH = 36
+# Pixels; with the three parameter columns it fits the Expert-Modus box
+# without sideways scrolling, and holds the whole header "p_Ablauf" next to
+# Streamlit's edit icon.
+_ABLAUF_COLUMN_WIDTH = 80
 
 
 def keep_across_pages():
@@ -65,14 +69,14 @@ def _ablauf_valid(ablauf_df) -> bool:
 
 def override_kwargs(include_anriss: bool = False) -> dict:
     """kwargs to splat into compute_ifk_default/build_raster_for_bbox from
-    the current Experten-Modus sidebar state.
+    the current Expert-Modus sidebar state.
 
     Args:
         include_anriss: True only for compute_ifk_default (IFK view);
             build_raster_for_bbox has no per-Anriss override parameter.
 
     Returns:
-        {} with Experten-Modus off. A p_Ablauf edit that doesn't sum to 1 is
+        {} with Expert-Modus off. A p_Ablauf edit that doesn't sum to 1 is
         left out rather than passed on to raise: the sidebar already shows it
         as not applied, so it shouldn't break the pixel or raster below.
     """
@@ -201,7 +205,7 @@ def _replace_ablauf(ablauf_df, generation: int):
 
 
 def _ablauf_zero_rows(edited, generation: int):
-    st.markdown(ui_text.t("expert.ablauf_zero_heading"))
+    st.caption(ui_text.t("expert.ablauf_zero_heading"))
     # The button goes below the two selectboxes: three side by side don't fit
     # the 300 px sidebar.
     param_col, value_col = st.columns(2)
@@ -235,13 +239,16 @@ def _ablauf_editor():
         num_rows="fixed",
         hide_index=True,
         width="stretch",
-        # Narrow parameter columns, so all four fit the 300 px sidebar.
+        # Narrow parameter columns and four decimals, so all four columns fit
+        # the 300 px sidebar; editing keeps full precision.
         column_config={
             **{
                 col: st.column_config.Column(label, width=_PARAM_COLUMN_WIDTH)
                 for col, label in ui_text.PARAM_LABELS.items()
             },
-            "p_ablauf": st.column_config.NumberColumn("p_Ablauf", min_value=0.0, format="%.6f"),
+            "p_ablauf": st.column_config.NumberColumn(
+                "p_Ablauf", min_value=0.0, format="%.4f", width=_ABLAUF_COLUMN_WIDTH
+            ),
         },
     )
     # min_value above keeps the widget from taking a negative entry; clip()
@@ -254,8 +261,9 @@ def _ablauf_editor():
     else:
         st.warning(ui_text.expert_ablauf_sum_invalid(total))
 
-    _ablauf_zero_rows(edited, generation)
-
+    # The whole-table actions sit right under the sum they fix, above the zero
+    # form, so they don't read as its steps. Stacked: side by side their labels
+    # don't fit the Expert-Modus box.
     if st.button(
         ui_text.t("expert.ablauf_normalize"),
         key="_expert_ablauf_normalize_btn",
@@ -265,6 +273,8 @@ def _ablauf_editor():
         _replace_ablauf(edited.assign(p_ablauf=edited["p_ablauf"] / total), generation)
     if st.button(ui_text.t("expert.ablauf_reset"), key="_expert_ablauf_reset_btn", width="stretch"):
         _replace_ablauf(ifk_and_raster.load_default_ablauf(), generation)
+
+    _ablauf_zero_rows(edited, generation)
 
 
 def _clear_overrides():
@@ -280,11 +290,12 @@ def _clear_overrides():
 
 
 def render_sidebar():
-    """The Experten-Modus toggle and, while it is on, the override editors."""
-    st.sidebar.markdown("---")
-    # A bordered, teal-tinted box, so the toggle doesn't read as just another
-    # sidebar row (client feedback). Styled by .st-key-expert_modus_box in
-    # styles/app.css.
+    """The Expert-Modus toggle and, while it is on, the override editors."""
+    # One white box holding the toggle and, while it is on, the beta note and
+    # the editors, so the mode reads as one group and not as just another
+    # sidebar row (client feedback). The box is its own separator: no rule
+    # above or below it. The views draw it last before their submit button.
+    # Styled by .st-key-expert_modus_box in styles/app.css.
     with st.sidebar.container(border=True, key="expert_modus_box"):
         active = st.toggle(
             ui_text.t("expert.toggle"),
@@ -292,14 +303,14 @@ def render_sidebar():
             value=False,
             help=ui_text.t("expert.toggle_help"),
         )
-    if not active:
-        _clear_overrides()
-        return
-    st.sidebar.caption(ui_text.t("expert.beta_note", contact=ui_text.FEEDBACK_CONTACT))
-    with st.sidebar.expander(ui_text.t("expert.p_h_expander")):
-        _p_h_editor()
-    with st.sidebar.expander(ui_text.t("expert.ablauf_expander")):
-        _ablauf_editor()
+        if not active:
+            _clear_overrides()
+            return
+        st.caption(ui_text.t("expert.beta_note", contact=ui_text.FEEDBACK_CONTACT))
+        with st.expander(ui_text.t("expert.p_h_expander")):
+            _p_h_editor()
+        with st.expander(ui_text.t("expert.ablauf_expander")):
+            _ablauf_editor()
 
 
 def merged_anriss_overrides(displayed: pd.DataFrame, edited: pd.DataFrame, current: dict) -> dict:

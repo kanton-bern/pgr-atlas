@@ -78,6 +78,10 @@ In `frontend/`: `npm run lint`, `npm run format:check`, `npm run typecheck`, `np
    ([deployment-process.md](docs/deployment-process.md#5-releasing-a-version)). `proxy-v*` and
    `s3tools-v*` tags build the images in `tools/proxy/` and `tools/s3/` and open their stage
    pull requests the same way.
+5. **Handovers between sessions:** if a `handoff.md` exists at the repo root, read its newest
+   entry before starting. When you hand over, add an entry at the top, following the
+   template in the file. The file is local and must stay out of Git: ignore it through
+   `.git/info/exclude`.
 
 ## Conventions
 
