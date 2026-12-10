@@ -226,8 +226,8 @@ de = "Vorberechnete Raster für den ganzen Kanton herunterladen, oder für ein G
 fr = "Télécharger les rasters précalculés pour tout le canton, ou pour une zone dessinée sur la carte. Sans mode expert."
 
 [header.anriss_hint]
-de = "Szenario in der Seitenleiste wählen; die Karte zeigt seine Pixel und die Umhüllende aller Szenarien."
-fr = "Choisir un scénario dans la barre latérale ; la carte affiche ses pixels et l’enveloppe de tous les scénarios."
+de = "Szenario in der Seitenleiste wählen; die Karte zeigt seine Pixel. Die Umhüllende aller Szenarien lässt sich unter «Layer» einblenden."
+fr = "Choisir un scénario dans la barre latérale ; la carte affiche ses pixels. L’enveloppe de tous les scénarios s’affiche sous « Couches »."
 
 [header.gs_hint]
 de = "Klick auf ein Gebäude zeigt seinen Schatten; Klick daneben (oder Shift-Klick) zeigt, welche Gebäude diesen Pixel abschatten."
