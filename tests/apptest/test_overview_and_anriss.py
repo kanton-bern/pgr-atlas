@@ -65,12 +65,6 @@ def test_a_link_with_a_bad_map_view_says_so_and_starts_the_map_as_usual():
     assert map_args(at)["initial_zoom"] is None
 
 
-def test_the_view_at_the_last_anriss_click_wins_over_the_link():
-    last_click = {"lat": 46.6, "lon": 7.7, "zoom": 15.0}
-    args = map_args(_open_link(_LINK_VIEW, _overview_last_view=last_click))
-    assert (args["initial_zoom"], args["center_lat"], args["center_lon"]) == (15.0, 46.6, 7.7)
-
-
 def test_deselecting_the_anriss_puts_the_overview_map_view_in_the_url():
     at = run_view(
         ANRISS_VIEW,

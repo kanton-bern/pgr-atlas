@@ -51,7 +51,6 @@ def ifk_pixel_map(
     anriss_legend: dict | None = None,
     pmtiles_port: int = 8505,
     pmtiles_path_prefix: str = "",
-    initial_zoom: float | None = None,
     initial_active_areas: list[float] | None = None,
     highlight_id_anriss: int | None = None,
     highlight_pixel: tuple[float, float] | None = None,
@@ -112,12 +111,6 @@ def ifk_pixel_map(
     tileset already uses, not inlined GeoJSON (that stalled the proxy's own
     thread, see app.py's git history).
 
-    initial_zoom: zoom level to mount at when selected_pixel is None (the
-    JS side otherwise defaults to 9) -- lets views/ifk.py restore the viewport the
-    user had before navigating away, same purpose as maplibre_overview's
-    identical parameter. Ignored once selected_pixel is set (that already
-    forces zoom 18, centered on the pixel itself).
-
     initial_active_areas: which Anrissfläche size-class legend checkboxes
     should start ticked on this mount (see views/ifk.py's _ifk_last_areas,
     captured from the "Anriss öffnen" click's own activeAnrissAreas) --
@@ -153,7 +146,6 @@ def ifk_pixel_map(
         anriss_legend=anriss_legend,
         pmtiles_port=pmtiles_port,
         pmtiles_path_prefix=pmtiles_path_prefix,
-        initial_zoom=initial_zoom,
         initial_active_areas=initial_active_areas,
         highlight_id_anriss=highlight_id_anriss,
         highlight_pixel=list(highlight_pixel) if highlight_pixel else None,

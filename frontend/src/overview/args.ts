@@ -28,7 +28,7 @@ export interface OverviewArgs extends TileSidecarArgs, CoverageArgs, TextArgs {
   pmtiles_filename: string | null;
   /** Null: DEFAULT_SOURCE_LAYER. */
   source_layer: string | null;
-  /** Start view (last click or a link, views/overview.py); null: saved view, else zoom 8. */
+  /** A link's start view (views/overview.py), used without a shared view; null: zoom 8. */
   initial_zoom: number | null;
   /** Area classes (m²) ticked on mount; null: all of them, empty: none ("Keine"). */
   initial_active_areas: number[] | null;

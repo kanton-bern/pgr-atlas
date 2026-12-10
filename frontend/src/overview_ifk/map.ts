@@ -40,6 +40,7 @@ import {
 import { prefetchAnriss, prefetchIfk } from "@/shared/prefetch";
 import { SELECTION_FILL_LAYER, SelectionLayer } from "@/shared/selection";
 import { ringBounds } from "@/shared/selection-geometry";
+import { currentView, shareView, sharedView } from "@/shared/shared-view";
 import type { StreamlitBridge } from "@/shared/streamlit-bridge";
 import { TextPopup } from "@/shared/text-popup";
 import { fill, type TextSource } from "@/shared/texts";
@@ -72,11 +73,6 @@ function element(id: string): HTMLElement {
   const el = document.getElementById(id);
   if (!el) throw new Error(`overview_ifk: #${id} is missing from index.html`);
   return el;
-}
-
-function currentView(map: MapLibreMap): MapView {
-  const { lat, lng } = map.getCenter();
-  return { lat, lon: lng, zoom: map.getZoom() };
 }
 
 function nonce(): number {
@@ -273,8 +269,13 @@ function wirePopupButtons(ctx: ClickContext, popups: TextPopup): void {
   });
 }
 
-/** Where the map opens: on the selected pixel, else on the selected area, else at the given view. */
-function initialView(args: IfkArgs): { lat: number; lon: number; zoom: number } {
+/**
+ * Where the map opens: at the shared view, else on the selected pixel (a link
+ * to a pixel), else on the selected area, else at the given view.
+ */
+function initialView(args: IfkArgs): MapView {
+  const shared = sharedView();
+  if (shared) return shared;
   if (args.selected_pixel) return { ...toWgs(...args.selected_pixel), zoom: SELECTED_PIXEL_ZOOM };
   if (args.selected_selection) {
     const bounds = ringBounds(args.selected_selection.ring);
@@ -284,7 +285,7 @@ function initialView(args: IfkArgs): { lat: number; lon: number; zoom: number } 
   return {
     lat: args.center_lat,
     lon: args.center_lon,
-    zoom: args.initial_zoom ?? DEFAULT_ZOOM,
+    zoom: DEFAULT_ZOOM,
   };
 }
 
@@ -357,6 +358,7 @@ export function initIfkMap(args: IfkArgs, bridge: StreamlitBridge): (args: IfkAr
   const tiles = tileSidecar(args);
   const active = initialAreas(args.initial_active_areas);
   const map = createMap(args, texts);
+  shareView(map);
   let loaded: Loaded | null = null;
   buildAreaLegend({
     rows: element("anriss-area-rows"),
