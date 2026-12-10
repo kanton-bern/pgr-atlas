@@ -44,10 +44,10 @@ def maplibre_overview(
     pmtiles_server.py's /coverage.geojson?v=<version>. None shows no
     coverage.
 
-    initial_zoom: starts the map at center_lat/center_lon and this zoom
-    (where the user last clicked an Anriss, or a link's ?z=&lat=&lon=, see
-    views/overview.py) instead of the view the map saved in the browser, or
-    its default (8). None keeps those.
+    initial_zoom: starts the map at center_lat/center_lon and this zoom (a
+    link's ?z=&lat=&lon=, see views/overview.py) instead of its default (8).
+    The browser's shared view, once any map has been shown, wins over both
+    (frontend/src/shared/shared-view.ts).
 
     initial_active_areas: which Anrissfläche size classes' legend checkboxes
     should start ticked on this mount (views/overview.py's _overview_last_areas,

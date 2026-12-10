@@ -12,6 +12,8 @@ import pytest
 from playwright.sync_api import expect
 from pyproj import Transformer
 
+from .conftest import SHARED_VIEW, map_view, seed_shared_view, wait_for_shared_zoom
+
 pytestmark = pytest.mark.components
 
 _BOUNDS = [[46.600, 7.600], [46.610, 7.615]]
@@ -348,3 +350,14 @@ def test_click_sends_the_pixel_centre(gebaeudeschatten, shift):
     assert value["e"] == pytest.approx(5 * round((east - 2.5) / 5) + 2.5, abs=0.01)
     assert value["n"] == pytest.approx(5 * round((north - 2.5) / 5) + 2.5, abs=0.01)
     assert isinstance(value["nonce"], float)
+
+
+def test_opens_at_the_shared_view_over_its_bounds_and_shares_every_move(
+    page, open_component, component_server
+):
+    seed_shared_view(page)
+    comp = _open(page, open_component, component_server)
+    assert map_view(page) == pytest.approx(SHARED_VIEW, abs=1e-6)
+    page.evaluate("window.__testMap.jumpTo({zoom: 15})")
+    wait_for_shared_zoom(page, 15)
+    assert comp.errors == []

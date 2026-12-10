@@ -15,7 +15,7 @@ import gebaeudeschatten_view
 import language
 import s3_target
 import ui_text
-from ui_common import anriss_lookup_form, anriss_query_params
+from ui_common import anriss_lookup_form, last_opened_anriss_link
 from ui_text import fmt_ch
 from views import (
     anriss,
@@ -42,7 +42,7 @@ language.init_language()
 st.set_page_config(
     layout="wide",
     page_title=ui_text.t("app.title", app_name=ui_text.APP_NAME, topic=ui_text.t("app.topic")),
-    page_icon=str(Path(__file__).parent / "static" / "logo_2026_small.svg"),
+    page_icon=str(Path(__file__).parent / "static" / "favicon.svg"),
 )
 
 st.markdown('<meta name="referrer" content="no-referrer-when-downgrade">', unsafe_allow_html=True)
@@ -488,11 +488,14 @@ if _current_page is _PAGES[anriss.VIEW_MODE]:
 st.sidebar.markdown(
     """
     <div class="pgr-sidebar-head">
-        <div class="pgr-app-title">"""
-    + ui_text.APP_NAME
-    + """ <span class="pgr-app-topic">"""
-    + ui_text.t("app.topic")
-    + """</span></div>
+        <div class="pgr-app-title-block">
+            <div class="pgr-app-title">"""
+    + ui_text.t("app.sidebar_title", topic=ui_text.t("app.topic"))
+    + """</div>
+            <div class="pgr-app-subtitle">"""
+    + ui_text.t("app.subtitle")
+    + """</div>
+        </div>
         <img src="app/static/logo-be.svg" class="pgr-logo-be">
         <img src="app/static/logo_2026_wide.svg" class="pgr-logo-wide">
     </div>
@@ -501,38 +504,39 @@ st.sidebar.markdown(
 )
 
 
-# ── Navigation: a list of links, the open Anriss indented under Einzelne
-# Simulationen. The active link sits in the "nav_current" container, which
-# app.css marks with the red bar. Links, not buttons, so navigation and
-# actions differ.
-def _nav_link(page, label, query_params=None):
-    with st.container(key="nav_current" if page is _current_page else None):
-        st.page_link(page, label=label, query_params=query_params, width="stretch")
+# ── Navigation: one link per view; the Anriss view has none of its own.
+# The marked link sits in the "nav_current" container, which app.css marks
+# with the red bar. Links, not buttons, so navigation and actions differ.
+_current_view = next((vm for vm, page in _PAGES.items() if page is _current_page), None)
+_on_anriss_page = _current_view == anriss.VIEW_MODE
+# An open Anriss is a detail of the view it was opened from: that view stays marked.
+_marked_page = (
+    _PAGES.get(st.session_state.get("_return_view"), _PAGES[overview.VIEW_MODE])
+    if _on_anriss_page
+    else _current_page
+)
+
+
+def _nav_link(page, label):
+    with st.container(key="nav_current" if page is _marked_page else None):
+        st.page_link(page, label=label, width="stretch")
 
 
 with st.sidebar.container(key="pgr_nav"):
     for _nav_vm, _nav_page in _PAGES.items():
-        if _nav_vm == anriss.VIEW_MODE:
-            continue
-        _nav_link(_nav_page, _nav_page.title)
-        if _nav_vm == overview.VIEW_MODE and st.session_state.selected_id_anriss is not None:
-            with st.container(key="pgr_nav_sub"):
-                _nav_link(
-                    _PAGES[anriss.VIEW_MODE],
-                    ui_text.nav_anriss(st.session_state.selected_id_anriss),
-                    query_params=anriss_query_params(st.session_state.selected_id_anriss),
-                )
+        if _nav_vm != anriss.VIEW_MODE:
+            _nav_link(_nav_page, _nav_page.title)
 
-# _anriss_pending lets map-click and back-button update the keyed widget before it renders.
-if "_anriss_pending" in st.session_state:
-    st.session_state["_anriss_input"] = st.session_state.pop("_anriss_pending")
-
-# "Anriss öffnen" by ID: under the navigation, where the other views put their
-# sidebar controls; only on Einzelne Simulationen and the Anriss view.
-if _current_page in (_PAGES[overview.VIEW_MODE], _PAGES[anriss.VIEW_MODE]):
-    anriss_lookup_form(_PAGES[anriss.VIEW_MODE])
-
-_current_page.run()
+# "Anriss öffnen" by ID. On the Anriss view it comes after the scenario's
+# parameters, so they sit right under the navigation; elsewhere it comes right
+# under the navigation, with the last opened Anriss below it.
+if _on_anriss_page:
+    _current_page.run()
+    anriss_lookup_form(_PAGES[anriss.VIEW_MODE], None, ui_text.t("lookup.label_other"))
+else:
+    anriss_lookup_form(_PAGES[anriss.VIEW_MODE], _current_view, ui_text.t("lookup.label"))
+    last_opened_anriss_link(_PAGES[anriss.VIEW_MODE], _current_view)
+    _current_page.run()
 
 download_gate_component.mount_download_gate(
     ui_text.t("download_gate.title"),

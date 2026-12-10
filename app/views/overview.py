@@ -102,12 +102,9 @@ def return_query_params() -> dict[str, str] | None:
 
 
 def _start_view() -> dict | None:
-    """Where the map starts: the view at the last "Anriss öffnen" click in
-    this session, else a link's view, else None (the map's own saved view or
-    default)."""
-    last_view = st.session_state.get("_overview_last_view")
-    if last_view is not None:
-        return last_view
+    """A link's view, else None (the manifest's centre at zoom 8). The map
+    uses it only on the first map after a page load: after that it opens at
+    the view every map shares in the browser (frontend/src/shared/shared-view.ts)."""
     try:
         return viewport_from_query(st.query_params)
     except ValueError:
@@ -153,7 +150,6 @@ def _handle_click(map_value, anriss_page: StreamlitPage):
     st.session_state["_return_view"] = VIEW_MODE
     st.session_state["_overview_last_areas"] = map_value.get("active_areas")
     st.session_state["_overview_last_selected_id"] = int(map_value["id_anriss"])
-    st.session_state["_anriss_pending"] = int(map_value["id_anriss"])
     st.session_state.selected_id_anriss = int(map_value["id_anriss"])
     st.switch_page(anriss_page, query_params=anriss_query_params(map_value["id_anriss"]))
 

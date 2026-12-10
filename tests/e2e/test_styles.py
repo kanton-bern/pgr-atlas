@@ -6,8 +6,8 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from tests.e2e.conftest import VIEWS, active_nav, nav_link
-from tests.lake_data import ANRISS_ID, GEBAEUDESCHATTEN_BUILDING
+from tests.e2e.conftest import VIEWS, active_nav, nav_link, wait_for_rerun
+from tests.lake_data import ANRISS_ID, GEBAEUDESCHATTEN_BUILDING, IFK_PIXEL
 
 pytestmark = pytest.mark.e2e
 
@@ -33,15 +33,26 @@ def test_sidebar_logos_and_page_header_are_styled(app_page):
     sidebar = app_page.locator("[data-testid='stSidebar']")
     head = sidebar.locator(".pgr-sidebar-head")
     assert _style(head, "display", "flex-direction", "text-align") == ["flex", "column", "center"]
-    # The title and the two logos are spaced evenly, not stacked tightly.
-    assert float(_style(head, "row-gap")[0].removesuffix("px")) >= 20
+    # The title block and the two logos are spaced evenly and compactly.
+    assert _style(head, "row-gap") == ["20px"]
     # The logos are served from app/static/ (enableStaticServing).
     for logo in ("img.pgr-logo-be", "img.pgr-logo-wide"):
         assert sidebar.locator(logo).evaluate("img => img.naturalWidth") > 0, logo
-    # The app's name: black like the guide's logo caption (A137), but 24 px bold.
+    # Both logos' artwork spans the same width: the škerlak image has margins
+    # around its artwork, so it is wider than the Kanton Bern image.
+    assert _style(sidebar.locator("img.pgr-logo-be"), "width") == ["160px"]
+    assert _style(sidebar.locator("img.pgr-logo-wide"), "width") == ["183px"]
+    # The app's name, bold and black, and what PGR stands for below it, muted.
     title = sidebar.locator(".pgr-app-title")
     assert _style(title, "font-size", "font-weight", "color") == ["24px", "700", "rgb(0, 0, 0)"]
-    assert title.locator(".pgr-app-topic").inner_text() == "Hangmuren"
+    assert title.inner_text() == "Atlas Hangmuren"
+    subtitle = sidebar.locator(".pgr-app-subtitle")
+    assert _style(subtitle, "font-size", "font-weight", "color") == [
+        "14px",
+        "400",
+        "rgb(74, 74, 74)",
+    ]
+    assert subtitle.inner_text() == "Probabilistische Gefahren- und Risikogrundlagen"
     # The teal identity band across the top of the whole page.
     band = app_page.locator(".stApp").evaluate(
         """el => {
@@ -77,6 +88,9 @@ _TITLES = {
     "Gebäudeschatten": "Gebäudeschatten",
     "Specific Simulation": f"Anriss {ANRISS_ID}",
 }
+# The link each view marks. The Anriss view has none of its own: opened from a
+# link, it marks Einzelne Simulationen.
+_MARKED = {**_TITLES, "Specific Simulation": "Einzelne Simulationen"}
 
 
 @pytest.mark.parametrize("view", list(_ROUTES))
@@ -86,7 +100,7 @@ def test_each_view_has_one_h1_and_marks_its_nav_link(page, app_url, view):
     weight 500."""
     page.goto(f"{app_url}/{_ROUTES[view]}")
     title = _TITLES[view]
-    current = active_nav(page, title)
+    current = active_nav(page, _MARKED[view])
     current.wait_for(timeout=300_000)
     expect(page.locator("h1")).to_have_count(1)
     expect(page.locator("h1")).to_have_text(title)
@@ -94,7 +108,10 @@ def test_each_view_has_one_h1_and_marks_its_nav_link(page, app_url, view):
     assert _style(current.locator("p"), "font-weight", "color") == ["500", "rgb(0, 0, 0)"]
     # The other links are plain: no bar, normal weight.
     other = nav_link(
-        page, "Einzelne Simulationen" if view != "Overview (All Events)" else "Intensität-Frequenz"
+        page,
+        "Intensität-Frequenz"
+        if _MARKED[view] == "Einzelne Simulationen"
+        else "Einzelne Simulationen",
     )
     assert _style(other, "border-left-color")[0] == "rgba(0, 0, 0, 0)"
     # Every row, active or not, sits on a Line Grey rule.
@@ -219,12 +236,67 @@ def test_sidebar_foot_sits_at_the_bottom_of_a_short_sidebar(page, app_url):
     assert boxes["foot"]["bottom"] == pytest.approx(boxes["sidebar"], abs=1)
 
 
+# Each map, on its page in the state with the most above the map (IFK with a
+# selected pixel), and the CSS class of its box (app.css, "Map heights").
+_MAPS = {
+    "Overview (All Events)": ("", ".st-key-overview_map"),
+    "IFK": (f"intensitaet-frequenz?x={IFK_PIXEL[0]}&y={IFK_PIXEL[1]}", ".st-key-ifk_pixel_map"),
+    "Raster-Karten": ("benutzerdefinierte-raster", ".st-key-raster_karten_map"),
+    "Raster-Derivate": ("vordefinierte-raster", ".st-key-raster_derivate_map"),
+    "Gebäudeschatten": ("gebaeudeschatten", ".st-key-gebaeudeschatten_map"),
+    "Specific Simulation": (f"anriss?id={ANRISS_ID}", '[class*="st-key-anriss_map_"]'),
+}
+# The window of a 1912 x 914 screen at 150 % and at 50 % browser zoom.
+_ZOOMED_IN = {"width": 1275, "height": 609}
+_ZOOMED_OUT = {"width": 3824, "height": 1828}
+# What sits at the map's bottom edge (issue #33): the value legends, the zoom
+# level and the scale bar. The map frames are same-origin, so their documents
+# can be read; a box's bottom in the page is the frame's top plus its own.
+_MAP_BOX = """(box) => {
+  window.scrollTo(0, 0);
+  const frame = document.querySelector(box + ' iframe');
+  const map = frame.getBoundingClientRect();
+  const footer = document.querySelector('.st-key-pgr_footer').getBoundingClientRect();
+  const edge = [...frame.contentDocument.querySelectorAll(
+      '#value-legend, #anriss-legend, #zoom-debug, .maplibregl-ctrl-scale')]
+    .filter(el => el.offsetParent !== null)
+    .map(el => map.top + el.getBoundingClientRect().bottom);
+  return {top: map.top, height: map.height, bottom: map.bottom, footer: footer.top,
+          edge_bottom: Math.max(...edge), edge_items: edge.length};
+}"""
+
+
+@pytest.mark.parametrize("view", list(_MAPS))
+def test_each_map_follows_the_window_height(page, app_url, view):
+    """A fixed frame height made the map a strip with the browser zoomed out
+    and cut its bottom edge off zoomed in; the zoom changes the window's size
+    in CSS pixels, which is what the test sets."""
+    path, box = _MAPS[view]
+    page.set_viewport_size(_ZOOMED_IN)
+    page.goto(f"{app_url}/{path}")
+    page.locator(f"{box} iframe").wait_for(timeout=300_000)
+    wait_for_rerun(page)
+    zoomed_in = page.evaluate(_MAP_BOX, box)
+    # Its bottom edge (legend, zoom level, scale bar) is in view, above the footer.
+    assert zoomed_in["bottom"] <= zoomed_in["footer"] + 0.5, zoomed_in
+    assert zoomed_in["edge_items"] >= 2, zoomed_in  # at least the zoom level and scale bar
+    assert zoomed_in["edge_bottom"] <= zoomed_in["footer"] + 0.5, zoomed_in
+    assert zoomed_in["height"] >= 400 - 0.5, zoomed_in
+
+    page.set_viewport_size(_ZOOMED_OUT)
+    page.wait_for_timeout(1_000)
+    zoomed_out = page.evaluate(_MAP_BOX, box)
+    # No strip: three quarters of the window or more, still above the footer.
+    assert zoomed_out["height"] >= 0.75 * _ZOOMED_OUT["height"] - 0.5, zoomed_out
+    assert zoomed_out["bottom"] <= zoomed_out["footer"] + 0.5, zoomed_out
+
+
 def test_download_buttons_with_help_are_readable(page, app_url):
     """A button with help= sits in a tooltip wrapper; app.css must still reach it."""
     page.goto(f"{app_url}/gebaeudeschatten")
     sidebar = page.locator("[data-testid='stSidebar']")
-    sidebar.get_by_text("800 m (ganze Simulation)").click(timeout=300_000)
     field = sidebar.get_by_label("Gebäude-ID (id_start)")
+    field.wait_for(timeout=300_000)
     field.fill(str(GEBAEUDESCHATTEN_BUILDING))
     # Streamlit's English "Press Enter to submit form" stays hidden.
     expect(sidebar.get_by_test_id("InputInstructions")).to_be_hidden()

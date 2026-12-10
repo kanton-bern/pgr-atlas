@@ -523,6 +523,7 @@ def render(servers: dict, bbox_server: dict, default_center: tuple[float, float]
             derivate_bbox_path_prefix=bbox_server["path_prefix"],
             pmtiles_port=servers["pmtiles_port"],
             pmtiles_path_prefix=servers["pmtiles_path_prefix"],
+            key="raster_karten_map",  # its own height rule in app.css
         )
     )
     active_payload = (overlays or {}).get(active_var)

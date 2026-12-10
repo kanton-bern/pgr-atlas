@@ -356,15 +356,31 @@ def anriss_query_params(id_anriss: int) -> dict[str, str]:
     return {"id": str(int(id_anriss))}
 
 
-def anriss_lookup_form(anriss_page: StreamlitPage):
-    """ "Anriss öffnen" by ID, in the sidebar under the navigation (app.py
-    shows it on Einzelne Simulationen and the Anriss view); opens `anriss_page`
-    for a known ID. 61.3M anrisse at MAXI
-    scale -- no preloaded options list (a selectbox would have to ship every
-    ID to the browser). A single indexed lookup via id_anriss_exists() instead."""
-    with st.sidebar.form("anriss_lookup", clear_on_submit=False, border=False):
+def open_anriss(anriss_page: StreamlitPage, id_anriss: int, return_view: str | None):
+    """Selects an Anriss and opens its view. "Anriss abwählen" then goes back
+    to `return_view`; None keeps the one set before (opening another Anriss
+    from the Anriss view itself)."""
+    if return_view is not None:
+        st.session_state["_return_view"] = return_view
+    if id_anriss != st.session_state.selected_id_anriss:
+        st.session_state.hull_geojson = None
+    st.session_state.selected_id_anriss = int(id_anriss)
+    st.switch_page(anriss_page, query_params=anriss_query_params(id_anriss))
+
+
+def anriss_lookup_form(anriss_page: StreamlitPage, return_view: str | None, label: str):
+    """ "Anriss öffnen" by ID in the sidebar; opens `anriss_page` for a known ID.
+    61.3M anrisse at MAXI scale -- no preloaded options list (a selectbox would
+    have to ship every ID to the browser). A single indexed lookup via
+    id_anriss_exists() instead.
+
+    The field starts empty and empties again after each submit: the open
+    Anriss is named once, in the Anriss view's title, not here as well. The
+    error for an unknown ID is also a toast, because the sidebar's foot can
+    cover the end of a long sidebar."""
+    with st.sidebar.form("anriss_lookup", clear_on_submit=True, border=False):
         input_id_anriss = st.number_input(
-            ui_text.t("lookup.label"),
+            label,
             min_value=1,
             step=1,
             value=None,
@@ -375,8 +391,38 @@ def anriss_lookup_form(anriss_page: StreamlitPage):
         lookup_submitted = st.form_submit_button(ui_text.t("lookup.submit"), width="stretch")
     if lookup_submitted and input_id_anriss is not None:
         if data.id_anriss_exists(int(input_id_anriss)):
-            st.session_state.hull_geojson = None
-            st.session_state.selected_id_anriss = int(input_id_anriss)
-            st.switch_page(anriss_page, query_params=anriss_query_params(input_id_anriss))
+            open_anriss(anriss_page, int(input_id_anriss), return_view)
         else:
-            st.sidebar.error(ui_text.lookup_unknown(int(input_id_anriss)))
+            message = ui_text.lookup_unknown(int(input_id_anriss))
+            st.sidebar.error(message)
+            st.toast(message, icon="⚠️")
+
+
+def last_opened_anriss_link(anriss_page: StreamlitPage, return_view: str | None):
+    """ "Zuletzt geöffnet: Anriss <id>" under the lookup, on every page but the
+    Anriss view: one click back to the last Anriss, which has no link of its
+    own in the navigation. A button styled as a link, so the click can also
+    remember the view to come back to (None on a legal page: keep the one
+    set before). The grey cross next to it forgets the Anriss, and the line
+    goes until the next Anriss is opened."""
+    id_anriss = st.session_state.get("_last_opened_id_anriss")
+    if id_anriss is None:
+        return
+    with st.sidebar.container(
+        key="pgr_last_opened", horizontal=True, vertical_alignment="center", gap="small"
+    ):
+        open_clicked = st.button(
+            ui_text.t("lookup.last_opened", id=int(id_anriss)),
+            key="btn_last_opened",
+            type="tertiary",
+        )
+        st.button(
+            "✕",
+            key="btn_last_opened_clear",
+            help=ui_text.t("lookup.last_opened_clear"),
+            on_click=st.session_state.pop,
+            args=("_last_opened_id_anriss", None),
+            type="tertiary",
+        )
+    if open_clicked:
+        open_anriss(anriss_page, int(id_anriss), return_view)

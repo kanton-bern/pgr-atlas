@@ -94,6 +94,7 @@ Anthrazit, `borderColor` `#707070`, `buttonRadius = "full"`).
 | `--pgr-accent` | `#EA161F` | Red, used sparingly: active-nav marker, link hover line |
 | `--pgr-text` | `#000000` | All guide text is black; hover and focus are black too |
 | `--pgr-text-muted` | `#707070` | Secondary text and input borders (4.95:1 on white) |
+| `--pgr-text-subtitle` | `#4A4A4A` | The sidebar subtitle under the app name, darker than muted (8.3:1 on the sidebar grey) |
 | `--pgr-line` | `rgba(112,112,112,.5)` | Line Grey 50 %: rules between the sidebar nav rows |
 | `--pgr-input-bg` | `#FEFEFE` | M9, with a 1 px `#707070` border from the theme |
 | `--pgr-radius-input` | `0` | M9's square corners; buttons are pills through the theme (A27) |
@@ -102,7 +103,8 @@ Anthrazit, `borderColor` `#707070`, `buttonRadius = "full"`).
 | `--mc-font` | `Roboto, Arial, sans-serif` | Typography |
 | `--mc-title-size` / `--mc-body-size` | 13 / 12 px, weight 400 | Small text A523 is 13 px; 300 is too thin at 12 px on a map |
 | `--mc-radius` | 7 px | The guide has no map chrome; own layout approved (Q4) |
-| `--pgr-overview-map-min-height` | 400 px | Own layout: the Einzelne Simulationen map fills the window down to the footer, but no lower than this |
+| `--pgr-map-min-height` | 400 px | Own layout: no map is lower than this; on a shorter window the page scrolls |
+| `--pgr-map-height` | `max(400px, min(75vh, 100vh − 240px))` | Own layout: the height of every map but Einzelne Simulationen's, which fills the window down to the footer |
 
 **App type scale** (the guide's scale is built for content pages; the app is a dense tool):
 page title = H4 (24/28, 300), section = H5 (21/25, 300), subsection = H6 (18/21, 300),
