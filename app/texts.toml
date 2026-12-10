@@ -1303,8 +1303,8 @@ de = "Simulation ausgehend von einem Gebäude"
 fr = "Simulation à partir d’un bâtiment"
 
 [gs.simulation_help]
-de = "Nur für das gewählte Gebäude: seine Pixel für einen Parametersatz statt des Maximums über alle. Die Maske «Im Schatten (Kanton)» und ihr Download umfassen immer alle Simulationen."
-fr = "Uniquement pour le bâtiment choisi : ses pixels pour un jeu de paramètres au lieu du maximum sur tous. Le masque « À l’ombre (canton) » et son téléchargement incluent toujours toutes les simulations."
+de = "Nur für das gewählte Gebäude: seine Pixel für eine Parameterkombination statt des Maximums über alle. Die Maske «Im Schatten (Kanton)» und ihr Download umfassen immer alle Simulationen."
+fr = "Uniquement pour le bâtiment choisi : ses pixels pour une combinaison de paramètres au lieu du maximum sur tous. Le masque « À l’ombre (canton) » et son téléchargement incluent toujours toutes les simulations."
 
 [gs.variants_expander]
 de = "Wie die Abschattung bestimmt wird"
@@ -1513,8 +1513,8 @@ de = "📥 Maske (Kanton) herunterladen (GeoTIFF)"
 fr = "📥 Télécharger le masque (canton) (GeoTIFF)"
 
 [gs.mask_download_help]
-de = "Die Maske «Im Schatten (Kanton)» mit der gewählten Reichweite und der verwendeten Variante und Mindest-Fliesstiefe, für den ganzen Kanton (5 m-Raster, LV95, wenige MB). Ein Pixel ist im Schatten, sobald mindestens eine Simulation ihn abschattet: über alle Parametersätze (z. B. beide μ-Werte) hinweg, unabhängig von der «Simulation ausgehend von einem Gebäude»."
-fr = "Le masque « À l’ombre (canton) » avec la portée choisie et la variante et la hauteur d’écoulement minimale utilisées, pour tout le canton (raster de 5 m, LV95, quelques MB). Un pixel est à l’ombre dès qu’au moins une simulation l’ombrage : sur tous les jeux de paramètres (p. ex. les deux valeurs de μ), indépendamment de la « Simulation à partir d’un bâtiment »."
+de = "Die Maske «Im Schatten (Kanton)» mit der gewählten Reichweite und der verwendeten Variante und Mindest-Fliesstiefe, für den ganzen Kanton (5 m-Raster, LV95, wenige MB). Ein Pixel ist im Schatten, sobald mindestens eine Simulation ihn abschattet: über alle Parameterkombinationen (z. B. beide μ-Werte) hinweg, unabhängig von der «Simulation ausgehend von einem Gebäude»."
+fr = "Le masque « À l’ombre (canton) » avec la portée choisie et la variante et la hauteur d’écoulement minimale utilisées, pour tout le canton (raster de 5 m, LV95, quelques MB). Un pixel est à l’ombre dès qu’au moins une simulation l’ombrage : sur toutes les combinaisons de paramètres (p. ex. les deux valeurs de μ), indépendamment de la « Simulation à partir d’un bâtiment »."
 
 # ── Gebiet (Benutzerdefinierte und Vordefinierte Raster) ────────────────────
 
