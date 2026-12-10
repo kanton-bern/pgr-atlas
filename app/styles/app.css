@@ -98,8 +98,10 @@ hr { margin: 0.5em 0 !important; }
   width: 300px !important;
   min-width: 300px !important;
 }
-/* The app's name above the logos, bold and black, as large as the page titles. A div, not a heading, so
-   Streamlit adds no anchor link to it. */
+/* The app's name above the logos, bold and black, as large as the page titles:
+   "PGR-Atlas" on one line, the topic on the next, both the same size. At 24 px
+   "Hangmuren" is as wide as the Kanton Bern logo (160 px); a longer topic
+   (French) wraps. A div, not a heading, so Streamlit adds no anchor link to it. */
 [data-testid="stSidebar"] .pgr-app-title {
   font-size: 24px;
   font-weight: 700;
@@ -109,6 +111,7 @@ hr { margin: 0.5em 0 !important; }
   color: var(--pgr-text);
   text-wrap: balance;
 }
+[data-testid="stSidebar"] .pgr-app-title > span { display: block; }
 /* What PGR stands for, below the name in the navigation's 14 px, muted,
    wrapping over two lines. */
 [data-testid="stSidebar"] .pgr-app-subtitle {

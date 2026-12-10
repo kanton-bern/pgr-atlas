@@ -8,14 +8,9 @@
 # ── App ─────────────────────────────────────────────────────────────────────
 
 [app.topic]
-note = "The process the app is about, shown after the app name in the accent colour."
+note = "The process the app is about: the second line of the sidebar title, under PGR-Atlas, bold. Also in the browser tab title."
 de = "Hangmuren"
 fr = "Coulées de boue de versant"
-
-[app.sidebar_title]
-note = "The app's name at the top of the sidebar, bold: 'Atlas', then app.topic."
-de = "Atlas {topic}"
-fr = "Atlas {topic}"
 
 [app.subtitle]
 note = "Below the sidebar title, small: what PGR stands for. Wraps over two lines in a 240 px column."

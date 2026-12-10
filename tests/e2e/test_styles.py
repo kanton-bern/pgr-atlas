@@ -45,7 +45,8 @@ def test_sidebar_logos_and_page_header_are_styled(app_page):
     # The app's name, bold and black, and what PGR stands for below it, muted.
     title = sidebar.locator(".pgr-app-title")
     assert _style(title, "font-size", "font-weight", "color") == ["24px", "700", "rgb(0, 0, 0)"]
-    assert title.inner_text() == "Atlas Hangmuren"
+    # Two lines: the app name, then the topic.
+    assert title.inner_text().splitlines() == ["PGR-Atlas", "Hangmuren"]
     subtitle = sidebar.locator(".pgr-app-subtitle")
     assert _style(subtitle, "font-size", "font-weight", "color") == [
         "14px",
