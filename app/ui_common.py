@@ -398,6 +398,12 @@ def anriss_lookup_form(anriss_page: StreamlitPage, return_view: str | None, labe
             st.toast(message, icon="⚠️")
 
 
+def clear_last_opened_anriss():
+    """Forgets the last opened Anriss: its "Zuletzt geöffnet" line and its
+    ring on the overview map, which both read _last_opened_id_anriss."""
+    st.session_state.pop("_last_opened_id_anriss", None)
+
+
 def last_opened_anriss_link(anriss_page: StreamlitPage, return_view: str | None):
     """ "Zuletzt geöffnet: Anriss <id>" under the lookup, on every page but the
     Anriss view: one click back to the last Anriss, which has no link of its
@@ -420,8 +426,7 @@ def last_opened_anriss_link(anriss_page: StreamlitPage, return_view: str | None)
             "✕",
             key="btn_last_opened_clear",
             help=ui_text.t("lookup.last_opened_clear"),
-            on_click=st.session_state.pop,
-            args=("_last_opened_id_anriss", None),
+            on_click=clear_last_opened_anriss,
             type="tertiary",
         )
     if open_clicked:
