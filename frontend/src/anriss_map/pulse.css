@@ -1,0 +1,51 @@
+/* The rings of pulse.ts: three red rings spread from the flow, twice, then
+   the element is removed (PULSE_MS = 2 × 1.2 s). Kanton Bern red
+   (--pgr-accent in the app). The element sits at the map's top-left corner
+   and is moved onto the flow with a transform. */
+.anriss-pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.anriss-pulse span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 3px solid #ea161f;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: anriss-pulse-ring 1.2s ease-out 2 both;
+}
+.anriss-pulse span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.anriss-pulse span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes anriss-pulse-ring {
+  from {
+    width: calc(2 * var(--pulse-start));
+    height: calc(2 * var(--pulse-start));
+    opacity: 1;
+  }
+  to {
+    width: calc(2 * var(--pulse-start) + 160px);
+    height: calc(2 * var(--pulse-start) + 160px);
+    opacity: 0;
+  }
+}
+/* Without motion: one still ring for the same time. */
+@media (prefers-reduced-motion: reduce) {
+  .anriss-pulse span {
+    animation: none;
+    width: calc(2 * var(--pulse-start) + 24px);
+    height: calc(2 * var(--pulse-start) + 24px);
+  }
+  .anriss-pulse span:not(:first-child) {
+    display: none;
+  }
+}
