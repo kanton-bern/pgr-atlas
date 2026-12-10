@@ -14,7 +14,14 @@ import pytest
 from playwright.sync_api import expect
 from pyproj import Transformer
 
-from .conftest import COVERAGE_VERSION
+from .conftest import (
+    COVERAGE_VERSION,
+    SHARED_VIEW,
+    map_view,
+    seed_shared_view,
+    shared_view,
+    wait_for_shared_zoom,
+)
 
 pytestmark = pytest.mark.components
 
@@ -1071,3 +1078,40 @@ def test_derivate_unticked_layer_is_not_fetched_and_hides_its_legend(derivate):
     page.wait_for_function(f"(u => u && u !== {json.dumps(before)})({crop_url})")
     assert _raster_opacity(page, "derivate-bbox-layer") == 0.5
     assert derivate.errors == []
+
+
+# ── Shared view ─────────────────────────────────────────────────────────────
+
+_RING = [
+    [2600002.5, 1200002.5],
+    [2600102.5, 1200002.5],
+    [2600102.5, 1200052.5],
+    [2600002.5, 1200002.5],
+]
+
+# What Python sends that would place each map on its own: a link's viewport,
+# a selected pixel, a drawn area.
+_OWN_VIEWS = {
+    "overview": {"initial_zoom": 9},
+    "overview_ifk": {"selected_pixel": [2600002.5, 1200002.5]},
+    "raster_bbox_map": {"selected_selection": {"type": "polygon", "ring": _RING}},
+}
+
+
+@pytest.mark.parametrize("component", list(_OWN_VIEWS))
+def test_a_map_opens_at_the_shared_view_over_its_own(page, open_component, component):
+    """The client's request: switching topics keeps the map extent."""
+    seed_shared_view(page)
+    comp = open_component(component, coverage_version=COVERAGE_VERSION, **_OWN_VIEWS[component])
+    assert map_view(comp.page) == pytest.approx(SHARED_VIEW, abs=1e-6)
+
+
+@pytest.mark.parametrize("component", list(_OWN_VIEWS))
+def test_the_first_map_opens_at_its_own_view_and_shares_every_move(open_component, component):
+    comp = open_component(component, coverage_version=COVERAGE_VERSION, **_OWN_VIEWS[component])
+    page = comp.page
+    page.wait_for_function("!window.__testMap.isMoving()")
+    assert map_view(page)["zoom"] != pytest.approx(SHARED_VIEW["zoom"])
+    page.evaluate("window.__testMap.jumpTo({center: [7.9, 46.6], zoom: 13.25})")
+    wait_for_shared_zoom(page, 13.25)
+    assert shared_view(page) == pytest.approx({"lat": 46.6, "lon": 7.9, "zoom": 13.25}, abs=1e-6)

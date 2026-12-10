@@ -28,6 +28,7 @@ import {
   setCanvasCursor,
 } from "@/shared/map-controls";
 import { OutlineOverlays } from "@/shared/outline-overlays";
+import { shareView, sharedView } from "@/shared/shared-view";
 import type { StreamlitBridge } from "@/shared/streamlit-bridge";
 import { fill, type TextSource } from "@/shared/texts";
 import { pmtilesUrl, tileSidecar } from "@/shared/urls";
@@ -57,15 +58,22 @@ interface Applied {
 
 function createMap(args: GebaeudeschattenArgs, texts: GsTexts): MapLibreMap {
   const [[latMin, lonMin], [latMax, lonMax]] = args.bounds;
+  // The shared view, else Python's bounds.
+  const shared = sharedView();
+  const start = shared
+    ? { center: [shared.lon, shared.lat] as [number, number], zoom: shared.zoom }
+    : {
+        bounds: [
+          [lonMin, latMin],
+          [lonMax, latMax],
+        ] as [[number, number], [number, number]],
+      };
   const map = new maplibregl.Map({
     container: "map",
     style: { version: 8, glyphs: glyphsUrl(), sources: {}, layers: [] },
     attributionControl: ATTRIBUTION,
     locale: maplibreLocale(texts.labels),
-    bounds: [
-      [lonMin, latMin],
-      [lonMax, latMax],
-    ],
+    ...start,
     minZoom: 5,
     maxZoom: 21,
     // Shift-click selects the pixel under a building. Box zoom takes every
@@ -259,6 +267,7 @@ export function initGebaeudeschattenMap(
 ): (args: GebaeudeschattenArgs) => void {
   const texts = pageTexts(GEBAEUDESCHATTEN_LABELS, first);
   const map = createMap(first, texts);
+  shareView(map);
   const status = initChrome(map, texts, {
     onSearch: (east, north) => {
       const { lat, lon } = toWgs(east, north);

@@ -268,14 +268,13 @@ def _map(pixel, circles, outline, servers: dict, default_center: tuple[float, fl
         circles: (geojson, legend) of the selected pixel's Anrisse.
         outline: the outline of the selected area's Anrisse.
 
-    It starts at the view of the last "Anriss öffnen" click, so "Anriss
-    abwählen" comes back to the same place, else at the manifest's centre. A
-    selected pixel sets its own zoom (frontend/src/overview_ifk/map.ts)."""
+    The map opens at the view every map shares in the browser; on the first
+    map after a page load, on the selected pixel (a link's), else at the
+    manifest's centre (frontend/src/shared/shared-view.ts)."""
     anriss_circles_geojson, anriss_legend = circles
-    last_view = st.session_state.get("_ifk_last_view") or {}
     return ifk_pixel_map(
-        center_lat=last_view.get("lat", default_center[0]),
-        center_lon=last_view.get("lon", default_center[1]),
+        center_lat=default_center[0],
+        center_lon=default_center[1],
         coverage_version=load_coverage()[0],
         selected_pixel=pixel,
         selected_selection=st.session_state.get(ifk_area.SELECTION),
@@ -285,7 +284,6 @@ def _map(pixel, circles, outline, servers: dict, default_center: tuple[float, fl
         anriss_legend=anriss_legend,
         pmtiles_port=servers["pmtiles_port"],
         pmtiles_path_prefix=servers["pmtiles_path_prefix"],
-        initial_zoom=last_view.get("zoom"),
         initial_active_areas=st.session_state.get("_ifk_last_areas"),
         highlight_id_anriss=st.session_state.get("_ifk_last_selected_id"),
         highlight_pixel=st.session_state.get("_ifk_deselected_pixel"),
@@ -317,7 +315,6 @@ def _open_anriss(map_value, anriss_page: StreamlitPage):
     if st.session_state.get("_ifk_anriss_nonce") == map_value.get("nonce"):
         return
     st.session_state["_ifk_anriss_nonce"] = map_value.get("nonce")
-    st.session_state["_ifk_last_view"] = map_value.get("view")
     st.session_state["_return_view"] = VIEW_MODE
     st.session_state["_ifk_last_areas"] = map_value.get("active_areas")
     st.session_state["_ifk_last_selected_id"] = int(map_value["id_anriss"])
@@ -461,7 +458,7 @@ def render(servers: dict, default_center: tuple[float, float], anriss_page: Stre
         servers: pmtiles_port and pmtiles_path_prefix of the tile sidecar,
             and bbox_server, the port and path_prefix of
             derivate_bbox_server.py (it serves an area's Rohdaten).
-        default_center: (lat, lon) the map starts at without a remembered view.
+        default_center: (lat, lon) the map starts at without a shared view or a selected pixel.
         anriss_page: the Anriss view's page, opened from a circle's popup.
     """
     _select_from_link()
