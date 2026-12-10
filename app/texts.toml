@@ -8,9 +8,14 @@
 # ── App ─────────────────────────────────────────────────────────────────────
 
 [app.topic]
-note = "The process the app is about: the second line of the sidebar title, under PGR-Atlas, bold. Also in the browser tab title."
+note = "The process the app is about, in the browser tab title after the app name. The sidebar title has its own copy with line breaks (app.sidebar_topic)."
 de = "Hangmuren"
 fr = "Coulées de boue de versant"
+
+[app.sidebar_topic]
+note = "The topic as the sidebar title's second line, under PGR-Atlas. \\n breaks it into lines: each line must be at most as wide as the Kanton Bern logo (160 px) at the size app.css gives it (31 px; French 22.3 px), so check it in the app after a change."
+de = "Hangmuren"
+fr = "Coulées de\nboue de versant"
 
 [app.subtitle]
 note = "Below the sidebar title, small: what PGR stands for. Wraps over two lines in a 240 px column."

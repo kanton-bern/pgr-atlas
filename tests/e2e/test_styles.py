@@ -44,9 +44,16 @@ def test_sidebar_logos_and_page_header_are_styled(app_page):
     assert _style(sidebar.locator("img.pgr-logo-wide"), "width") == ["183px"]
     # The app's name, bold and black, and what PGR stands for below it, muted.
     title = sidebar.locator(".pgr-app-title")
-    assert _style(title, "font-size", "font-weight", "color") == ["24px", "700", "rgb(0, 0, 0)"]
+    assert _style(title, "font-size", "font-weight", "color") == ["31px", "700", "rgb(0, 0, 0)"]
     # Two lines: the app name, then the topic.
     assert title.inner_text().splitlines() == ["PGR-Atlas", "Hangmuren"]
+    # "Hangmuren" spans the Kanton Bern logo's width (its ink, within a pixel).
+    topic = sidebar.locator(".pgr-app-topic")
+    logo_box = sidebar.locator("img.pgr-logo-be").bounding_box()
+    topic_width = topic.evaluate(
+        "e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; }"
+    )
+    assert abs(topic_width - logo_box["width"]) <= 6  # the text box, side bearings included
     subtitle = sidebar.locator(".pgr-app-subtitle")
     assert _style(subtitle, "font-size", "font-weight", "color") == [
         "14px",
