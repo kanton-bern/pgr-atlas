@@ -118,6 +118,29 @@ def anriss(open_component):
     assert comp.errors == []
 
 
+def test_a_small_anriss_pulses_once_on_open(anriss):
+    """The fixture's one cell is small in the framed Umhüllende: red rings
+    point at it right after the map opens, then go (PULSE_MS 2.4 s)."""
+    page = anriss.page
+    expect(page.locator(".anriss-pulse span")).to_have_count(3)
+    expect(page.locator(".anriss-pulse")).to_have_count(0, timeout=5_000)
+    # A later render (a new scenario) doesn't pulse again.
+    anriss.render(**_args(cells_version="v2"))
+    page.wait_for_timeout(300)
+    expect(page.locator(".anriss-pulse")).to_have_count(0)
+
+
+def test_a_large_anriss_in_the_middle_does_not_pulse(open_component):
+    big = _feature_collection(
+        _square(7.604, 46.6015, 0.007, fillColor="#21918c", value_label="0.42 m")
+    )
+    comp = open_component("anriss_map", **_args(cells_geojson=big))
+    comp.page.wait_for_function("!!window.__testMap.getLayer('ov-reach')")
+    comp.page.wait_for_timeout(500)
+    expect(comp.page.locator(".anriss-pulse")).to_have_count(0)
+    assert comp.errors == []
+
+
 def test_overlay_colour_is_not_parsed_as_html(anriss):
     # The swatch colour goes through the CSSOM, not into innerHTML.
     bad = {**_overlays()[0], "id": "bad", "label": "<b>x</b>", "color": 'red"><img src=x>'}

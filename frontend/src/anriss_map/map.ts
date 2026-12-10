@@ -12,6 +12,7 @@ import type { Map as MapLibreMap, PaddingOptions } from "maplibre-gl";
 
 import { ANRISS_LABELS, type AnrissArgs, type VariableValue } from "@/anriss_map/args";
 import { showValueLegend, showVariableButtons } from "@/anriss_map/panels";
+import { pulseIfHardToSee } from "@/anriss_map/pulse";
 import { EMPTY, geojsonSource, replaceData } from "@/shared/geojson-source";
 import { LayerBox, swatch } from "@/shared/layer-box";
 import { toWgs } from "@/shared/lv95";
@@ -210,6 +211,8 @@ export function initAnrissMap(
     wireHover(map, parts, texts);
     applyRender(map, parts, latest, bridge);
     frameClearOfPanels(map, latest);
+    // Once per opened Anriss (the component is keyed per Anriss).
+    pulseIfHardToSee(map, latest.cells_geojson, panelPadding(map));
   });
 
   return (args) => {
