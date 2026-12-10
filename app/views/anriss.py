@@ -49,6 +49,14 @@ _VARIABLES = ("depth", "velocity", "pressure")
 _TO_WGS84 = Transformer.from_crs("EPSG:2056", "EPSG:4326", always_xy=True)
 _PIXEL_SIZE = event_export.PIXEL_SIZE
 
+# The map draws pixels shallower than this (gold Fliesstiefe, integer cm)
+# faint, for every variable: the thin fringe AvaFrame spreads around a flow
+# distracted from its extent, and could look like it flowed uphill. A client
+# request (faint, not hidden, so the full extent stays readable); the colour
+# scale, the statistics and the downloads still cover every pixel. The cells layer draws the others at 0.7 (anriss_map/map.ts).
+_MAP_MIN_DEPTH_CM = 10
+_MAP_SHALLOW_OPACITY = 0.25
+
 # Margin (metres, LV95) added around the Umhüllende bbox when framing the
 # map on open -- keeps the envelope from touching the viewport edge.
 _MAP_VIEWPORT_BUFFER_M = 30
@@ -180,12 +188,16 @@ def _value_legend_payload(vmin, vmax, view_target, cmap="viridis"):
     }
 
 
-def _continuous_cells_geojson(df, value_col, cmap="viridis"):
+def _continuous_cells_geojson(df, value_col, cmap="viridis", faint=None):
     """The map's pixels as colored squares, and their legend.
 
     Returns (geojson, legend) -- the legend is built from the SAME vmin/vmax
     the colors are normalized by (every pixel with a value > 0), so a color
-    on the map reads off the legend exactly. Both None if nothing to draw."""
+    on the map reads off the legend exactly. Both None if nothing to draw.
+
+    `faint`, a boolean Series on df's index: those pixels get the
+    fillOpacity _MAP_SHALLOW_OPACITY; the scale still spans every pixel, so
+    each colour on the map, pale or not, is on the legend."""
     if df is None or df.empty:
         return None, None
 
@@ -195,6 +207,7 @@ def _continuous_cells_geojson(df, value_col, cmap="viridis"):
     if not np.any(valid):
         return None, None
 
+    is_faint = np.zeros(len(df), dtype=bool) if faint is None else faint.to_numpy(dtype=bool)
     vmin = float(np.nanmin(values[valid]))
     vmax = float(np.nanmax(values[valid]))
     span = max(vmax - vmin, 1e-12)  # a scenario of one value must not divide by zero
@@ -205,6 +218,7 @@ def _continuous_cells_geojson(df, value_col, cmap="viridis"):
     ys = valid_df["y"].to_numpy()
 
     shown_values = valid_df[value_col].to_numpy()
+    faint_pixels = is_faint[valid].tolist()
     ramp_position = np.clip((shown_values - vmin) / span, 0.0, 1.0)
     rgb_ints = (colormap(ramp_position)[:, :3] * 255).astype(np.uint32)
     packed = (rgb_ints[:, 0] << 16) | (rgb_ints[:, 1] << 8) | rgb_ints[:, 2]
@@ -240,7 +254,11 @@ def _continuous_cells_geojson(df, value_col, cmap="viridis"):
                     ]
                 ],
             },
-            "properties": {"fillColor": hex_colors[pixel], "value_label": value_labels[pixel]},
+            "properties": {
+                "fillColor": hex_colors[pixel],
+                "value_label": value_labels[pixel],
+                **({"fillOpacity": _MAP_SHALLOW_OPACITY} if faint_pixels[pixel] else {}),
+            },
         }
         for pixel in range(len(xs))
     ]
@@ -698,8 +716,9 @@ def _map(loaded: _Loaded, servers: dict):
     entry, view_target = loaded.entry, loaded.view_target
     if entry.map_bounds is None:
         entry.map_bounds = _map_bounds(entry.hull, loaded.df_sim)
+    df_sim = loaded.df_sim
     cells_geojson, cells_legend = _continuous_cells_geojson(
-        loaded.df_sim, view_target, cmap="viridis"
+        df_sim, view_target, cmap="viridis", faint=df_sim["Fliesstiefe"] < _MAP_MIN_DEPTH_CM
     )
     # Keyed per Anriss: a new Anriss remounts the map (framed on map_bounds),
     # a scenario or variable change only swaps the data, keeping pan/zoom.
@@ -722,6 +741,8 @@ def _map(loaded: _Loaded, servers: dict):
     if picked and picked.get("variable") != view_target:
         st.session_state["_anriss_view_target"] = picked["variable"]
         st.rerun()
+    min_depth = ui_text.in_locale(f"{_MAP_MIN_DEPTH_CM / 100:.2f}")
+    st.caption(ui_text.t("anriss.shallow_pixels_faint", min_depth=f"{min_depth} m"))
 
 
 def _geotiff_downloads(scenario: Scenario) -> list[dict]:

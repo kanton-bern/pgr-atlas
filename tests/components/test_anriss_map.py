@@ -251,6 +251,28 @@ def test_late_overlay_is_drawn_below_the_ones_listed_after_it(anriss):
     expect(anriss.page.locator("#row-hull_adhoc")).to_be_visible()
 
 
+def test_cells_take_their_own_opacity(anriss):
+    """A cell with fillOpacity (the pale pixels under 0.10 m) is drawn at it,
+    the others at the layer's 0.7."""
+    page = anriss.page
+    cells = _feature_collection(
+        _square(7.6070, 46.6045, fillColor="#440154", value_label="0.04 m", fillOpacity=0.25),
+        _square(7.6075, 46.6045, fillColor="#21918c", value_label="0.42 m"),
+    )
+    anriss.render(**_args(cells_geojson=cells, cells_version="faint"))
+    page.wait_for_function(
+        "window.__testMap.getSource('cells').serialize().data.features.length === 2"
+    )
+    opacities = page.evaluate(
+        """() => {
+            const opacity = window.__testMap.style._layers['cells-fill'].paint.get('fill-opacity');
+            return window.__testMap.getSource('cells').serialize().data.features
+                .map((feature) => opacity.evaluate({ properties: feature.properties }, {}));
+        }"""
+    )
+    assert opacities == [0.25, 0.7]
+
+
 def test_cells_reload_only_on_new_version_and_viewport_is_kept(anriss):
     page = anriss.page
     page.evaluate("window.__testMap.jumpTo({center: [7.62, 46.62], zoom: 15})")
