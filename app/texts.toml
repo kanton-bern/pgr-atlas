@@ -1435,8 +1435,8 @@ de = "Fliesstiefe unter {min_depth}"
 fr = "hauteur d’écoulement inférieure à {min_depth}"
 
 [gs.reason.fallback_neighbor]
-de = "neben dem Ersatzpixel eines zu kleinen Gebäudes"
-fr = "à côté du pixel de remplacement d’un bâtiment trop petit"
+de = "neben dem nächstgelegenen Startpixel eines zu kleinen Gebäudes"
+fr = "à côté du pixel de départ le plus proche d’un bâtiment trop petit"
 
 [gs.excluded]
 de = "ausgeschlossen: {reason}"
