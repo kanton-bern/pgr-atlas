@@ -1275,8 +1275,8 @@ de = "Ohne eigenes Gebäude und Umgebung"
 fr = "Sans le bâtiment et ses abords"
 
 [gs.variant_help.shadowing_building_surrounding]
-de = "Als abgeschattet zählt ein Pixel, den die Simulation ausgehend vom Gebäude mit mindestens {min_depth} Fliesstiefe erreicht. Nicht mitgezählt werden die Pixel des Gebäudes selbst und die direkt angrenzenden Pixel (ein 5 m breiter Ring ums Gebäude). Ist ein Gebäude zu klein für einen eigenen Pixel, gilt das für den Ersatzpixel, an dem es simuliert wurde, und den Ring darum."
-fr = "Un pixel compte comme ombragé si la simulation à partir du bâtiment l’atteint avec une hauteur d’écoulement d’au moins {min_depth}. Les pixels du bâtiment lui-même et les pixels directement voisins (un anneau de 5 m autour du bâtiment) ne comptent pas. Si un bâtiment est trop petit pour avoir son propre pixel, cela vaut pour le pixel de remplacement où il a été simulé et pour l’anneau qui l’entoure."
+de = "Als abgeschattet zählt ein Pixel, den mindestens eine Gebäudeschatten-Simulation mit mindestens {min_depth} Fliesstiefe erreicht. Nicht mitgezählt werden jeweils die Pixel des Gebäudes, in dem die Simulation startet, sowie die direkt angrenzenden Pixel (ein 5 m breiter Ring ums Gebäude). Ist ein Gebäude zu klein für einen eigenen (Start-)Pixel, wird der nächste Pixel als Startgebiet definiert und es gelten dieselben Regeln."
+fr = "Un pixel compte comme ombragé si au moins une simulation d’ombre des bâtiments l’atteint avec une hauteur d’écoulement d’au moins {min_depth}. Pour chaque simulation, les pixels du bâtiment où elle démarre et les pixels directement voisins (un anneau de 5 m autour du bâtiment) ne comptent pas. Si un bâtiment est trop petit pour avoir son propre pixel (de départ), le pixel le plus proche est défini comme zone de départ et les mêmes règles s’appliquent."
 
 [gs.simulation]
 de = "Simulation ausgehend von einem Gebäude"
