@@ -950,6 +950,7 @@ def test_derivate_coverage_is_fetched_again_when_its_version_changes(open_compon
     comp = open_component(
         "raster_bbox_map", coverage_version=COVERAGE_VERSION, center_lat=46.95, center_lon=7.45
     )
+    comp.page.locator("#gold-toggle").check()  # off by default; MapLibre loads it once shown
     comp.page.wait_for_function(
         "window.__testMap.querySourceFeatures('gold-coverage').length > 0", timeout=10_000
     )

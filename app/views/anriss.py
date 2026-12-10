@@ -11,6 +11,7 @@ passes that link (ui_common.anriss_query_params).
 
 import json
 import logging
+import math
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -281,6 +282,22 @@ def _compute_adhoc_hull(df_all_scenarios, cached, id_anriss) -> str | None:
     return ui_text.t("anriss.adhoc_hull_not_indexed", id=id_anriss)
 
 
+# The scenario an Anriss opens with (a client request): μ 0.15, ξ 400 and
+# τ₀ 1000 where the Anriss has them, else the smallest value; A and h start at
+# their smallest (h: the full Bodenmächtigkeit, not its 1.5-fold).
+_DEFAULT_SCENARIO = {"mu": 0.15, "xsi": 400, "tau0": 1000}
+
+
+def _preselect(key: str, options, preferred: float) -> None:
+    """Starts the select box `key` on the option equal to `preferred`, if there
+    is one. Through the session, not index=: a language switch sets the key
+    again (language.translated_options), and Streamlit warns about a widget
+    with both."""
+    match = next((option for option in options if math.isclose(option, preferred)), None)
+    if match is not None:
+        st.session_state.setdefault(key, match)
+
+
 def _parameter_inputs(id_anriss):
     """The scenario selectboxes; returns the Scenario and the event
     parameters of its area A (h differs slightly between areas)."""
@@ -297,17 +314,21 @@ def _parameter_inputs(id_anriss):
         key=language.translated_options(f"h_{id_anriss}"),
         format_func=lambda cm: ui_text.in_locale(f"{cm / 100:.2f}"),
     )
+    mu_options = sorted(event_meta["mu"].unique())
+    xsi_options = sorted(event_meta["xsi"].unique())
+    tau0_options = sorted(event_meta["tau0"].unique())
+    _preselect(f"mu_{id_anriss}", mu_options, _DEFAULT_SCENARIO["mu"])
+    _preselect(f"xsi_{id_anriss}", xsi_options, _DEFAULT_SCENARIO["xsi"])
+    _preselect(f"tau0_{id_anriss}", tau0_options, _DEFAULT_SCENARIO["tau0"])
     mu = left_column.selectbox(
         ui_text.PARAM_LABELS["mu"],
-        sorted(event_meta["mu"].unique()),
+        mu_options,
         key=language.translated_options(f"mu_{id_anriss}"),
         format_func=lambda value: ui_text.in_locale(f"{value:g}"),
     )
-    xsi = right_column.selectbox(
-        ui_text.PARAM_LABELS["xsi"], sorted(event_meta["xsi"].unique()), key=f"xsi_{id_anriss}"
-    )
+    xsi = right_column.selectbox(ui_text.PARAM_LABELS["xsi"], xsi_options, key=f"xsi_{id_anriss}")
     tau0 = left_column.selectbox(
-        ui_text.PARAM_LABELS["tau0"], sorted(event_meta["tau0"].unique()), key=f"tau0_{id_anriss}"
+        ui_text.PARAM_LABELS["tau0"], tau0_options, key=f"tau0_{id_anriss}"
     )
     scenario = Scenario(
         int(id_anriss), int(area), int(thickness_cm), float(mu), int(xsi), int(tau0)
@@ -622,9 +643,10 @@ def _map_bounds(hull, df_sim):
 
 
 def _overlays(loaded: _Loaded):
-    """Outline layers, bottom first. The 800 m circle is always in the layer
-    box but only on by default when the scenario's pixels come near it; bold,
-    since it's opt-in."""
+    """Outline layers, bottom first. The Umhüllende is off by default (a
+    client request); it still frames the map. The 800 m circle is always in
+    the layer box but only on by default when the scenario's pixels come near
+    it; bold, since it's opt-in."""
     hull = loaded.entry.hull
     return [
         {
@@ -634,7 +656,7 @@ def _overlays(loaded: _Loaded):
             "color": "#0d47a1",
             "width": 2,
             "dash": None,
-            "visible": True,
+            "visible": False,
         },
         {
             "id": "hull_adhoc",
