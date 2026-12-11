@@ -542,10 +542,11 @@ with st.sidebar.container(key="pgr_nav"):
             _nav_link(_nav_page, _nav_page.title)
 
 # "Anriss öffnen" by ID, only where Anrisse are browsed: Einzelne Simulationen
-# and the Anriss view. On the Anriss view it comes after the parameter combination's
-# parameters, so they sit right under the navigation; on Einzelne Simulationen
-# it comes right under the navigation. The last opened Anriss is on every page
-# but the Anriss view, under the navigation or the lookup.
+# and the Anriss view. On the Anriss view it comes after the parameters, so
+# they sit right under the navigation; on Einzelne Simulationen it comes right
+# under the navigation. The last opened Anriss shows only on the view it was
+# opened from (ui_common.last_opened_anriss_on), under the lookup on Einzelne
+# Simulationen and under the navigation on IFK.
 if _on_anriss_page:
     _current_page.run()
     anriss_lookup_form(_PAGES[anriss.VIEW_MODE], None, ui_text.t("lookup.label_other"))

@@ -42,6 +42,7 @@ from ui_common import (
     anriss_query_params,
     check_in_canton,
     expert_chip,
+    last_opened_anriss_on,
     load_coverage,
     page_header,
     query_floats,
@@ -285,7 +286,8 @@ def _map(pixel, circles, outline, servers: dict, default_center: tuple[float, fl
         pmtiles_port=servers["pmtiles_port"],
         pmtiles_path_prefix=servers["pmtiles_path_prefix"],
         initial_active_areas=st.session_state.get("_ifk_last_areas"),
-        highlight_id_anriss=st.session_state.get("_ifk_last_selected_id"),
+        # The ring marks the Anriss "Zuletzt geöffnet" names here.
+        highlight_id_anriss=last_opened_anriss_on(VIEW_MODE),
         highlight_pixel=st.session_state.get("_ifk_deselected_pixel"),
     )
 
@@ -317,7 +319,6 @@ def _open_anriss(map_value, anriss_page: StreamlitPage):
     st.session_state["_ifk_anriss_nonce"] = map_value.get("nonce")
     st.session_state["_return_view"] = VIEW_MODE
     st.session_state["_ifk_last_areas"] = map_value.get("active_areas")
-    st.session_state["_ifk_last_selected_id"] = int(map_value["id_anriss"])
     st.session_state.selected_id_anriss = int(map_value["id_anriss"])
     st.switch_page(anriss_page, query_params=anriss_query_params(map_value["id_anriss"]))
 

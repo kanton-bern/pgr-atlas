@@ -119,9 +119,9 @@ def ifk_pixel_map(
     on" (the JS side's own default); an empty list means none ("Keine").
 
     highlight_id_anriss: draws a blue highlight ring around this one
-    id_anriss among the selected pixel's contributing anrisse (views/ifk.py's
-    _ifk_last_selected_id) -- the anriss that was open just before
-    navigating away. None draws no ring.
+    id_anriss among the selected pixel's contributing anrisse: the last opened
+    Anriss, if it was opened from IFK (ui_common.last_opened_anriss_on). None
+    draws no ring.
 
     highlight_pixel: draws a dashed grey "ghost" square (LV95 x, y) at the
     pixel "Pixel abwählen" most recently cleared (views/ifk.py's

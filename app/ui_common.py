@@ -18,6 +18,10 @@ import ui_text
 from probe_core.data_lake import data_interface as data
 from probe_core.derivate import ifk_and_raster
 
+# Einzelne Simulationen's view mode (views/overview.py takes it from here):
+# where an Anriss counts as opened from when no view opened it.
+OVERVIEW_VIEW_MODE = "Overview (All Events)"
+
 # Kanton Bern in WGS84, with a margin: the box a link's map view or pixel must
 # lie in (the same box as gebaeudeschatten_view._CANTON_BOUNDS).
 CANTON_LAT_RANGE = (46.30, 47.35)
@@ -398,6 +402,14 @@ def anriss_lookup_form(anriss_page: StreamlitPage, return_view: str | None, labe
             st.toast(message, icon="⚠️")
 
 
+def last_opened_anriss_on(view: str | None) -> int | None:
+    """The last opened Anriss if `view` is the one it was opened from (a link
+    and the lookup count as Einzelne Simulationen), else None. That view alone
+    shows "Zuletzt geöffnet" for it and rings it on its map."""
+    opened_from = st.session_state.get("_return_view", OVERVIEW_VIEW_MODE)
+    return st.session_state.get("_last_opened_id_anriss") if view == opened_from else None
+
+
 def clear_last_opened_anriss():
     """Forgets the last opened Anriss: its "Zuletzt geöffnet" line and its
     ring on the overview map, which both read _last_opened_id_anriss."""
@@ -405,13 +417,12 @@ def clear_last_opened_anriss():
 
 
 def last_opened_anriss_link(anriss_page: StreamlitPage, return_view: str | None):
-    """ "Zuletzt geöffnet: Anriss <id>" on every page but the Anriss view,
-    under the lookup on Einzelne Simulationen and under the navigation elsewhere: one click back to the last Anriss, which has no link of its
+    """ "Zuletzt geöffnet: Anriss <id>" on the view the Anriss was opened
+    from (app.py): one click back to the last Anriss, which has no link of its
     own in the navigation. A button styled as a link, so the click can also
-    remember the view to come back to (None on a legal page: keep the one
-    set before). The grey cross next to it forgets the Anriss, and the line
+    remember the view to come back to. The grey cross next to it forgets the Anriss, and the line
     goes until the next Anriss is opened."""
-    id_anriss = st.session_state.get("_last_opened_id_anriss")
+    id_anriss = last_opened_anriss_on(return_view)
     if id_anriss is None:
         return
     with st.sidebar.container(

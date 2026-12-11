@@ -91,7 +91,7 @@ def test_lookup_of_a_known_anriss_opens_its_view_and_link():
 
 
 def test_last_opened_reopens_the_anriss_and_remembers_the_view():
-    at = run_view("IFK", _last_opened_id_anriss=ANRISS_ID)
+    at = run_view("IFK", _last_opened_id_anriss=ANRISS_ID, _return_view="IFK")
     last_opened = next(b for b in at.sidebar.button if b.key == "btn_last_opened")
     assert last_opened.label == f"Zuletzt geöffnet: Anriss {ANRISS_ID}"
     last_opened.click()
@@ -101,6 +101,19 @@ def test_last_opened_reopens_the_anriss_and_remembers_the_view():
     assert at.session_state["selected_id_anriss"] == ANRISS_ID
     assert at.query_params == {"id": str(ANRISS_ID)}
     assert current_view(at) == "IFK"
+
+
+@pytest.mark.parametrize("view", ["IFK", "Raster-Derivate", "Raster-Karten", "Gebäudeschatten"])
+def test_last_opened_shows_only_on_the_view_it_was_opened_from(view):
+    """Opened from Einzelne Simulationen: no "Zuletzt geöffnet" anywhere else."""
+    at = run_view(view, _last_opened_id_anriss=ANRISS_ID, _return_view=OVERVIEW)
+    assert not any(b.key == "btn_last_opened" for b in at.sidebar.button)
+
+
+def test_an_anriss_opened_from_ifk_is_not_ringed_on_einzelne_simulationen():
+    at = run_view(OVERVIEW, _last_opened_id_anriss=ANRISS_ID, _return_view="IFK")
+    assert not any(b.key == "btn_last_opened" for b in at.sidebar.button)
+    assert map_args(at)["highlight_id_anriss"] is None
 
 
 def test_deselecting_empties_the_lookup_and_offers_the_last_anriss():
@@ -399,7 +412,7 @@ def test_a_failed_anriss_load_is_shown_and_logged(monkeypatch, caplog):
     (error,) = [e for e in texts(at.main.error) if "Anriss" in e]
     assert error.startswith(f"Fehler beim Laden der Daten für Anriss {ANRISS_ID}.")
     assert _INTERNAL not in error
-    assert f"Loading the scenarios of Anriss {ANRISS_ID} failed" in caplog.text
+    assert f"Loading the parameter combinations of Anriss {ANRISS_ID} failed" in caplog.text
     assert _INTERNAL in caplog.text
 
 
