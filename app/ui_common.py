@@ -405,8 +405,8 @@ def clear_last_opened_anriss():
 
 
 def last_opened_anriss_link(anriss_page: StreamlitPage, return_view: str | None):
-    """ "Zuletzt geöffnet: Anriss <id>" under the lookup, on every page but the
-    Anriss view: one click back to the last Anriss, which has no link of its
+    """ "Zuletzt geöffnet: Anriss <id>" on every page but the Anriss view,
+    under the lookup on Einzelne Simulationen and under the navigation elsewhere: one click back to the last Anriss, which has no link of its
     own in the navigation. A button styled as a link, so the click can also
     remember the view to come back to (None on a legal page: keep the one
     set before). The grey cross next to it forgets the Anriss, and the line

@@ -541,14 +541,17 @@ with st.sidebar.container(key="pgr_nav"):
         if _nav_vm != anriss.VIEW_MODE:
             _nav_link(_nav_page, _nav_page.title)
 
-# "Anriss öffnen" by ID. On the Anriss view it comes after the scenario's
-# parameters, so they sit right under the navigation; elsewhere it comes right
-# under the navigation, with the last opened Anriss below it.
+# "Anriss öffnen" by ID, only where Anrisse are browsed: Einzelne Simulationen
+# and the Anriss view. On the Anriss view it comes after the parameter combination's
+# parameters, so they sit right under the navigation; on Einzelne Simulationen
+# it comes right under the navigation. The last opened Anriss is on every page
+# but the Anriss view, under the navigation or the lookup.
 if _on_anriss_page:
     _current_page.run()
     anriss_lookup_form(_PAGES[anriss.VIEW_MODE], None, ui_text.t("lookup.label_other"))
 else:
-    anriss_lookup_form(_PAGES[anriss.VIEW_MODE], _current_view, ui_text.t("lookup.label"))
+    if _current_view == overview.VIEW_MODE:
+        anriss_lookup_form(_PAGES[anriss.VIEW_MODE], _current_view, ui_text.t("lookup.label"))
     last_opened_anriss_link(_PAGES[anriss.VIEW_MODE], _current_view)
     _current_page.run()
 

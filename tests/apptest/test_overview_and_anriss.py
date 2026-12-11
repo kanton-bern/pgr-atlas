@@ -81,12 +81,12 @@ def test_deselecting_the_anriss_puts_the_overview_map_view_in_the_url():
 
 
 def test_lookup_of_a_known_anriss_opens_its_view_and_link():
-    at = _lookup(run_view("IFK"), ANRISS_ID)
+    at = _lookup(run_view(OVERVIEW), ANRISS_ID)
     assert anriss_page_shown(at)
     assert at.session_state["selected_id_anriss"] == ANRISS_ID
     assert at.query_params == {"id": str(ANRISS_ID)}
     # The view it was opened from stays marked, and "Anriss abwählen" goes back there.
-    assert current_view(at) == "IFK"
+    assert current_view(at) == OVERVIEW
     assert at.sidebar.number_input(key="_anriss_input").value is None
 
 
