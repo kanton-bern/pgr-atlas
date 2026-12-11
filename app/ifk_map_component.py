@@ -53,7 +53,6 @@ def ifk_pixel_map(
     pmtiles_path_prefix: str = "",
     initial_active_areas: list[float] | None = None,
     highlight_id_anriss: int | None = None,
-    highlight_pixel: tuple[float, float] | None = None,
     zoom_request: int = 0,
     key: str = "ifk_pixel_map",
 ):
@@ -124,13 +123,6 @@ def ifk_pixel_map(
     Anriss, from whichever view it was opened (ui_common.last_opened_anriss_link).
     None draws no ring.
 
-    highlight_pixel: draws a dashed grey "ghost" square (LV95 x, y) at the
-    pixel "Pixel abwählen" most recently cleared (views/ifk.py's
-    _ifk_deselected_pixel) -- distinct from selected_pixel's own solid blue
-    square, which marks the currently active pixel (if any). None draws no
-    ghost square; cleared automatically once a new pixel is actively
-    selected.
-
     zoom_request: counts the clicks on "Zum Pixel zoomen" (views/ifk.py); a
     new value flies to selected_pixel and pulses around it."""
     if not (_FRONTEND_DIR / "index.html").is_file():
@@ -152,7 +144,6 @@ def ifk_pixel_map(
         pmtiles_path_prefix=pmtiles_path_prefix,
         initial_active_areas=initial_active_areas,
         highlight_id_anriss=highlight_id_anriss,
-        highlight_pixel=list(highlight_pixel) if highlight_pixel else None,
         zoom_request=zoom_request,
         key=key,
         **texts(),

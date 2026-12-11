@@ -346,13 +346,55 @@ def test_ifk_rerun_updates_circles_and_pixel_squares(open_component):
         "window.__testMap.getSource('anriss-circles').serialize().data.features.length === 1"
     )
 
-    # "Pixel abwählen": no selected pixel, a square where it was, no circles.
-    comp.render(**{**_IFK_ARGS, "selected_pixel": None}, highlight_pixel=_PIXEL)
+    # "Pixel abwählen": no square left anywhere, no circles.
+    comp.render(**{**_IFK_ARGS, "selected_pixel": None})
     page.wait_for_function(
         "window.__testMap.getSource('selected-pixel').serialize().data.features.length === 0"
     )
-    assert _source_features(page, "deselected-pixel") == 1
     assert _source_features(page, "anriss-circles") == 0
+    assert comp.errors == []
+
+
+def _selected_square(page):
+    return page.evaluate(
+        "JSON.stringify(window.__testMap.getSource('selected-pixel').serialize().data)"
+    )
+
+
+def test_ifk_pixel_popup_closed_without_computing_leaves_python_s_pixel(open_component):
+    """A clicked pixel's square is a proposal: closing its popup without
+    "IFK berechnen" (its ×, or another popup) puts back the square of the
+    pixel Python has selected, or none after "Pixel abwählen"."""
+    comp = open_component("overview_ifk", **_IFK_ARGS)  # mounts on _PIXEL at zoom 18
+    page = comp.page
+    page.route("**/prefetch-ifk?*", lambda route: route.fulfill(status=202))
+    confirmed = _selected_square(page)
+    box = page.locator("#map").bounding_box()
+    centre_x, centre_y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    close = page.locator(".maplibregl-popup-close-button")
+
+    page.mouse.click(centre_x + 120, centre_y + 80)
+    expect(close).to_be_visible()
+    assert _selected_square(page) != confirmed
+    close.click()
+    assert _selected_square(page) == confirmed
+
+    # After "Pixel abwählen" no square stays, whichever way the popup closes.
+    comp.render(**{**_IFK_ARGS, "selected_pixel": None})
+    page.wait_for_function(
+        "window.__testMap.getSource('selected-pixel').serialize().data.features.length === 0"
+    )
+    page.mouse.click(centre_x + 120, centre_y + 80)
+    expect(close).to_be_visible()
+    assert _source_features(page, "selected-pixel") == 1
+    close.click()
+    assert _source_features(page, "selected-pixel") == 0
+
+    # "IFK berechnen" keeps the square while Python computes.
+    page.mouse.click(centre_x + 120, centre_y + 80)
+    page.locator(".popup-open-btn", has_text="IFK berechnen").click()
+    expect(close).to_have_count(0)
+    assert _source_features(page, "selected-pixel") == 1
     assert comp.errors == []
 
 

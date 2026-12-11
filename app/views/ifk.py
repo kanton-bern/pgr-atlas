@@ -108,8 +108,6 @@ def _select(pixel, prefetch_client) -> bool:
     had_area = ifk_area.clear()
     st.session_state["_ifk_pending"] = pixel
     st.session_state["_ifk_prefetch_client"] = prefetch_client
-    # A new pixel replaces the ghost square of a deselected one.
-    st.session_state.pop("_ifk_deselected_pixel", None)
     language.set_query_params(pixel_query(pixel) or {})
     return had_area
 
@@ -287,7 +285,6 @@ def _map(pixel, circles, outline, servers: dict, default_center: tuple[float, fl
         initial_active_areas=st.session_state.get("_ifk_last_areas"),
         # The ring marks the Anriss "Zuletzt geöffnet" names, however it was opened.
         highlight_id_anriss=st.session_state.get("_last_opened_id_anriss"),
-        highlight_pixel=st.session_state.get("_ifk_deselected_pixel"),
         zoom_request=st.session_state.get("_ifk_zoom_request", 0),
     )
 
@@ -347,9 +344,6 @@ def _pixel_buttons(slot, pixel):
         deselected = st.button(ui_text.t("ifk.deselect"), key="btn_pixel_abwaehlen")
         st.button(ui_text.t("ifk.zoom_to"), key="btn_pixel_zoom", on_click=_request_zoom)
     if deselected:
-        # The map keeps a ghost square where the pixel was, until a new
-        # pixel is picked.
-        st.session_state["_ifk_deselected_pixel"] = pixel
         st.session_state.pop("_ifk_pending", None)
         language.set_query_params({})
         _rerun()

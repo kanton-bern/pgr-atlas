@@ -75,7 +75,7 @@ _SEEN = f"{_PREFIX}_seen"
 _LINK_SEEN = f"{_PREFIX}_link_seen"
 _NONCE = f"{_PREFIX}_component_nonce"
 # The pixel's keys (views/ifk.py): a new area replaces the pixel.
-_PIXEL_KEYS = ("_ifk_pending", "_ifk_deselected_pixel")
+_PIXEL_KEYS = ("_ifk_pending",)
 
 _QUERY_KEYS = ("xmin", "ymin", "xmax", "ymax")
 _CSV_BOM = b"\xef\xbb\xbf"

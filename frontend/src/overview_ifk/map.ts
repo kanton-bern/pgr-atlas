@@ -182,16 +182,24 @@ interface ClickContext {
   active: ReadonlySet<number>;
   bridge: StreamlitBridge;
   clientId: string;
+  /** The pixel Python has selected (its last render's), or null. */
+  confirmedPixel: Pixel | null;
 }
 
 function selectPixel(ctx: ClickContext, popups: TextPopup, e: MapMouseEvent): void {
   const { E, N } = fromWgs(e.lngLat.lat, e.lngLat.lng);
   const pixel: Pixel = [snapToPixel(E), snapToPixel(N)];
-  replaceData(ctx.sources.selected, pixelSquare(pixel));
-  // A new pixel replaces the square of the one "Pixel abwählen" cleared.
-  replaceData(ctx.sources.deselected, EMPTY);
   const { lat, lon } = toWgs(...pixel);
-  popups.show([lon, lat], () => pixelPopupHtml(pixel, ctx.texts));
+  // The square is only a proposal until "IFK berechnen": a popup closed
+  // without it puts back the square of the pixel Python has (or none).
+  popups.show(
+    [lon, lat],
+    () => pixelPopupHtml(pixel, ctx.texts),
+    () => {
+      replaceData(ctx.sources.selected, pixelSquare(ctx.confirmedPixel));
+    },
+  );
+  replaceData(ctx.sources.selected, pixelSquare(pixel));
   prefetchIfk(ctx.tiles, pixel[0], pixel[1], ctx.clientId);
 }
 
@@ -236,39 +244,44 @@ function wireMapClicks(ctx: ClickContext, popups: TextPopup): void {
   }
 }
 
+/** The value a popup button sends to Python; null: none (an area button without an area). */
+function popupButtonValue(
+  ctx: ClickContext,
+  btn: HTMLElement,
+): ComputeAreaValue | OpenAnrissValue | ComputeIfkValue | null {
+  const { anrissId, x, y } = btn.dataset;
+  if (btn.dataset.area !== undefined) {
+    const area = ctx.selection.current;
+    return area ? { selection: area, compute: true, nonce: nonce() } : null;
+  }
+  const view = currentView(ctx.map);
+  if (anrissId !== undefined) {
+    return {
+      id_anriss: Number.parseInt(anrissId, 10),
+      nonce: nonce(),
+      view,
+      active_areas: [...ctx.active],
+    };
+  }
+  return {
+    x: Number.parseFloat(x ?? ""),
+    y: Number.parseFloat(y ?? ""),
+    nonce: nonce(),
+    view,
+    prefetch_client: ctx.clientId,
+  };
+}
+
 /** The popups' buttons are HTML, so their clicks are caught on the container. */
 function wirePopupButtons(ctx: ClickContext, popups: TextPopup): void {
   ctx.map.getContainer().addEventListener("click", (e) => {
     const btn = e.target;
     if (!(btn instanceof HTMLElement) || !btn.classList.contains("popup-open-btn")) return;
+    const value = popupButtonValue(ctx, btn);
+    // "IFK berechnen" confirms the pixel: closing its popup keeps the square.
+    if (value && "x" in value) ctx.confirmedPixel = [value.x, value.y];
     popups.close();
-    const area = ctx.selection.current;
-    if (btn.dataset.area !== undefined) {
-      if (!area) return;
-      const value: ComputeAreaValue = { selection: area, compute: true, nonce: nonce() };
-      ctx.bridge.setComponentValue(value);
-      return;
-    }
-    const view = currentView(ctx.map);
-    const { anrissId, x, y } = btn.dataset;
-    if (anrissId !== undefined) {
-      const value: OpenAnrissValue = {
-        id_anriss: Number.parseInt(anrissId, 10),
-        nonce: nonce(),
-        view,
-        active_areas: [...ctx.active],
-      };
-      ctx.bridge.setComponentValue(value);
-      return;
-    }
-    const value: ComputeIfkValue = {
-      x: Number.parseFloat(x ?? ""),
-      y: Number.parseFloat(y ?? ""),
-      nonce: nonce(),
-      view,
-      prefetch_client: ctx.clientId,
-    };
-    ctx.bridge.setComponentValue(value);
+    if (value) ctx.bridge.setComponentValue(value);
   });
 }
 
@@ -339,10 +352,11 @@ interface Loaded {
   selection: SelectionLayer;
   popups: TextPopup;
   area: AreaPopup;
+  ctx: ClickContext;
 }
 
 /** Applies a rerun's args to the loaded map. */
-function applyRerun({ sources, selection, popups, area }: Loaded, args: IfkArgs): void {
+function applyRerun({ sources, selection, popups, area, ctx }: Loaded, args: IfkArgs): void {
   replaceData(sources.circles, args.anriss_circles_geojson ?? EMPTY);
   showAnrissOutline(sources, args.anriss_outline_geojson);
   // Python's area: an upload or a link (zoomed to), the echo of a drawn one
@@ -355,10 +369,10 @@ function applyRerun({ sources, selection, popups, area }: Loaded, args: IfkArgs)
     else popups.close();
   }
   showAnrissLegend(args.anriss_legend);
-  // Python changes these on "Pixel abwählen"; after a user's own click they
-  // repeat what the map already shows.
+  // Python clears it on "Pixel abwählen" or an area; after "IFK berechnen"
+  // it repeats what the map already shows.
+  ctx.confirmedPixel = args.selected_pixel;
   replaceData(sources.selected, pixelSquare(args.selected_pixel));
-  replaceData(sources.deselected, pixelSquare(args.highlight_pixel));
 }
 
 /**
@@ -405,7 +419,6 @@ export function initIfkMap(args: IfkArgs, bridge: StreamlitBridge): (args: IfkAr
       circles: args.anriss_circles_geojson,
       highlightId: args.highlight_id_anriss,
       selected: args.selected_pixel,
-      deselected: args.highlight_pixel,
     });
     showAnrissLegend(args.anriss_legend);
     showAnrissOutline(sources, args.anriss_outline_geojson);
@@ -439,10 +452,11 @@ export function initIfkMap(args: IfkArgs, bridge: StreamlitBridge): (args: IfkAr
       active,
       bridge,
       clientId: newClientId(),
+      confirmedPixel: args.selected_pixel,
     };
     wireMapClicks(ctx, popups);
     wirePopupButtons(ctx, popups);
-    loaded = { sources, selection, popups, area };
+    loaded = { sources, selection, popups, area, ctx };
   });
 
   // The request on the map now: the mount's own is not a click.

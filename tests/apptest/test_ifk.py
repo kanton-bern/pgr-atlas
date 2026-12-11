@@ -88,12 +88,14 @@ def test_a_failed_ifk_computation_is_shown_and_logged(monkeypatch, caplog):
     assert not _summary(at)
 
 
-def test_deselect_removes_the_result_and_leaves_a_ghost_pixel():
+def test_deselect_removes_the_result_and_the_pixel_square():
     at = run_view("IFK", _ifk_pending=IFK_PIXEL)
     at.button(key="btn_pixel_abwaehlen").click().run()
     assert "_ifk_pending" not in at.session_state
-    assert at.session_state["_ifk_deselected_pixel"] == IFK_PIXEL
     assert not at.get("vega_lite_chart")
+    args = map_args(at)
+    assert args["selected_pixel"] is None
+    assert "highlight_pixel" not in args
 
 
 def test_zum_pixel_zoomen_counts_a_zoom_request():

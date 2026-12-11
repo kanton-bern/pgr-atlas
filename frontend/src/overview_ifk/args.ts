@@ -69,8 +69,6 @@ export interface IfkArgs extends TileSidecarArgs, CoverageArgs, TextArgs {
   initial_active_areas: number[] | null;
   /** The anriss that was open last, drawn with a blue ring; null: none. */
   highlight_id_anriss: number | null;
-  /** The pixel "Pixel abwählen" last cleared, drawn as a square; null: none. */
-  highlight_pixel: Pixel | null;
   /** Counts the clicks on "Zum Pixel zoomen": a new value flies to the selected pixel and pulses. */
   zoom_request: number;
 }
