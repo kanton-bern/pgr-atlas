@@ -618,8 +618,8 @@ def _sidebar(id_anriss) -> _Loaded:
 def _back_button(pages: Mapping[str, StreamlitPage]):
     """ "Anriss abwählen" goes back to the view the Anriss was opened from
     (_return_view: set by the map popups, the Anriss-ID lookup and "Zuletzt
-    geöffnet"), else to Einzelne Simulationen (e.g. after a link). Simulierte
-    Ereignisse and IFK restore their map as it was at the click (pan/zoom,
+    geöffnet"), else to Einzelne Simulationen (e.g. after a link). Einzelne
+    Simulationen and IFK restore their map as it was at the click (pan/zoom,
     Anrissfläche filter, the Anriss highlighted), and the URL gets that view's
     link; the other views open as they are. A static label with a back arrow,
     not "Zurück zu {view}": the client preferred it."""
