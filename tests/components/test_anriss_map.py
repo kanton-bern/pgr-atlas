@@ -100,6 +100,7 @@ _ID_ANRISS = 4242
 def _args(**overrides):
     args = dict(
         id_anriss=_ID_ANRISS,
+        frame=True,
         bounds=_BOUNDS,
         cells_geojson=_CELLS,
         cells_version="v1",
@@ -339,7 +340,7 @@ def test_coordinate_search_jumps_to_lv95_point(anriss):
 def test_basemap_switch(anriss):
     ctrl = anriss.open_popover("basemap")
     ctrl.locator(".bm-btn[data-bm='relief']").click()
-    expect(ctrl.locator(".bm-btn.active")).to_have_text("SwissTopo Relief")
+    expect(ctrl.locator(".bm-btn.active")).to_have_text("swisstopo Relief")
     assert anriss.layer_visibility("bg-relief") == "visible"
     assert anriss.layer_visibility("bg-lk") == "none"
 
@@ -410,3 +411,36 @@ def test_reopened_opens_at_the_shared_view_without_the_pulse(page, open_componen
     assert map_view(page) == pytest.approx(SHARED_VIEW, abs=1e-6)
     page.wait_for_timeout(300)
     expect(page.locator(".anriss-pulse")).to_have_count(0)
+
+
+def test_opened_from_ifk_keeps_the_shared_view_without_the_pulse(page, open_component):
+    """From IFK (frame False), even the first opening keeps IFK's view."""
+    seed_shared_view(page)
+    comp = open_component("anriss_map", **_args(frame=False))
+    page = comp.page
+    page.wait_for_function("!!window.__testMap.getLayer('ov-reach')")
+    page.wait_for_function("!window.__testMap.isMoving()")
+    assert map_view(page) == pytest.approx(SHARED_VIEW, abs=1e-6)
+    page.wait_for_timeout(300)
+    expect(page.locator(".anriss-pulse")).to_have_count(0)
+
+
+def test_zoom_request_frames_the_anriss_again_and_pulses(anriss):
+    """ "Zum Anriss zoomen": after a pan away, a new request frames the Anriss
+    as on its first opening, pulses, and shares the move."""
+    page = anriss.page
+    # The opening's own pulse first.
+    expect(page.locator(".anriss-pulse")).to_have_count(0, timeout=5_000)
+    page.wait_for_function("!window.__testMap.isMoving()")
+    framed = map_view(page)
+    page.evaluate("window.__testMap.jumpTo({center: [7.7, 46.7], zoom: 12})")
+    anriss.render(**_args(zoom_request=1))
+    expect(page.locator(".anriss-pulse span")).to_have_count(3, timeout=5_000)
+    page.wait_for_function("!window.__testMap.isMoving()")
+    assert map_view(page) == pytest.approx(framed, abs=1e-4)
+    assert shared_view(page) == pytest.approx(map_view(page), abs=1e-6)
+    # The same request on a later rerun doesn't zoom again.
+    page.evaluate("window.__testMap.jumpTo({center: [7.7, 46.7], zoom: 12})")
+    anriss.render(**_args(zoom_request=1))
+    page.wait_for_timeout(300)
+    assert page.evaluate("window.__testMap.getZoom()") == pytest.approx(12)

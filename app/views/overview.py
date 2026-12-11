@@ -17,14 +17,12 @@ from overview_component import maplibre_overview
 from ui_common import (
     CANTON_LAT_RANGE,
     CANTON_LON_RANGE,
-    OVERVIEW_VIEW_MODE,
     anriss_query_params,
-    last_opened_anriss_on,
     load_coverage,
     page_header,
 )
 
-VIEW_MODE = OVERVIEW_VIEW_MODE
+VIEW_MODE = "Overview (All Events)"
 
 # Served from S3 by pmtiles_server.py. The tileset has two layers (see
 # overview_preprocessing.py): "anrisse" (points, low zoom) and
@@ -130,8 +128,8 @@ def _map(stats: Stats, servers: dict):
         source_layer=SOURCE_LAYER,
         initial_zoom=view.get("zoom"),
         initial_active_areas=st.session_state.get("_overview_last_areas"),
-        # The ring marks the Anriss "Zuletzt geöffnet" names here.
-        highlight_id_anriss=last_opened_anriss_on(VIEW_MODE),
+        # The ring marks the Anriss "Zuletzt geöffnet" names, however it was opened.
+        highlight_id_anriss=st.session_state.get("_last_opened_id_anriss"),
     )
 
 

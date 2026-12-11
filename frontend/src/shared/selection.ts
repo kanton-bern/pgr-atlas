@@ -1,4 +1,5 @@
-// The selection on the map: its outline, the size readout and "Löschen".
+// The selection on the map: its outline, the size readout, "Zum Gebiet
+// zoomen" and "Löschen".
 // Both a drawn and an uploaded selection end up here; an uploaded one comes
 // from Python on a rerun, with no gesture in this component. It is drawn
 // along the edges of the pixels it takes (pixel-footprint.ts), not as the
@@ -15,6 +16,8 @@ import {
   ringBounds,
   selectionKey,
 } from "@/shared/selection-geometry";
+import { pulseAround } from "@/shared/pulse";
+import { USER_MOVE } from "@/shared/shared-view";
 import type { TextSource } from "@/shared/texts";
 import { SELECTION_CASING_COLOR, SELECTION_COLOR } from "@/shared/selection-color";
 import { EMPTY, geojsonSource, replaceData } from "@/shared/geojson-source";
@@ -76,6 +79,8 @@ export const SELECTION_LABELS = [
   "draw_rect",
   "draw_polygon",
   "draw_clear",
+  "draw_zoom",
+  "draw_clear_help",
 ] as const;
 
 export class SelectionLayer {
@@ -120,7 +125,11 @@ export class SelectionLayer {
       },
     });
     this.show(initial, false);
+    element("zoom-btn").addEventListener("click", () => {
+      this.zoomToSelection();
+    });
     texts.bind(() => {
+      element("clear-btn").title = texts.labels.draw_clear_help;
       this.measure(this.measured);
     });
   }
@@ -135,9 +144,22 @@ export class SelectionLayer {
     this.key = key;
     this.shown = selection;
     element("clear-btn").hidden = !selection;
+    element("zoom-btn").hidden = !selection;
     this.draw(selection);
     this.measure(selection);
     if (selection && fit) this.fitTo(ringBounds(selection.ring));
+  }
+
+  /** "Zum Gebiet zoomen": back to the selection, then a pulse around it. */
+  zoomToSelection(): void {
+    if (!this.shown) return;
+    const bounds = ringBounds(this.shown.ring);
+    const sw = toWgs(bounds.xmin, bounds.ymin);
+    const ne = toWgs(bounds.xmax, bounds.ymax);
+    this.map.once("moveend", () => {
+      pulseAround(this.map, [sw.lon, sw.lat, ne.lon, ne.lat]);
+    });
+    this.fitTo(bounds);
   }
 
   /** The selection on screen; null for none. */
@@ -191,6 +213,7 @@ export class SelectionLayer {
         [ne.lon, ne.lat],
       ],
       { padding: 60, duration: 800, maxZoom: 18 },
+      USER_MOVE,
     );
   }
 }

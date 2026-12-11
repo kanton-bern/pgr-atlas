@@ -54,6 +54,14 @@ def test_area_shows_three_curves_its_downloads_and_the_outline():
     assert args["anriss_circles_geojson"] is None
 
 
+def test_a_polygon_says_it_has_no_link_and_a_rectangle_does_not():
+    _NO_LINK = "Ein Polygon lässt sich nicht verlinken"
+    rectangle = _area_result(RASTER_SELECTION)
+    assert not any(_NO_LINK in caption for caption in texts(rectangle.caption))
+    polygon = _area_result({"type": "polygon", "ring": RASTER_SELECTION["ring"]})
+    assert any(_NO_LINK in caption for caption in texts(polygon.caption))
+
+
 def test_the_rohdaten_file_has_a_row_per_simulation_with_its_maxima():
     at = _area_result(RASTER_SELECTION)
     rohdaten = at.session_state["_ifk_area_ifk"]["rohdaten"]

@@ -96,6 +96,16 @@ def test_deselect_removes_the_result_and_leaves_a_ghost_pixel():
     assert not at.get("vega_lite_chart")
 
 
+def test_zum_pixel_zoomen_counts_a_zoom_request():
+    at = run_view("IFK", _ifk_pending=IFK_PIXEL)
+    assert map_args(at)["zoom_request"] == 0
+    at.button(key="btn_pixel_zoom").click().run()
+    assert_no_exception(at)
+    assert map_args(at)["zoom_request"] == 1
+    # The pixel stays selected.
+    assert at.session_state["_ifk_pending"] == IFK_PIXEL
+
+
 def test_experten_modus_marks_the_curves():
     at = run_view("IFK", _ifk_pending=IFK_PIXEL)
     at.sidebar.toggle(key="_expert_active").set_value(True).run()

@@ -25,6 +25,7 @@ import pandas as pd
 import streamlit as st
 from pyproj import Transformer
 from shapely.geometry import Point
+from streamlit.delta_generator import DeltaGenerator
 from streamlit.navigation.page import StreamlitPage
 
 import anriss_export
@@ -615,7 +616,7 @@ def _sidebar(id_anriss) -> _Loaded:
     )
 
 
-def _back_button(pages: Mapping[str, StreamlitPage]):
+def _back_button(pages: Mapping[str, StreamlitPage]) -> DeltaGenerator:
     """ "Anriss abwählen" goes back to the view the Anriss was opened from
     (_return_view: set by the map popups, the Anriss-ID lookup and "Zuletzt
     geöffnet"), else to Einzelne Simulationen (e.g. after a link). Einzelne
@@ -626,10 +627,23 @@ def _back_button(pages: Mapping[str, StreamlitPage]):
     target = st.session_state.get("_return_view", overview.VIEW_MODE)
     if target not in pages:
         target = overview.VIEW_MODE
-    if st.button(ui_text.t("anriss.deselect"), key="btn_zurueck"):
+    row = st.container(horizontal=True, gap="small")
+    if row.button(ui_text.t("anriss.deselect"), key="btn_zurueck"):
         st.session_state.selected_id_anriss = None
         return_query = _RETURN_QUERY.get(target)
         st.switch_page(pages[target], query_params=return_query() if return_query else None)
+    return row
+
+
+def _request_zoom():
+    st.session_state["_anriss_zoom_request"] = st.session_state.get("_anriss_zoom_request", 0) + 1
+
+
+def _zoom_button(row):
+    """ "Zum Anriss zoomen", next to "Anriss abwählen": brings the map back to
+    the Anriss after the user panned away, framed and pulsed as on its first
+    opening. A callback, so the map of the same run gets the new request."""
+    row.button(ui_text.t("anriss.zoom_to"), key="btn_anriss_zoom", on_click=_request_zoom)
 
 
 def _load_problem(cached: dict, id_anriss: int) -> bool:
@@ -723,8 +737,10 @@ def _map(loaded: _Loaded, servers: dict):
     )
     # Keyed per Anriss: a new Anriss remounts the map (framed on map_bounds),
     # a parameter combination or variable change only swaps the data, keeping pan/zoom.
+    # Opened from IFK, it keeps IFK's view instead of framing.
     picked = anriss_result_map(
         id_anriss=st.session_state.selected_id_anriss,
+        frame=st.session_state.get("_return_view", overview.VIEW_MODE) != ifk.VIEW_MODE,
         bounds=entry.map_bounds,
         cells_geojson=cells_geojson,
         # The language too: the hover texts are in it.
@@ -736,6 +752,7 @@ def _map(loaded: _Loaded, servers: dict):
         active_variable=view_target,
         pmtiles_port=servers["pmtiles_port"],
         pmtiles_path_prefix=servers["pmtiles_path_prefix"],
+        zoom_request=st.session_state.get("_anriss_zoom_request", 0),
         key=f"anriss_map_{st.session_state.selected_id_anriss}",
     )
     # Streamlit keeps returning the last pick on later reruns; it only counts
@@ -901,10 +918,11 @@ def _stats(df_sim, view_target):
 
 
 def _main(loaded: _Loaded, pages: Mapping[str, StreamlitPage], servers: dict):
-    _back_button(pages)
+    button_row = _back_button(pages)
     df_sim = loaded.df_sim
     if not _load_problem(loaded.entry.all_scenarios, loaded.scenario.id_anriss):
         if loaded.view_target in _VARIABLES and df_sim is not None and not df_sim.empty:
+            _zoom_button(button_row)
             _map(loaded, servers)
         else:
             st.write(ui_text.t("anriss.no_data"))

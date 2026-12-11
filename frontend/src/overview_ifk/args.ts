@@ -71,6 +71,8 @@ export interface IfkArgs extends TileSidecarArgs, CoverageArgs, TextArgs {
   highlight_id_anriss: number | null;
   /** The pixel "Pixel abwählen" last cleared, drawn as a square; null: none. */
   highlight_pixel: Pixel | null;
+  /** Counts the clicks on "Zum Pixel zoomen": a new value flies to the selected pixel and pulses. */
+  zoom_request: number;
 }
 
 /** The value sent to Python when the user clicks "IFK berechnen". */

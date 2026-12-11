@@ -1,6 +1,6 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import "@/shared/map-controls.css";
-import "@/anriss_map/pulse.css";
+import "@/shared/pulse.css";
 
 import type { AnrissArgs } from "@/anriss_map/args";
 import { initAnrissMap } from "@/anriss_map/map";

@@ -1,7 +1,9 @@
-// A short pulse that points at the Anriss when the map opens with it small or
-// off-centre: the map frames the whole Umhüllende (hidden by default), so a
-// small flow can open as a few pixels at the edge. Generous on purpose: a
-// pulse too many costs two seconds, a missed Anriss costs the user's trust.
+// A short pulse that points at something on the map. The Anriss map runs it
+// when it opens with the flow small or off-centre: it frames the whole
+// Umhüllende (hidden by default), so a small flow can open as a few pixels at
+// the edge. Generous on purpose: a pulse too many costs two seconds, a missed
+// Anriss costs the user's trust. "Zum Anriss zoomen", "Zum Pixel zoomen" and
+// "Zum Gebiet zoomen" run it every time.
 
 import type { Map as MapLibreMap, PaddingOptions } from "maplibre-gl";
 import type { FeatureCollection } from "geojson";
@@ -87,6 +89,17 @@ export function pulseIfHardToSee(
   };
   if (!needsPulse(flow, visible)) return false;
 
+  pulseAround(map, bounds);
+  return true;
+}
+
+/** Runs the pulse around [west, south, east, north], whatever its size. */
+export function pulseAround(map: MapLibreMap, bounds: [number, number, number, number]): void {
+  const [west, south, east, north] = bounds;
+  const southWest = map.project([west, south]);
+  const northEast = map.project([east, north]);
+  const flow = { left: southWest.x, right: northEast.x, top: northEast.y, bottom: southWest.y };
+  const container = map.getContainer();
   const centre: [number, number] = [(west + east) / 2, (south + north) / 2];
   const halfDiagonal = Math.hypot(flow.right - flow.left, flow.bottom - flow.top) / 2;
   const pulse = document.createElement("div");
@@ -105,5 +118,4 @@ export function pulseIfHardToSee(
     map.off("move", place);
     pulse.remove();
   }, PULSE_MS);
-  return true;
 }

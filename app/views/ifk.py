@@ -42,7 +42,6 @@ from ui_common import (
     anriss_query_params,
     check_in_canton,
     expert_chip,
-    last_opened_anriss_on,
     load_coverage,
     page_header,
     query_floats,
@@ -286,9 +285,10 @@ def _map(pixel, circles, outline, servers: dict, default_center: tuple[float, fl
         pmtiles_port=servers["pmtiles_port"],
         pmtiles_path_prefix=servers["pmtiles_path_prefix"],
         initial_active_areas=st.session_state.get("_ifk_last_areas"),
-        # The ring marks the Anriss "Zuletzt geöffnet" names here.
-        highlight_id_anriss=last_opened_anriss_on(VIEW_MODE),
+        # The ring marks the Anriss "Zuletzt geöffnet" names, however it was opened.
+        highlight_id_anriss=st.session_state.get("_last_opened_id_anriss"),
         highlight_pixel=st.session_state.get("_ifk_deselected_pixel"),
+        zoom_request=st.session_state.get("_ifk_zoom_request", 0),
     )
 
 
@@ -335,15 +335,24 @@ def _pick_pixel(map_value):
     _rerun()
 
 
-def _deselect_button(slot, pixel):
-    with slot:
-        if st.button(ui_text.t("ifk.deselect"), key="btn_pixel_abwaehlen"):
-            # The map keeps a ghost square where the pixel was, until a new
-            # pixel is picked.
-            st.session_state["_ifk_deselected_pixel"] = pixel
-            st.session_state.pop("_ifk_pending", None)
-            language.set_query_params({})
-            _rerun()
+def _request_zoom():
+    st.session_state["_ifk_zoom_request"] = st.session_state.get("_ifk_zoom_request", 0) + 1
+
+
+def _pixel_buttons(slot, pixel):
+    """ "Pixel abwählen" and "Zum Pixel zoomen" (back to the pixel after the
+    user panned away, with a pulse around it). The zoom is a callback, so the
+    map of the same run gets the new request."""
+    with slot.container(horizontal=True, gap="small"):
+        deselected = st.button(ui_text.t("ifk.deselect"), key="btn_pixel_abwaehlen")
+        st.button(ui_text.t("ifk.zoom_to"), key="btn_pixel_zoom", on_click=_request_zoom)
+    if deselected:
+        # The map keeps a ghost square where the pixel was, until a new
+        # pixel is picked.
+        st.session_state["_ifk_deselected_pixel"] = pixel
+        st.session_state.pop("_ifk_pending", None)
+        language.set_query_params({})
+        _rerun()
 
 
 def result_summary(result: dict) -> tuple[int, float | None]:
@@ -464,10 +473,10 @@ def render(servers: dict, default_center: tuple[float, float], anriss_page: Stre
     _select_from_link()
     pixel = st.session_state.get("_ifk_pending")
     page_header(ui_text.t("nav.ifk"), ui_text.t("header.ifk_hint"), _chips(pixel) + expert_chip())
-    # The deselect button's place, always created: inserting the button right
+    # The pixel buttons' place, always created: inserting the buttons right
     # before the map only once a pixel is selected made Streamlit remount the
     # map's iframe on that one rerun, resetting the user's pan and zoom
-    # (confirmed in Playwright). The button is filled in after the map.
+    # (confirmed in Playwright). The buttons are filled in after the map.
     button_slot = st.empty()
     ifk, circles, area_ifk = None, (None, None), None
     if pixel is None:
@@ -482,7 +491,7 @@ def render(servers: dict, default_center: tuple[float, float], anriss_page: Stre
     outline = area_ifk["outline"] if area_ifk else None
     _handle_click(_map(pixel, circles, outline, servers, default_center), anriss_page)
     if pixel is not None:
-        _deselect_button(button_slot, pixel)
+        _pixel_buttons(button_slot, pixel)
     if pixel is not None:
         _render_result(pixel, ifk)
     else:

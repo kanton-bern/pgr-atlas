@@ -39,6 +39,7 @@ import {
 } from "@/shared/map-controls";
 import { prefetchAnriss, prefetchIfk } from "@/shared/prefetch";
 import { SELECTION_FILL_LAYER, SelectionLayer } from "@/shared/selection";
+import { pulseAround } from "@/shared/pulse";
 import { ringBounds } from "@/shared/selection-geometry";
 import { currentView, shareView, sharedView } from "@/shared/shared-view";
 import type { StreamlitBridge } from "@/shared/streamlit-bridge";
@@ -57,6 +58,8 @@ const MIN_ZOOM = 7;
 const MAX_ZOOM = 21;
 const SELECTED_PIXEL_ZOOM = 18;
 const SELECTED_AREA_ZOOM = 15;
+/** Half a gold pixel's side (5 m), from its centre. */
+const PIXEL_HALF_SIZE_M = 2.5;
 // Reads as "30 m" on the scale bar, and shows the pixel grid right away.
 const SEARCH_ZOOM = 17.1;
 
@@ -289,6 +292,18 @@ function initialView(args: IfkArgs): MapView {
   };
 }
 
+/** "Zum Pixel zoomen": flies to the pixel, then a pulse around its square. */
+function zoomToPixel(map: MapLibreMap, pixel: Pixel): void {
+  const [x, y] = pixel;
+  const southWest = toWgs(x - PIXEL_HALF_SIZE_M, y - PIXEL_HALF_SIZE_M);
+  const northEast = toWgs(x + PIXEL_HALF_SIZE_M, y + PIXEL_HALF_SIZE_M);
+  const { lat, lon } = toWgs(x, y);
+  map.once("moveend", () => {
+    pulseAround(map, [southWest.lon, southWest.lat, northEast.lon, northEast.lat]);
+  });
+  map.flyTo({ center: [lon, lat], zoom: SELECTED_PIXEL_ZOOM, speed: 1.4 });
+}
+
 /** A drawn area, or null for "Löschen". */
 function sendSelection(bridge: StreamlitBridge, selection: Selection | null): void {
   const value: SelectionValue = { selection, nonce: nonce() };
@@ -430,8 +445,15 @@ export function initIfkMap(args: IfkArgs, bridge: StreamlitBridge): (args: IfkAr
     loaded = { sources, selection, popups, area };
   });
 
+  // The request on the map now: the mount's own is not a click.
+  let zoomRequest = args.zoom_request;
   return (rerunArgs) => {
     texts.update(rerunArgs);
-    if (loaded) applyRerun(loaded, rerunArgs);
+    if (!loaded) return;
+    applyRerun(loaded, rerunArgs);
+    if (rerunArgs.zoom_request !== zoomRequest) {
+      zoomRequest = rerunArgs.zoom_request;
+      if (rerunArgs.selected_pixel) zoomToPixel(map, rerunArgs.selected_pixel);
+    }
   };
 }

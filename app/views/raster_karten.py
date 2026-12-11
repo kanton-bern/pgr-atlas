@@ -244,7 +244,12 @@ def _reset_button():
         and st.session_state.get("_raster_result") is None
     ):
         return
-    if st.sidebar.button(ui_text.t("area.reset"), key="raster_reset_btn", width="stretch"):
+    if st.sidebar.button(
+        ui_text.t("area.reset"),
+        key="raster_reset_btn",
+        width="stretch",
+        help=ui_text.t("area.reset_help"),
+    ):
         _discard_result()
         st.session_state.pop("_raster_selection", None)
         st.rerun()

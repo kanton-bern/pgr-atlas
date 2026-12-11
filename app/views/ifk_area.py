@@ -255,7 +255,12 @@ def _submit_button(selection: dict | None, disabled: bool):
 def _reset_button(selection: dict | None):
     if selection is None:
         return
-    if st.sidebar.button(ui_text.t("area.reset"), key="ifk_area_reset_btn", width="stretch"):
+    if st.sidebar.button(
+        ui_text.t("area.reset"),
+        key="ifk_area_reset_btn",
+        width="stretch",
+        help=ui_text.t("area.reset_help"),
+    ):
         st.session_state.pop(SELECTION, None)
         area_upload.reset_widget(_PREFIX)
         _set_query(None)
@@ -530,6 +535,10 @@ def render_result(ifk: dict | None, bbox_server: dict):
             original = ifk["original"]["curves"][variable] if ifk["original"] else None
             file_stem = ifk_export.area_curve_file_stem(variable, selection, expert)
             ifk_charts.curve(result["curves"][variable], variable, file_stem, original)
+    if selection["type"] == "polygon":
+        # Only a rectangle fits in the URL (area_query): say so before someone
+        # copies a link that opens without the area.
+        st.caption(ui_text.t("ifk_area.polygon_no_link"))
     st.markdown("---")
     with downloads_section():
         _downloads(selection, ifk, expert, bbox_server)

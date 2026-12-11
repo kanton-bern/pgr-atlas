@@ -25,6 +25,7 @@ def texts() -> dict:
 
 def anriss_result_map(
     id_anriss: int,
+    frame: bool,
     bounds: list[list[float]],
     cells_geojson: dict | None,
     cells_version: str,
@@ -35,13 +36,16 @@ def anriss_result_map(
     active_variable: str,
     pmtiles_port: int = 8505,
     pmtiles_path_prefix: str = "",
+    zoom_request: int = 0,
     key: str = "anriss_result_map",
 ):
     """Result map of the Anriss view: one parameter combination's pixels colored by the
     selected variable, with the Umhüllende/Anriss/800m-circle outlines on top.
 
-    id_anriss: only the first opening of an Anriss in the page load frames
-    `bounds` (and may pulse); a later one opens at the view the maps share.
+    id_anriss, frame: with frame True (opened from Einzelne Simulationen, a
+    link or the lookup), only the first opening of an Anriss in the page load
+    frames `bounds` (and may pulse); a later one opens at the view the maps
+    share. With frame False (opened from IFK) it always opens at the shared view.
 
     bounds: WGS84 [[lat_min, lon_min], [lat_max, lon_max]] the map opens on
     the first time. Read at mount only -- pass a key per anriss, so a new
@@ -68,6 +72,9 @@ def anriss_result_map(
     variables: the variable switcher's buttons, [{'key', 'label'}], with
     active_variable (a key) highlighted.
 
+    zoom_request: counts the clicks on "Zum Anriss zoomen" (views/anriss.py);
+    a new value flies back to `bounds` and pulses around the pixels.
+
     Returns {'variable': <key>} once the user picks another variable in the
     switcher, else None."""
     if not (_FRONTEND_DIR / "index.html").is_file():
@@ -77,6 +84,7 @@ def anriss_result_map(
         )
     return _component_func(
         id_anriss=int(id_anriss),
+        frame=frame,
         bounds=bounds,
         cells_geojson=cells_geojson,
         cells_version=cells_version,
@@ -87,6 +95,7 @@ def anriss_result_map(
         active_variable=active_variable,
         pmtiles_port=pmtiles_port,
         pmtiles_path_prefix=pmtiles_path_prefix,
+        zoom_request=zoom_request,
         key=key,
         default=None,
         **texts(),

@@ -356,6 +356,21 @@ def test_ifk_rerun_updates_circles_and_pixel_squares(open_component):
     assert comp.errors == []
 
 
+def test_ifk_zoom_request_flies_back_to_the_pixel_and_pulses(open_component):
+    """ "Zum Pixel zoomen": a new request flies to the selected pixel and pulses;
+    the mount's own request does nothing."""
+    comp = open_component("overview_ifk", **_IFK_ARGS, zoom_request=3)
+    page = comp.page
+    page.wait_for_function("!!window.__testMap.getLayer('anriss-circles-fill')")
+    page.evaluate("window.__testMap.jumpTo({center: [7.7, 46.7], zoom: 12})")
+    comp.render(**_IFK_ARGS, zoom_request=4)
+    expect(page.locator(".anriss-pulse span")).to_have_count(3, timeout=5_000)
+    page.wait_for_function("window.__testMap.getZoom() > 17.9 && !window.__testMap.isMoving()")
+    lon, lat = page.evaluate("window.__testMap.getCenter().toArray()")
+    assert _TO_LV95.transform(lon, lat) == pytest.approx(tuple(_PIXEL), abs=1)
+    assert comp.errors == []
+
+
 def test_ifk_draw_bbox_sends_the_area_and_picks_no_pixel(open_component):
     comp = open_component("overview_ifk", **_IFK_ARGS)  # mounts at zoom 18
     page = comp.page
@@ -492,7 +507,7 @@ def test_ifk_anriss_popup_escapes_values_and_opens_the_anriss(open_component):
     page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
     popup = page.locator(".maplibregl-popup-content")
     expect(popup).to_contain_text("Anriss <b>7</b>")
-    expect(popup).to_contain_text("Fläche: 125 m²")
+    expect(popup).to_contain_text("Anrissfläche: 125 m²")
     expect(popup).to_contain_text("λ [1/Jahr]: 1.2 × 10⁻⁴")
     assert popup.locator("b b").count() == 0
 
@@ -703,6 +718,35 @@ def test_raster_var_switch_shows_labels_as_text(raster):
     expect(switch.locator(".var-btn.active")).to_have_text("<b>Tiefe</b>")
     assert switch.locator("b").count() == 0
     expect(raster.page.locator("#rl-title")).to_have_text("<b>Tiefe</b> [m]")
+
+
+def test_zum_gebiet_zoomen_flies_back_to_the_area_and_pulses(raster):
+    page = raster.page
+    ring = [
+        [2600002.5, 1200002.5],
+        [2600102.5, 1200002.5],
+        [2600102.5, 1200052.5],
+        [2600002.5, 1200052.5],
+        [2600002.5, 1200002.5],
+    ]
+    zoom_button = page.locator("#zoom-btn")
+    expect(zoom_button).to_be_hidden()
+    raster.render(
+        center_lat=46.95,
+        center_lon=7.45,
+        pmtiles_port=0,
+        coverage_version=COVERAGE_VERSION,
+        selected_selection={"type": "polygon", "ring": ring},
+    )
+    expect(zoom_button).to_have_text("⌖ Zum Gebiet zoomen")
+    page.wait_for_function("window.__testMap.getZoom() > 15 && !window.__testMap.isMoving()")
+    page.evaluate("window.__testMap.jumpTo({center: [7.7, 46.7], zoom: 10})")
+    zoom_button.click()
+    expect(page.locator(".anriss-pulse span")).to_have_count(3, timeout=5_000)
+    page.wait_for_function("window.__testMap.getZoom() > 15 && !window.__testMap.isMoving()")
+    lon, lat = page.evaluate("window.__testMap.getCenter().toArray()")
+    assert _TO_LV95.transform(lon, lat) == pytest.approx((2600052.5, 1200027.5), abs=5)
+    assert raster.values() == []
 
 
 def test_raster_selection_sent_on_a_rerun_is_drawn_and_zoomed_to(raster):

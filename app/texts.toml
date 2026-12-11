@@ -80,16 +80,16 @@ de = "✓ {sim_count} geplante Simulationen"
 fr = "✓ {sim_count} simulations prévues"
 
 [startup.gold]
-de = "Suche berechnete Kacheln (S3)…"
-fr = "Recherche des tuiles calculées (S3)…"
+de = "Suche berechnete Kacheln…"
+fr = "Recherche des tuiles calculées…"
 
 [startup.gold_progress]
-de = "Registriere neue berechnete Kacheln (S3)… {done}/{total}"
-fr = "Enregistrement des nouvelles tuiles calculées (S3)… {done}/{total}"
+de = "Lade neue berechnete Kacheln… {done}/{total}"
+fr = "Chargement des nouvelles tuiles calculées… {done}/{total}"
 
 [startup.gold_done]
-de = "✓ {done} / {total} berechnete Kacheln ({new} neu indexiert)"
-fr = "✓ {done} / {total} tuiles calculées ({new} nouvellement indexées)"
+de = "✓ {done} / {total} berechnete Kacheln ({new} neu)"
+fr = "✓ {done} / {total} tuiles calculées ({new} nouvelles)"
 
 [startup.gold_coverage]
 de = "Zähle Anrisse mit Daten…"
@@ -100,17 +100,20 @@ de = "✓ {anriss_count} Anrisse mit Simulationsdaten verfügbar"
 fr = "✓ {anriss_count} zones de déclenchement avec données de simulation disponibles"
 
 [startup.pmtiles]
-de = "Starte PMTiles-Server…"
-fr = "Démarrage du serveur PMTiles…"
+de = "Starte Kartendienst…"
+fr = "Démarrage du service cartographique…"
 
 [startup.raster_server]
-de = "Starte Raster-Server…"
-fr = "Démarrage du serveur raster…"
+de = "Starte Rasterdienst…"
+fr = "Démarrage du service raster…"
 
-[startup.server_done]
-note = "{name} is the server's name from startup.pmtiles or startup.raster_server."
-de = "✓ {name} auf Port {port}"
-fr = "✓ {name} sur le port {port}"
+[startup.pmtiles_done]
+de = "✓ Kartendienst bereit"
+fr = "✓ Service cartographique prêt"
+
+[startup.raster_server_done]
+de = "✓ Rasterdienst bereit"
+fr = "✓ Service raster prêt"
 
 [startup.no_credentials]
 de = "Die Zugangsdaten für den Datenspeicher (S3) fehlen. Die App kann keine Daten laden. Bitte den Betrieb informieren."
@@ -340,14 +343,19 @@ fr = "Ouvrir la zone de déclenchement"
 
 [lookup.unknown]
 note = "The error for an Anriss-ID that doesn't exist."
-de = "Anriss {id} nicht im Manifest."
-fr = "Zone de déclenchement {id} absente du manifeste."
+de = "Anriss {id} gibt es nicht."
+fr = "La zone de déclenchement {id} n’existe pas."
 
 # ── Intensität-Frequenz ─────────────────────────────────────────────────────
 
 [ifk.deselect]
 de = "← Pixel abwählen"
 fr = "← Désélectionner le pixel"
+
+[ifk.zoom_to]
+note = "Button next to \"Pixel abwählen\": flies the map back to the selected pixel and pulses around it."
+de = "⌖ Zum Pixel zoomen"
+fr = "⌖ Zoomer sur le pixel"
 
 [ifk.spinner]
 de = "Lade IFK-Daten…"
@@ -457,6 +465,11 @@ fr = "▶️ Calculer la CIF de la zone"
 [ifk_area.spinner]
 de = "Berechne IFK des Gebiets…"
 fr = "Calcul de la CIF de la zone…"
+
+[ifk_area.polygon_no_link]
+note = "Caption under a polygon's curves: the page's URL holds a pixel or a rectangle, not a polygon."
+de = "Ein Polygon lässt sich nicht verlinken: Der Link dieser Seite öffnet die Ansicht ohne Gebiet. Ein Rechteck lässt sich verlinken."
+fr = "Un polygone ne peut pas être partagé par lien : le lien de cette page ouvre la vue sans zone. Un rectangle peut l’être."
 
 [ifk_area.rule]
 de = "**IFK des Gebiets** - jede Simulation zählt einmal, mit ihrer grössten Intensität über alle Pixel im Gebiet (Fliesstiefe, Fliessgeschwindigkeit und Druck je für sich). Die Kurven zeigen also, wie oft das Gebiet irgendwo mindestens so stark getroffen wird."
@@ -861,8 +874,8 @@ de = "Dieses Band enthält keine Werte: kein Pixel erreicht die gewählte Beding
 fr = "Cette bande ne contient aucune valeur : aucun pixel ne remplit la condition choisie."
 
 [derivate.intensity_band_empty]
-de = "Für eine Wiederkehrperiode von {return_period} gibt es keine Werte: nirgends im abgedeckten Gebiet treten simulierte Ereignisse so häufig auf (Kanton Bern: kürzeste Wiederkehrperiode rund 12 Jahre)."
-fr = "Il n’y a aucune valeur pour une période de retour de {return_period} : nulle part dans la zone couverte des événements simulés ne sont aussi fréquents (canton de Berne : période de retour la plus courte d’environ 12 ans)."
+de = "Für eine Wiederkehrperiode von {return_period} gibt es keine Werte: nirgends im abgedeckten Gebiet treten simulierte Ereignisse so häufig auf."
+fr = "Il n’y a aucune valeur pour une période de retour de {return_period} : nulle part dans la zone couverte des événements simulés ne sont aussi fréquents."
 
 [derivate.preview_pending_sidebar]
 de = "ℹ️ Karten-Vorschau noch nicht verfügbar (Kanton-Mosaik wird noch gebaut) - der Download der Kacheln funktioniert trotzdem."
@@ -1052,7 +1065,12 @@ fr = "Cette simulation s’étend sur {n} tuile(s) pas encore calculée(s) : {ka
 
 [anriss.deselect]
 de = "← Anriss abwählen"
-fr = "← Désélectionner la zone"
+fr = "← Désélectionner la zone de déclenchement"
+
+[anriss.zoom_to]
+note = "Button next to \"Anriss abwählen\": flies the map back to the Anriss (the Umhüllende's extent) and pulses around it."
+de = "⌖ Zum Anriss zoomen"
+fr = "⌖ Zoomer sur la zone de déclenchement"
 
 [anriss.no_data]
 de = "Keine Daten vorhanden"
@@ -1072,7 +1090,7 @@ fr = "Enveloppe (ad hoc)"
 
 [anriss.layer_release]
 de = "Anriss (Kreis)"
-fr = "Déclenchement (cercle)"
+fr = "Zone de déclenchement (cercle)"
 
 [anriss.layer_reach]
 de = "{reach_m}m-Grenze (max. Distanz)"
@@ -1551,6 +1569,11 @@ fr = "Période de retour [ans]"
 de = "↺ Zurücksetzen"
 fr = "↺ Réinitialiser"
 
+[area.reset_help]
+note = "Tooltip of \"Zurücksetzen\". Same action as \"Löschen\" on the map (map.selection.draw_clear_help)."
+de = "Entfernt das Gebiet und sein Resultat, wie «Löschen» auf der Karte."
+fr = "Supprime la zone et son résultat, comme « Effacer » sur la carte."
+
 # ── Gebiet hochladen ────────────────────────────────────────────────────────
 
 [upload.expander]
@@ -1662,7 +1685,7 @@ de = "Datei enthält {n_objects} Objekte - bitte eine Datei mit genau einem Poly
 fr = "Le fichier contient {n_objects} objets - veuillez téléverser un fichier contenant exactement un polygone (plusieurs objets par fichier ne sont pas encore pris en charge)."
 
 [upload.unsupported_geometry]
-de = "Geometrietyp „{geom_type}“ wird nicht unterstützt - es wird genau ein Polygon erwartet."
+de = "Geometrietyp «{geom_type}» wird nicht unterstützt - es wird genau ein Polygon erwartet."
 fr = "Le type de géométrie « {geom_type} » n’est pas pris en charge - exactement un polygone est attendu."
 
 [upload.geometry_empty]
@@ -1721,8 +1744,8 @@ fr = "{value} GB"
 
 [unit.seconds]
 note = 'A duration in seconds, e.g. "45s" in the estimated and remaining time of a computation.'
-de = "{value}s"
-fr = "{value}s"
+de = "{value} s"
+fr = "{value} s"
 
 [unit.minutes]
 note = 'A duration in minutes, e.g. "1.5 min" in the estimated and remaining time of a computation.'
@@ -1899,13 +1922,13 @@ fr = "Fond de carte"
 
 [map.chrome.basemap_lk]
 note = "A background map, by its product name."
-de = "SwissTopo LK"
-fr = "SwissTopo CN"
+de = "swisstopo LK"
+fr = "swisstopo CN"
 
 [map.chrome.basemap_relief]
 note = "A background map, by its product name."
-de = "SwissTopo Relief"
-fr = "SwissTopo Relief"
+de = "swisstopo Relief"
+fr = "swisstopo Relief"
 
 [map.chrome.basemap_osm]
 note = "A background map, by its product name."
@@ -2022,6 +2045,16 @@ note = "Map button that removes the drawn area."
 de = "✖ Löschen"
 fr = "✖ Effacer"
 
+[map.selection.draw_clear_help]
+note = "Tooltip of \"Löschen\" on the map. Same action as \"Zurücksetzen\" in the sidebar (area.reset_help)."
+de = "Entfernt das Gebiet und sein Resultat, wie «Zurücksetzen» in der Seitenleiste."
+fr = "Supprime la zone et son résultat, comme « Réinitialiser » dans la barre latérale."
+
+[map.selection.draw_zoom]
+note = "Map button next to \"Löschen\": zooms back to the drawn or uploaded area and pulses around it."
+de = "⌖ Zum Gebiet zoomen"
+fr = "⌖ Zoomer sur la zone"
+
 [map.anriss_popup.anriss_popup_title]
 note = "Popup on an Anriss; {id} is its number."
 de = "Anriss {id}"
@@ -2029,13 +2062,13 @@ fr = "Zone de déclenchement {id}"
 
 [map.anriss_popup.anriss_popup_area]
 note = "Line in that popup; {area} is a number."
-de = "Fläche: {area} m²"
-fr = "Surface : {area} m²"
+de = "Anrissfläche: {area} m²"
+fr = "Surface de déclenchement : {area} m²"
 
 [map.anriss_popup.anriss_open]
 note = "Button in that popup that opens the Anriss view."
-de = "Anriss öffnen ↗"
-fr = "Ouvrir la zone de déclenchement ↗"
+de = "Anriss öffnen →"
+fr = "Ouvrir la zone de déclenchement →"
 
 [map.area_classes.area_classes_all]
 note = "Link-styled button next to the size-class filter's title in the Einzelne Simulationen and IFK maps; ticks every class."
