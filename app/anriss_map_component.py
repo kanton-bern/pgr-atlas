@@ -24,6 +24,7 @@ def texts() -> dict:
 
 
 def anriss_result_map(
+    id_anriss: int,
     bounds: list[list[float]],
     cells_geojson: dict | None,
     cells_version: str,
@@ -39,9 +40,12 @@ def anriss_result_map(
     """Result map of the Anriss view: one parameter combination's pixels colored by the
     selected variable, with the Umhüllende/Anriss/800m-circle outlines on top.
 
-    bounds: WGS84 [[lat_min, lon_min], [lat_max, lon_max]] the map opens on.
-    Read at mount only -- pass a key per anriss, so a new anriss remounts
-    (and frames itself) while a parameter change keeps the user's pan/zoom.
+    id_anriss: only the first opening of an Anriss in the page load frames
+    `bounds` (and may pulse); a later one opens at the view the maps share.
+
+    bounds: WGS84 [[lat_min, lon_min], [lat_max, lon_max]] the map opens on
+    the first time. Read at mount only -- pass a key per anriss, so a new
+    anriss remounts while a parameter change keeps the user's pan/zoom.
 
     cells_geojson: square pixel polygons, already reprojected and colored
     server-side (views/anriss.py's _continuous_cells_geojson): each feature carries
@@ -72,6 +76,7 @@ def anriss_result_map(
             f"{_FRONTEND_DIR / 'index.html'} is missing: run `npm ci && npm run build` in frontend/"
         )
     return _component_func(
+        id_anriss=int(id_anriss),
         bounds=bounds,
         cells_geojson=cells_geojson,
         cells_version=cells_version,

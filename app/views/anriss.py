@@ -724,6 +724,7 @@ def _map(loaded: _Loaded, servers: dict):
     # Keyed per Anriss: a new Anriss remounts the map (framed on map_bounds),
     # a parameter combination or variable change only swaps the data, keeping pan/zoom.
     picked = anriss_result_map(
+        id_anriss=st.session_state.selected_id_anriss,
         bounds=entry.map_bounds,
         cells_geojson=cells_geojson,
         # The language too: the hover texts are in it.

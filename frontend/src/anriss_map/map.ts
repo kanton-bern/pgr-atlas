@@ -26,7 +26,7 @@ import {
   pageTexts,
 } from "@/shared/map-controls";
 import { type OutlineOverlay, OutlineOverlays } from "@/shared/outline-overlays";
-import { shareView, USER_MOVE } from "@/shared/shared-view";
+import { openedBefore, shareView, sharedView, USER_MOVE } from "@/shared/shared-view";
 import type { StreamlitBridge } from "@/shared/streamlit-bridge";
 import { fill, type TextSource } from "@/shared/texts";
 
@@ -196,7 +196,10 @@ export function initAnrissMap(
 ): (args: AnrissArgs) => void {
   const texts = pageTexts(ANRISS_LABELS, first);
   const map = createMap(first, texts);
-  // Always opens framed on its Anriss; only the user's own moves go to the other maps.
+  // The first opening frames the Anriss and may pulse; a later one keeps the
+  // shared view. Only the user's own moves go to the other maps, not the framing.
+  const reopened = openedBefore(first.id_anriss);
+  const keepView = reopened ? sharedView() : null;
   shareView(map, { userMovesOnly: true });
   initChrome(map, texts, {
     onSearch: (east, north) => {
@@ -215,9 +218,12 @@ export function initAnrissMap(
     parts = addLayers(map);
     wireHover(map, parts, texts);
     applyRender(map, parts, latest, bridge);
-    frameClearOfPanels(map, latest);
-    // Once per opened Anriss (the component is keyed per Anriss).
-    pulseIfHardToSee(map, latest.cells_geojson, panelPadding(map));
+    if (keepView) {
+      map.jumpTo({ center: [keepView.lon, keepView.lat], zoom: keepView.zoom });
+    } else {
+      frameClearOfPanels(map, latest);
+      if (!reopened) pulseIfHardToSee(map, latest.cells_geojson, panelPadding(map));
+    }
   });
 
   return (args) => {

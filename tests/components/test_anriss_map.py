@@ -94,8 +94,12 @@ def _overlays(reach_visible=False, adhoc=None):
     ]
 
 
+_ID_ANRISS = 4242
+
+
 def _args(**overrides):
     args = dict(
+        id_anriss=_ID_ANRISS,
         bounds=_BOUNDS,
         cells_geojson=_CELLS,
         cells_version="v1",
@@ -392,3 +396,17 @@ def test_shares_only_the_moves_the_user_makes(anriss):
     page.get_by_role("button", name="Zoom Kanton Bern").click()
     wait_for_shared_zoom(page, 8)
     assert shared_view(page) == pytest.approx(map_view(page), abs=1e-6)
+
+
+def test_reopened_opens_at_the_shared_view_without_the_pulse(page, open_component):
+    """Only the first opening of an Anriss in the page load frames it and
+    pulses; a later one keeps the view, so switching back doesn't move the map."""
+    seed_shared_view(page)
+    page.add_init_script(f"window.__probeOpenedAnrisse = [{_ID_ANRISS}];")
+    comp = open_component("anriss_map", **_args())
+    page = comp.page
+    page.wait_for_function("!!window.__testMap.getLayer('ov-reach')")
+    page.wait_for_function("!window.__testMap.isMoving()")
+    assert map_view(page) == pytest.approx(SHARED_VIEW, abs=1e-6)
+    page.wait_for_timeout(300)
+    expect(page.locator(".anriss-pulse")).to_have_count(0)
