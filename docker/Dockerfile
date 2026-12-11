@@ -17,7 +17,7 @@
 
 # Base images are pinned by version and digest; Dependabot (.github/dependabot.yml)
 # proposes updates. Keep the uv version in line with setup-uv in the workflows.
-FROM python:3.12.16-slim-trixie@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 # uv's own static binary (astral's recommended Docker pattern), installing the
 # exact versions of the repo's uv.lock into the system Python.
