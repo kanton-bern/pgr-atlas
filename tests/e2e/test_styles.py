@@ -254,8 +254,9 @@ _MAPS = {
     "Gebäudeschatten": ("gebaeudeschatten", ".st-key-gebaeudeschatten_map"),
     "Specific Simulation": (f"anriss?id={ANRISS_ID}", '[class*="st-key-anriss_map_"]'),
 }
-# The window of a 1912 x 914 screen at 150 % and at 50 % browser zoom.
-_ZOOMED_IN = {"width": 1275, "height": 609}
+# The window of a 1912 x 914 screen at 175 % and at 50 % browser zoom; the
+# first is also about a 1366 x 768 laptop's at 125 %.
+_ZOOMED_IN = {"width": 1093, "height": 522}
 _ZOOMED_OUT = {"width": 3824, "height": 1828}
 # What sits at the map's bottom edge (issue #33): the value legends, the zoom
 # level and the scale bar. The map frames are same-origin, so their documents
@@ -289,7 +290,7 @@ def test_each_map_follows_the_window_height(page, app_url, view):
     assert zoomed_in["bottom"] <= zoomed_in["footer"] + 0.5, zoomed_in
     assert zoomed_in["edge_items"] >= 2, zoomed_in  # at least the zoom level and scale bar
     assert zoomed_in["edge_bottom"] <= zoomed_in["footer"] + 0.5, zoomed_in
-    assert zoomed_in["height"] >= 400 - 0.5, zoomed_in
+    assert zoomed_in["height"] >= 250 - 0.5, zoomed_in
 
     page.set_viewport_size(_ZOOMED_OUT)
     page.wait_for_timeout(1_000)
@@ -297,6 +298,38 @@ def test_each_map_follows_the_window_height(page, app_url, view):
     # No strip: three quarters of the window or more, still above the footer.
     assert zoomed_out["height"] >= 0.75 * _ZOOMED_OUT["height"] - 0.5, zoomed_out
     assert zoomed_out["bottom"] <= zoomed_out["footer"] + 0.5, zoomed_out
+
+
+# What the phone layout changes (app.css "Phones", map-controls.css/.ts).
+_PHONE_LAYOUT = """() => {
+  const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+  const title = box('h1.pgr-page-title');
+  const expand = box('[data-testid="stExpandSidebarButton"]');
+  const frame = document.querySelector('[class*="st-key-anriss_map_"] iframe');
+  const boxes = [...frame.contentDocument.querySelectorAll('#tl-stack > *')]
+    .filter(el => el.offsetParent !== null);
+  const footer = document.querySelector('[data-testid="stLayoutWrapper"]:has(> .st-key-pgr_footer)');
+  return {
+    title_below_expand: title.top >= expand.bottom - 0.5,
+    boxes: boxes.length,
+    collapsed: boxes.filter(el => el.classList.contains('mc-collapsed')).length,
+    footer_position: getComputedStyle(footer).position,
+  };
+}"""
+
+
+def test_phone_layout(page, app_url):
+    """A 390 px wide phone: nothing covers the title or the map."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{app_url}/anriss?id={ANRISS_ID}")
+    page.locator('[class*="st-key-anriss_map_"] iframe').wait_for(timeout=300_000)
+    wait_for_rerun(page)
+    page.wait_for_timeout(1_000)
+    layout = page.evaluate(_PHONE_LAYOUT)
+    assert layout["title_below_expand"], layout
+    assert layout["boxes"] >= 2 and layout["collapsed"] == layout["boxes"], layout
+    assert layout["footer_position"] == "static", layout
+    expect(page.locator(".st-key-pgr_downloads_cue")).to_be_hidden()
 
 
 def test_download_buttons_with_help_are_readable(page, app_url):

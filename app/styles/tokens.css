@@ -51,6 +51,6 @@
      footer: 240 px are the deepest page header above a map (170 px: IFK with a
      selected pixel, its hint on two lines in a 1275 px wide window) plus the
      footer (35 px) and room for one more line of hint. */
-  --pgr-map-min-height: 400px;
+  --pgr-map-min-height: 250px;
   --pgr-map-height: max(var(--pgr-map-min-height), min(75vh, calc(100vh - 240px)));
 }

@@ -546,3 +546,23 @@ input::placeholder, textarea::placeholder {
   width: max-content;
   height: auto;
 }
+/* On a phone or a short window the pill would sit on the map's bottom edge
+   (legend, zoom level, scale bar), and the downloads are a short scroll away. */
+@media (max-width: 640px), (max-height: 500px) {
+  .st-key-pgr_downloads_cue { display: none; }
+}
+
+/* ── Phones (Streamlit collapses the sidebar up to 640px) ────────────────── */
+@media (max-width: 640px) {
+  /* Room for the sidebar's "»" button above the title instead of on it. */
+  .block-container { padding-top: 2.75rem !important; }
+  /* The header's control (Einzelne Simulationen' Datenstand) goes below the
+     title and hint, not beside them in a narrow column. */
+  .st-key-pgr_page_header {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+  /* The footer wraps onto three lines here: at the end of the page instead of
+     stuck over the bottom of the map. */
+  [data-testid="stLayoutWrapper"]:has(> .st-key-pgr_footer) { position: static; }
+}
