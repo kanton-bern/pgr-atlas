@@ -500,7 +500,7 @@ de = "**Beta-Feature.** Angepasste Wahrscheinlichkeiten - Ergebnisse sind **nich
 fr = "**Fonction bêta.** Probabilités modifiées - les résultats ne sont **pas officiels**. Les probabilités ne sont pas enregistrées. Commentaires à {contact}."
 
 [expert.p_h_expander]
-note = "h is the Anrissmächtigkeit (the simulated thickness); p_h weights the two h scenarios (mean, max)."
+note = "h is the Anrissmächtigkeit (the simulated thickness); p_h weights the two h values (mean, max)."
 de = "p_h (Wahrscheinlichkeit der Anrissmächtigkeit h)"
 fr = "p_h (probabilité de l’épaisseur de déclenchement h)"
 
@@ -509,7 +509,7 @@ de = "Die beiden Werte ergeben zusammen 1. Wird ein Regler verschoben, passt sic
 fr = "Les deux valeurs totalisent 1. Si l’on déplace un curseur, l’autre s’adapte automatiquement."
 
 [expert.p_h_caption]
-note = "The production split of the two h scenarios."
+note = "The production split of the two h values (mean, max)."
 de = "Standard: p_h (mean) = {mean} | p_h (max) = {max}"
 fr = "Par défaut : p_h (mean) = {mean} | p_h (max) = {max}"
 

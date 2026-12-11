@@ -14,7 +14,7 @@ a uv workspace member of this repo.
   views/overview.py            the Einzelne Simulationen view (views/__init__.py says how views are wired)
   views/ifk.py                 the IFK view: a pixel's curves
   views/ifk_area.py            ... and an area's (rectangle or polygon): sidebar, job, curves, outline, Rohdaten
-  views/anriss.py              the Anriss view (one Anriss's scenarios)
+  views/anriss.py              the Anriss view (one Anriss's parameter combinations)
   views/raster_karten.py       the Raster-Karten view (ad-hoc rasters for a drawn area)
   views/raster_derivate.py     the Raster-Derivate view (precomputed rasters and ZIPs)
   views/expert_mode.py         Expert-Modus: its sidebar panel and the overrides it

@@ -1,4 +1,4 @@
-// The Anriss view's result map: one scenario's pixels coloured by the chosen
+// The Anriss view's result map: one parameter combination's pixels coloured by the chosen
 // variable, with the Umhüllende, Anriss and 800m-circle outlines on top.
 //
 // The map is built from the first render and keeps its view across reruns

@@ -36,7 +36,7 @@ def anriss_result_map(
     pmtiles_path_prefix: str = "",
     key: str = "anriss_result_map",
 ):
-    """Result map of the Anriss view: one scenario's pixels colored by the
+    """Result map of the Anriss view: one parameter combination's pixels colored by the
     selected variable, with the Umhüllende/Anriss/800m-circle outlines on top.
 
     bounds: WGS84 [[lat_min, lon_min], [lat_max, lon_max]] the map opens on.
