@@ -20,6 +20,8 @@ _LABELS = (
     "anriss_legend_title",
     "anriss_legend_count",
     "anriss_legend_share",
+    "anriss_legend_info",
+    "anriss_legend_info_label",
     "anriss_popup_rate",
     "pixel_popup_title",
     "pixel_popup_coords",
@@ -101,7 +103,8 @@ def ifk_pixel_map(
     for single circles.
 
     anriss_legend (optional): the legend of those circles' share classes --
-    {'rows': [{'fill', 'opacity', 'line', 'label', 'count', 'share'}]}, see
+    {'rows': [{'share_class', 'fill', 'opacity', 'line', 'label', 'count',
+    'share'}]}, see
     views/ifk.py's _anriss_legend_payload, built from the same classes as the
     circles' styles. None hides the legend box (no circles to explain yet).
 

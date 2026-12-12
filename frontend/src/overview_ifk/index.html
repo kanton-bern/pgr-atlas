@@ -47,8 +47,39 @@
         padding-left: 0;
       }
       #anriss-legend td:nth-child(2) {
+        padding-left: 6px;
+      }
+      #anriss-legend td:nth-child(3) {
         text-align: left;
         padding-left: 8px;
+      }
+      #anriss-legend td input {
+        margin: 0;
+      }
+      #anriss-legend .al-title-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+      #anriss-legend .al-title-row .al-title {
+        margin-bottom: 0;
+      }
+      #anriss-legend .al-info-btn {
+        border: none;
+        background: none;
+        padding: 0 2px;
+        font-size: 15px;
+        line-height: 1;
+        color: #1d4ed8;
+        cursor: pointer;
+      }
+      #anriss-legend .al-info {
+        max-width: 300px;
+        margin: 0 0 8px;
+        font-size: var(--mc-body-size);
+        line-height: 1.4;
+        color: var(--pgr-text);
       }
       /* The outline of an area's anrisse (layers.ts, ANRISS_OUTLINE_COLOR). */
       .legend-dot--anriss-outline {
@@ -62,11 +93,23 @@
     <div id="anriss-legend" hidden>
       <button type="button" class="legend-close" data-close-target="anriss-legend">✕</button>
       <!-- data-text names the label each element shows (the labels render arg). -->
-      <div class="al-title" data-text="anriss_legend_title"></div>
+      <div class="al-title-row">
+        <div class="al-title" data-text="anriss_legend_title"></div>
+        <button
+          type="button"
+          id="al-info-btn"
+          class="al-info-btn"
+          aria-expanded="false"
+          aria-controls="al-info"
+        >
+          ⓘ
+        </button>
+      </div>
+      <p id="al-info" class="al-info" data-text="anriss_legend_info" hidden></p>
       <table>
         <thead>
           <tr>
-            <th colspan="2"></th>
+            <th colspan="3"></th>
             <th data-text="anriss_legend_count"></th>
             <th data-text="anriss_legend_share"></th>
           </tr>

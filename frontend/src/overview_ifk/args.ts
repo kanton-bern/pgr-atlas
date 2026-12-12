@@ -23,6 +23,8 @@ export const IFK_LABELS = [
   "anriss_legend_title",
   "anriss_legend_count",
   "anriss_legend_share",
+  "anriss_legend_info",
+  "anriss_legend_info_label",
   "anriss_popup_title",
   "anriss_popup_area",
   "anriss_popup_rate",
@@ -39,6 +41,8 @@ export type Pixel = [number, number];
 
 /** One share class of the anriss circles: its style, name, count and summed share, formatted. */
 export interface AnrissLegendRow {
+  /** The class's number on the circles (their `share_class`): 0-4 the fifths, 5 negligible. */
+  share_class: number;
   fill: string;
   opacity: number;
   line: string;

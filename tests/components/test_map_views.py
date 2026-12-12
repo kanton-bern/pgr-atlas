@@ -183,14 +183,16 @@ def test_overview_without_highlight_draws_no_ring(open_component):
 _ANRISS_LEGEND = {
     "rows": [
         {
+            "share_class": 0,
             "fill": "#7f1d1d",
             "opacity": 0.85,
             "line": "#450a0a",
-            "label": "Fünftel 1",
+            "label": "1. Quintil",
             "count": "3",
             "share": "53.1 %",
         },
         {
+            "share_class": 5,
             "fill": "#ffffff",
             "opacity": 0.0,
             "line": "#6b7280",
@@ -216,7 +218,7 @@ def test_ifk_anriss_legend_hidden_until_payload_then_collapsible(open_component)
         anriss_legend=_ANRISS_LEGEND,
     )
     expect(anriss_legend).to_be_visible()
-    expect(comp.page.locator("#al-rows tr").first).to_contain_text("Fünftel 1")
+    expect(comp.page.locator("#al-rows tr").first).to_contain_text("1. Quintil")
 
     anriss_legend.locator(".legend-close").click()
     expect(comp.page.locator("#al-rows")).to_be_hidden()
@@ -233,7 +235,7 @@ def test_ifk_anriss_legend_hidden_until_payload_then_collapsible(open_component)
     )
     expect(comp.page.locator("#al-rows")).to_be_hidden()
     anriss_legend.locator(".legend-open").click()
-    expect(comp.page.locator("#al-rows tr").first).to_contain_text("Fünftel 1")
+    expect(comp.page.locator("#al-rows tr").first).to_contain_text("1. Quintil")
 
 
 def test_ifk_pixel_popup_prefetches_and_names_its_client(open_component):
@@ -300,6 +302,44 @@ def test_ifk_area_checkboxes_filter_circles(open_component):
     for i in range(6):
         expect(boxes.nth(i)).to_be_checked()
     assert comp.page.evaluate("window.__testMap.getFilter('anriss-circles-fill')") is None
+
+
+def test_ifk_share_class_checkboxes_filter_circles_and_the_info_opens(open_component):
+    comp = open_component("overview_ifk", coverage_version=COVERAGE_VERSION)
+    page = comp.page
+    render = {
+        "center_lat": 46.8,
+        "center_lon": 7.5,
+        "pmtiles_port": 0,
+        "coverage_version": COVERAGE_VERSION,
+        "anriss_circles_geojson": {"type": "FeatureCollection", "features": []},
+        "anriss_legend": _ANRISS_LEGEND,
+    }
+    comp.render(**render)
+    boxes = page.locator("#al-rows input[type=checkbox]")
+    expect(boxes).to_have_count(2)
+    expect(boxes.first).to_be_checked()
+
+    # The label ticks its checkbox too; an unticked class hides its circles.
+    page.locator("#al-rows label", has_text="je unter 0.01 %").click()
+    expect(boxes.nth(1)).not_to_be_checked()
+    assert page.evaluate("window.__testMap.getFilter('anriss-circles-fill')") == [
+        "!",
+        ["in", ["get", "share_class"], ["literal", [5]]],
+    ]
+    # Combined with an unticked area class; kept when the legend comes again.
+    page.locator("#anriss-area-rows input[type=checkbox]").first.uncheck()
+    assert page.evaluate("window.__testMap.getFilter('anriss-circles-fill')")[0] == "all"
+    comp.render(**render)
+    expect(boxes.nth(1)).not_to_be_checked()
+
+    info = page.locator("#al-info")
+    expect(info).to_be_hidden()
+    page.get_by_role("button", name="Erklärung").click()
+    expect(info).to_contain_text("absteigend sortiert und aufsummiert")
+    page.get_by_role("button", name="Erklärung").click()
+    expect(info).to_be_hidden()
+    assert comp.errors == []
 
 
 _PIXEL = [2600002.5, 1200002.5]

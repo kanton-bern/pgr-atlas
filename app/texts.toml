@@ -353,9 +353,9 @@ de = "← Pixel abwählen"
 fr = "← Désélectionner le pixel"
 
 [ifk.share_class]
-note = "Row of the map's Anriss legend: the Anrisse in one fifth of the pixel's summed rate, the strongest first; {number} is 1 to 5."
-de = "Fünftel {number}"
-fr = "Cinquième {number}"
+note = "Row of the map's Anriss legend: the Anrisse in one quintile (fifth) of the pixel's summed rate, the strongest first; {number} is 1 to 5."
+de = "{number}. Quintil"
+fr = "Quintile {number}"
 
 [ifk.share_class_negligible]
 note = "Last row of the map's Anriss legend: Anrisse whose own share of the pixel's rate is negligible, drawn as an outline only."
@@ -2132,8 +2132,18 @@ fr = "Zones de déclenchement qui atteignent la zone"
 
 [map.ifk.anriss_legend_title]
 note = "Legend title of the coloured Anriss circles: classed by their share of the pixel's summed event rate."
-de = "Anrisse nach Anteil an der Rate λ"
-fr = "Zones de déclenchement par part du taux λ"
+de = "Anrisse nach Anteil an der Rate λ (absteigend sortiert)"
+fr = "Zones de déclenchement par part du taux λ (ordre décroissant)"
+
+[map.ifk.anriss_legend_info]
+note = "Explanation under the Anriss legend's title, opened with its info icon. Mentions the 0.01 % of views/ifk.py's NEGLIGIBLE_SHARE."
+de = "Die Anrisse sind nach ihrer Rate an diesem Pixel absteigend sortiert und aufsummiert. Jedes Quintil umfasst die Anrisse, die zusammen etwa ein Fünftel der Rate des Pixels tragen: das 1. Quintil die stärksten, das 5. die schwächsten. Ein einzelner starker Anriss kann allein mehr als ein Fünftel tragen. Anrisse mit einem eigenen Anteil unter 0.01 % sind nur als grauer Umriss gezeichnet. Die Raten addieren sich, der Anteil ist also der Anteil an den erwarteten Ereignissen. Mit den Kästchen lassen sich Klassen aus- und einblenden."
+fr = "Les zones de déclenchement sont triées par ordre décroissant de leur taux à ce pixel, puis cumulées. Chaque quintile regroupe celles qui portent ensemble environ un cinquième du taux du pixel : le 1er quintile les plus fortes, le 5e les plus faibles. Une seule zone forte peut porter à elle seule plus d’un cinquième. Celles dont la part propre est inférieure à 0,01 % ne sont dessinées que par un contour gris. Les taux s’additionnent : la part est donc la part des événements attendus. Les cases permettent de masquer et d’afficher les classes."
+
+[map.ifk.anriss_legend_info_label]
+note = "Accessible name and tooltip of the info icon next to the Anriss legend's title."
+de = "Erklärung"
+fr = "Explication"
 
 [map.ifk.anriss_legend_count]
 note = "Column header in the Anriss legend: how many Anrisse a row has."

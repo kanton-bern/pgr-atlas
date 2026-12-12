@@ -174,6 +174,7 @@ def _anriss_legend_payload(classes: np.ndarray, rates: np.ndarray) -> dict:
         )
         rows.append(
             {
+                "share_class": share_class,
                 "fill": fill,
                 "opacity": opacity,
                 "line": line,
