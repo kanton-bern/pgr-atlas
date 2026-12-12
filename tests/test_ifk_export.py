@@ -16,7 +16,7 @@ def test_file_names_cut_pixel_centers_down():
     )
     assert (
         ifk_export.curve_file_stem("pressure", 2600002.5, 1200002.5, True)
-        == "ifk_druck_2600002_1200002_expertmodus"
+        == "ifk_druck_2600002_1200002_erweitert"
     )
     assert (
         ifk_export.rohdaten_file_name(2600007.5, 1200007.5, False)
@@ -24,7 +24,7 @@ def test_file_names_cut_pixel_centers_down():
     )
     assert (
         ifk_export.wahrscheinlichkeiten_file_name(2600007.5, 1200007.5)
-        == "ifk_wahrscheinlichkeiten_2600007_1200007_expertmodus.json"
+        == "ifk_wahrscheinlichkeiten_2600007_1200007_erweitert.json"
     )
 
 

@@ -163,7 +163,7 @@ def test_keyboard_focus_is_visible(page, app_url):
 
 
 def test_expert_modus_keeps_the_sidebar_width(page, app_url):
-    """The sidebar stays 300 px with Expert-Modus on and its editors open; the
+    """The sidebar stays 300 px with Erweiterter Modus on and its editors open; the
     links and buttons fill it and the p_Ablauf buttons show their whole label."""
     page.goto(f"{app_url}/benutzerdefinierte-raster")
     sidebar = page.locator("[data-testid='stSidebar']")

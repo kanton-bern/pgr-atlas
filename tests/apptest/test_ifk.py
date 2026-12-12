@@ -57,7 +57,7 @@ def test_experten_modus_summary_follows_the_experten_modus_curves():
     assert_no_exception(at)
     assert _summary(at)[-1] == _summary_of_result(at)
     assert _summary(at)[-1] != production
-    assert any("Expert-Modus aktiv" in w for w in texts(at.warning))
+    assert any("Erweiterter Modus aktiv" in w for w in texts(at.warning))
 
 
 def test_pixel_in_a_finished_kachel_without_process_says_so():
@@ -111,7 +111,7 @@ def test_zum_pixel_zoomen_counts_a_zoom_request():
 def test_experten_modus_marks_the_curves():
     at = run_view("IFK", _ifk_pending=IFK_PIXEL)
     at.sidebar.toggle(key="_expert_active").set_value(True).run()
-    assert any("Expert-Modus aktiv" in w for w in texts(at.warning))
+    assert any("Erweiterter Modus aktiv" in w for w in texts(at.warning))
     assert labels(at.get("download_button")).count("📥 Wahrscheinlichkeiten/Raten") == 1
 
 
@@ -144,7 +144,7 @@ def test_experten_modus_keeps_the_original_curve_in_grey():
     charts = at.get("vega_lite_chart")
     assert len(charts) == 3
     for chart in charts:
-        assert _series_of(chart) == ['"Original"', '"Expert-Modus"']
+        assert _series_of(chart) == ['"Original"', '"Erweiterter Modus"']
     assert at.session_state["_ifk_result"]["original"] is at.session_state["_ifk_original"]
 
 

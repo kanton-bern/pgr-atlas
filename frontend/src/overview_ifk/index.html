@@ -80,6 +80,12 @@
         font-size: var(--mc-body-size);
         line-height: 1.4;
         color: var(--pgr-text);
+        /* The formula stands on its own line (\n in the text). */
+        white-space: pre-line;
+      }
+      #anriss-legend th.al-all-none {
+        text-align: left;
+        font-weight: 400;
       }
       /* The outline of an area's anrisse (layers.ts, ANRISS_OUTLINE_COLOR). */
       .legend-dot--anriss-outline {
@@ -109,7 +115,24 @@
       <table>
         <thead>
           <tr>
-            <th colspan="3"></th>
+            <!-- "Alle · Keine": tick or untick every class (map.ts, wireLegendAllNone). -->
+            <th colspan="3" class="al-all-none">
+              <span class="area-classes-links">
+                <button
+                  type="button"
+                  id="al-all"
+                  class="area-classes-link"
+                  data-text="anriss_legend_all"
+                ></button>
+                <span class="area-classes-separator" aria-hidden="true"></span>
+                <button
+                  type="button"
+                  id="al-none"
+                  class="area-classes-link"
+                  data-text="anriss_legend_none"
+                ></button>
+              </span>
+            </th>
             <th data-text="anriss_legend_count"></th>
             <th data-text="anriss_legend_share"></th>
           </tr>

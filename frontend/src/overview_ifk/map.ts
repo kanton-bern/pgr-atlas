@@ -125,6 +125,7 @@ function anrissLegendRow(
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.id = checkboxId;
+  checkbox.dataset.shareClass = String(row.share_class);
   checkbox.checked = !hidden.has(row.share_class);
   checkbox.addEventListener("change", () => {
     if (checkbox.checked) hidden.delete(row.share_class);
@@ -187,6 +188,33 @@ function wireLegendInfo(texts: IfkTexts): void {
   button.addEventListener("click", () => {
     info.hidden = !info.hidden;
     button.setAttribute("aria-expanded", String(!info.hidden));
+  });
+}
+
+/** "Alle · Keine" in the legend's header tick or untick every class it shows. */
+function wireLegendAllNone(texts: IfkTexts, hidden: Set<number>, onChange: () => void): void {
+  const allButton = element("al-all");
+  const noneButton = element("al-none");
+  texts.bind(() => {
+    allButton.setAttribute("aria-label", texts.labels.anriss_legend_all_aria);
+    noneButton.setAttribute("aria-label", texts.labels.anriss_legend_none_aria);
+  });
+  const setAll = (ticked: boolean) => {
+    const checkboxes =
+      element("al-rows").querySelectorAll<HTMLInputElement>("input[type=checkbox]");
+    for (const checkbox of checkboxes) {
+      checkbox.checked = ticked;
+      const shareClass = Number(checkbox.dataset.shareClass);
+      if (ticked) hidden.delete(shareClass);
+      else hidden.add(shareClass);
+    }
+    onChange();
+  };
+  allButton.addEventListener("click", () => {
+    setAll(true);
+  });
+  noneButton.addEventListener("click", () => {
+    setAll(false);
   });
 }
 
@@ -498,6 +526,7 @@ export function initIfkMap(args: IfkArgs, bridge: StreamlitBridge): (args: IfkAr
     onChange: refilter,
   });
   wireLegendInfo(texts);
+  wireLegendAllNone(texts, circleFilter.hiddenShareClasses, refilter);
   initChrome(map, texts, {
     onSearch: (east, north) => {
       const { lat, lon } = toWgs(east, north);

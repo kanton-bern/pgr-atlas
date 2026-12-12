@@ -329,7 +329,7 @@ def page_header(title: str, hint: str, chips: Sequence[str] = ()) -> DeltaGenera
 
 
 def expert_chip() -> list[str]:
-    """The header chip while the Expert-Modus is on, else none."""
+    """The header chip while the Erweiterter Modus is on, else none."""
     return [ui_text.t("header.chip_expert")] if st.session_state.get("_expert_active") else []
 
 

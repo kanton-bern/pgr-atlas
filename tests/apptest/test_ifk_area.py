@@ -96,7 +96,7 @@ def test_experten_modus_recomputes_from_the_kept_maxima_and_keeps_the_original()
     at.sidebar.toggle(key="_expert_active").set_value(True).run()
     at.sidebar.slider(key="_expert_p_h_max").set_value(1.0).run()
     result = at.session_state["_ifk_area_ifk"]
-    assert any("Expert-Modus aktiv" in w for w in texts(at.warning))
+    assert any("Erweiterter Modus aktiv" in w for w in texts(at.warning))
     assert result["data"]["expert_mode"] and result["original"] is production
     assert "_ifk_area_job" not in at.session_state  # no second gold read
     assert labels(at.get("download_button")).count("📥 Wahrscheinlichkeiten/Raten") == 1

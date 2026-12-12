@@ -333,10 +333,22 @@ def test_ifk_share_class_checkboxes_filter_circles_and_the_info_opens(open_compo
     comp.render(**render)
     expect(boxes.nth(1)).not_to_be_checked()
 
+    # "Keine" unticks every class, "Alle" ticks them again.
+    page.get_by_role("button", name="Alle Klassen ausblenden").click()
+    expect(boxes.first).not_to_be_checked()
+    assert page.evaluate("window.__testMap.getFilter('anriss-circles-fill')")[2] == [
+        "!",
+        ["in", ["get", "share_class"], ["literal", [5, 0]]],
+    ]
+    page.get_by_role("button", name="Alle Klassen anzeigen").click()
+    expect(boxes.first).to_be_checked()
+    expect(boxes.nth(1)).to_be_checked()
+
     info = page.locator("#al-info")
     expect(info).to_be_hidden()
     page.get_by_role("button", name="Erklärung").click()
     expect(info).to_contain_text("absteigend sortiert und aufsummiert")
+    expect(info).to_contain_text("Anteilᵢ = λᵢ / (λ₁ + λ₂ + … + λₙ)")
     page.get_by_role("button", name="Erklärung").click()
     expect(info).to_be_hidden()
     assert comp.errors == []
