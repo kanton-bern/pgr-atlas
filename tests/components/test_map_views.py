@@ -347,7 +347,7 @@ def test_ifk_share_class_checkboxes_filter_circles_and_the_info_opens(open_compo
     info = page.locator("#al-info")
     expect(info).to_be_hidden()
     page.get_by_role("button", name="Erklärung").click()
-    expect(info).to_contain_text("absteigend sortiert und aufsummiert")
+    expect(info).to_contain_text("absteigend sortiert und zu Quintilen gruppiert")
     expect(info).to_contain_text("Anteilᵢ = λᵢ / (λ₁ + λ₂ + … + λₙ)")
     page.get_by_role("button", name="Erklärung").click()
     expect(info).to_be_hidden()
