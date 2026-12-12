@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <style>
-      /* The colour scale of the anriss circles (the summed event rate λ, log scale).
+      /* The share classes of the anriss circles (views/ifk.py, share_classes).
          Bottom centre like the other colour-scale legends; hidden until a
          pixel with anrisse is selected. */
       #anriss-legend {
@@ -27,19 +27,28 @@
         color: var(--pgr-text);
         margin-bottom: 6px;
       }
-      #anriss-legend .al-bar {
-        height: 16px;
-        width: 100%;
-        border-radius: 4px;
-        border: 1px solid rgba(0, 0, 0, 0.18);
-      }
-      #anriss-legend .al-ticks {
-        display: flex;
-        justify-content: space-between;
+      #anriss-legend table {
+        border-collapse: collapse;
         font-size: var(--mc-body-size);
-        color: #333;
-        margin-top: 4px;
+        color: var(--pgr-text);
+      }
+      #anriss-legend th {
         font-weight: 600;
+        color: #555;
+        text-align: right;
+        padding: 0 0 2px 12px;
+      }
+      #anriss-legend td {
+        padding: 1px 0 1px 12px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      #anriss-legend td:first-child {
+        padding-left: 0;
+      }
+      #anriss-legend td:nth-child(2) {
+        text-align: left;
+        padding-left: 8px;
       }
       /* The outline of an area's anrisse (layers.ts, ANRISS_OUTLINE_COLOR). */
       .legend-dot--anriss-outline {
@@ -54,10 +63,16 @@
       <button type="button" class="legend-close" data-close-target="anriss-legend">✕</button>
       <!-- data-text names the label each element shows (the labels render arg). -->
       <div class="al-title" data-text="anriss_legend_title"></div>
-      <div class="al-bar" id="al-bar"></div>
-      <div class="al-ticks">
-        <span id="al-min"></span><span id="al-mid"></span><span id="al-max"></span>
-      </div>
+      <table>
+        <thead>
+          <tr>
+            <th colspan="2"></th>
+            <th data-text="anriss_legend_count"></th>
+            <th data-text="anriss_legend_share"></th>
+          </tr>
+        </thead>
+        <tbody id="al-rows"></tbody>
+      </table>
     </div>
     <div id="tl-stack">
       <div id="legend">

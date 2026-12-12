@@ -8,6 +8,7 @@ import type { MapGeoJSONFeature, Map as MapLibreMap, MapMouseEvent } from "mapli
 
 import {
   type AnrissLegend,
+  type AnrissLegendRow,
   type ComputeAreaValue,
   type ComputeIfkValue,
   IFK_LABELS,
@@ -37,6 +38,7 @@ import {
   type ProzessquelleLayer,
   setCanvasCursor,
 } from "@/shared/map-controls";
+import { swatch } from "@/shared/layer-box";
 import { prefetchAnriss, prefetchIfk } from "@/shared/prefetch";
 import { SELECTION_FILL_LAYER, SelectionLayer } from "@/shared/selection";
 import { pulseAround } from "@/shared/pulse";
@@ -87,17 +89,34 @@ function applyAreaFilter(map: MapLibreMap, active: ReadonlySet<number>): void {
   for (const id of CIRCLE_LAYERS) map.setFilter(id, filter);
 }
 
-/** Shows the circles' colour scale, or hides it for null (no pixel, or no anrisse). */
+/** One legend row: the class's circle swatch, its name, count and share. */
+function anrissLegendRow(row: AnrissLegendRow): HTMLTableRowElement {
+  const tr = document.createElement("tr");
+  const swatchCell = document.createElement("td");
+  swatchCell.append(
+    // As on the map: the fill at its opacity, the outline solid.
+    swatch("legend-dot", {
+      background: `color-mix(in srgb, ${row.fill} ${String(Math.round(row.opacity * 100))}%, transparent)`,
+      border: `1.5px solid ${row.line}`,
+    }),
+  );
+  tr.append(swatchCell);
+  for (const text of [row.label, row.count, row.share]) {
+    const cell = document.createElement("td");
+    cell.textContent = text;
+    tr.append(cell);
+  }
+  return tr;
+}
+
+/** Shows the circles' share classes, or hides the box for null (no pixel, or no anrisse). */
 function showAnrissLegend(legend: AnrissLegend | null): void {
   const box = element("anriss-legend");
   if (!legend) {
     box.hidden = true;
     return;
   }
-  element("al-bar").style.background = `linear-gradient(to right, ${legend.gradient})`;
-  element("al-min").textContent = legend.vmin_label;
-  element("al-mid").textContent = legend.vmid_label;
-  element("al-max").textContent = legend.vmax_label;
+  element("al-rows").replaceChildren(...legend.rows.map(anrissLegendRow));
   box.hidden = false;
 }
 

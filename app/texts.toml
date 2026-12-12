@@ -352,6 +352,16 @@ fr = "La zone de déclenchement {id} n’existe pas."
 de = "← Pixel abwählen"
 fr = "← Désélectionner le pixel"
 
+[ifk.share_class]
+note = "Row of the map's Anriss legend: the Anrisse in one fifth of the pixel's summed rate, the strongest first; {number} is 1 to 5."
+de = "Fünftel {number}"
+fr = "Cinquième {number}"
+
+[ifk.share_class_negligible]
+note = "Last row of the map's Anriss legend: Anrisse whose own share of the pixel's rate is negligible, drawn as an outline only."
+de = "je unter 0.01 %"
+fr = "chacune sous 0,01 %"
+
 [ifk.zoom_to]
 note = "Button next to \"Pixel abwählen\": flies the map back to the selected pixel and pulses around it."
 de = "⌖ Zum Pixel zoomen"
@@ -1752,6 +1762,11 @@ note = 'A duration in minutes, e.g. "1.5 min" in the estimated and remaining tim
 de = "{value} min"
 fr = "{value} min"
 
+[unit.percent]
+note = 'A percentage, e.g. "28.8 %"; {value} is already formatted.'
+de = "{value} %"
+fr = "{value} %"
+
 # ── Karten ──────────────────────────────────────────────────────────────────
 # The texts on the maps. map.chrome.* is on every map, the others on one or a few.
 
@@ -2116,9 +2131,19 @@ de = "Anrisse, die das Gebiet erreichen"
 fr = "Zones de déclenchement qui atteignent la zone"
 
 [map.ifk.anriss_legend_title]
-note = "Legend title of the coloured Anriss circles."
-de = "Σ Ereignisrate λ [1/Jahr] (log)"
-fr = "Σ taux d’événements λ [1/an] (log)"
+note = "Legend title of the coloured Anriss circles: classed by their share of the pixel's summed event rate."
+de = "Anrisse nach Anteil an der Rate λ"
+fr = "Zones de déclenchement par part du taux λ"
+
+[map.ifk.anriss_legend_count]
+note = "Column header in the Anriss legend: how many Anrisse a row has."
+de = "Anzahl"
+fr = "Nombre"
+
+[map.ifk.anriss_legend_share]
+note = "Column header in the Anriss legend: the row's summed share of the pixel's rate."
+de = "Anteil"
+fr = "Part"
 
 [map.ifk.anriss_popup_rate]
 note = "Line in the Anriss popup; {rate} is a number."

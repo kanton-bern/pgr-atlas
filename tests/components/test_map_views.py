@@ -180,6 +180,28 @@ def test_overview_without_highlight_draws_no_ring(open_component):
 # ── IFK ──────────────────────────────────────────────────────────────────────
 
 
+_ANRISS_LEGEND = {
+    "rows": [
+        {
+            "fill": "#7f1d1d",
+            "opacity": 0.85,
+            "line": "#450a0a",
+            "label": "Fünftel 1",
+            "count": "3",
+            "share": "53.1 %",
+        },
+        {
+            "fill": "#ffffff",
+            "opacity": 0.0,
+            "line": "#6b7280",
+            "label": "je unter 0.01 %",
+            "count": "61",
+            "share": "0.2 %",
+        },
+    ]
+}
+
+
 def test_ifk_anriss_legend_hidden_until_payload_then_collapsible(open_component):
     comp = open_component("overview_ifk", coverage_version=COVERAGE_VERSION)
     anriss_legend = comp.page.locator("#anriss-legend")
@@ -191,18 +213,13 @@ def test_ifk_anriss_legend_hidden_until_payload_then_collapsible(open_component)
         pmtiles_port=0,
         coverage_version=COVERAGE_VERSION,
         anriss_circles_geojson={"type": "FeatureCollection", "features": []},
-        anriss_legend={
-            "gradient": "#ff0, #f00",
-            "vmin_label": "1e-4",
-            "vmid_label": "1e-3",
-            "vmax_label": "1e-2",
-        },
+        anriss_legend=_ANRISS_LEGEND,
     )
     expect(anriss_legend).to_be_visible()
-    expect(comp.page.locator("#al-max")).to_have_text("1e-2")
+    expect(comp.page.locator("#al-rows tr").first).to_contain_text("Fünftel 1")
 
     anriss_legend.locator(".legend-close").click()
-    expect(comp.page.locator("#al-max")).to_be_hidden()
+    expect(comp.page.locator("#al-rows")).to_be_hidden()
     expect(comp.page.locator("#legend")).to_be_visible()
 
     # Stays collapsed across a rerun that sends the legend again; the chip reopens it.
@@ -212,16 +229,11 @@ def test_ifk_anriss_legend_hidden_until_payload_then_collapsible(open_component)
         pmtiles_port=0,
         coverage_version=COVERAGE_VERSION,
         anriss_circles_geojson={"type": "FeatureCollection", "features": []},
-        anriss_legend={
-            "gradient": "#ff0, #f00",
-            "vmin_label": "1e-4",
-            "vmid_label": "1e-3",
-            "vmax_label": "1e-2",
-        },
+        anriss_legend=_ANRISS_LEGEND,
     )
-    expect(comp.page.locator("#al-max")).to_be_hidden()
+    expect(comp.page.locator("#al-rows")).to_be_hidden()
     anriss_legend.locator(".legend-open").click()
-    expect(comp.page.locator("#al-max")).to_have_text("1e-2")
+    expect(comp.page.locator("#al-rows tr").first).to_contain_text("Fünftel 1")
 
 
 def test_ifk_pixel_popup_prefetches_and_names_its_client(open_component):

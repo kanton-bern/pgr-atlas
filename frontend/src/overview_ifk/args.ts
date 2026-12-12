@@ -21,6 +21,8 @@ export const IFK_LABELS = [
   ...AREA_LEGEND_LABELS,
   "anriss_outline",
   "anriss_legend_title",
+  "anriss_legend_count",
+  "anriss_legend_share",
   "anriss_popup_title",
   "anriss_popup_area",
   "anriss_popup_rate",
@@ -35,13 +37,19 @@ export const IFK_LABELS = [
 /** An LV95 pixel centre (x, y). */
 export type Pixel = [number, number];
 
-/** The colour scale of the anriss circles (views/ifk.py's _anriss_legend_payload). */
+/** One share class of the anriss circles: its style, name, count and summed share, formatted. */
+export interface AnrissLegendRow {
+  fill: string;
+  opacity: number;
+  line: string;
+  label: string;
+  count: string;
+  share: string;
+}
+
+/** The share classes of the anriss circles (views/ifk.py's _anriss_legend_payload). */
 export interface AnrissLegend {
-  /** CSS colour stops, e.g. "#ffffcc, #bd0026". */
-  gradient: string;
-  vmin_label: string;
-  vmid_label: string;
-  vmax_label: string;
+  rows: AnrissLegendRow[];
 }
 
 export interface IfkArgs extends TileSidecarArgs, CoverageArgs, TextArgs {
@@ -63,7 +71,7 @@ export interface IfkArgs extends TileSidecarArgs, CoverageArgs, TextArgs {
    * have 100'000 of them, too many for single circles); null: none.
    */
   anriss_outline_geojson: FeatureCollection | null;
-  /** Null hides the colour-scale box. */
+  /** Null hides the legend box. */
   anriss_legend: AnrissLegend | null;
   /** Area classes (m²) ticked on mount; null: all of them, empty: none ("Keine"). */
   initial_active_areas: number[] | null;

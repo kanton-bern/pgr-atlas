@@ -18,6 +18,8 @@ _LABELS = (
     "anriss_area",
     "anriss_outline",
     "anriss_legend_title",
+    "anriss_legend_count",
+    "anriss_legend_share",
     "anriss_popup_rate",
     "pixel_popup_title",
     "pixel_popup_coords",
@@ -98,11 +100,10 @@ def ifk_pixel_map(
     anriss_outline_geojson) -- an area can have 100'000 of them, too many
     for single circles.
 
-    anriss_legend (optional): the color-scale legend for those circles --
-    {'gradient', 'vmin_label', 'vmid_label', 'vmax_label'}, see views/ifk.py's
-    _anriss_legend_payload. Built from the exact same vmin/vmax
-    anriss_circles_geojson normalizes its colors by, so the two never drift
-    out of sync. None hides the legend box (no circles to explain yet).
+    anriss_legend (optional): the legend of those circles' share classes --
+    {'rows': [{'fill', 'opacity', 'line', 'label', 'count', 'share'}]}, see
+    views/ifk.py's _anriss_legend_payload, built from the same classes as the
+    circles' styles. None hides the legend box (no circles to explain yet).
 
     pmtiles_port/pmtiles_path_prefix: reaches pmtiles_server.py for the
     "Prozessquellen" toggle layer (off by default) -- served from

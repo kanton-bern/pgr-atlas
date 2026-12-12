@@ -19,7 +19,6 @@ import logging
 from collections.abc import Mapping
 
 import geopandas as gpd
-import matplotlib.pyplot as plt
 import numpy as np
 import streamlit as st
 from shapely.geometry import Point
@@ -37,7 +36,6 @@ from ifk_map_component import ifk_pixel_map
 from kachel_coverage import pixel_in_coverage
 from probe_core.data_lake import data_interface as data
 from probe_core.derivate import ifk_and_raster
-from raster_overlay import colormap_gradient_css
 from ui_common import (
     anriss_query_params,
     check_in_canton,
@@ -125,47 +123,90 @@ def _select_from_link():
         _select(pixel, prefetch_client=None)
 
 
-def _anriss_legend_payload(vmin_log, vmax_log, cmap="YlOrRd"):
-    """Colour-scale legend of the contributing-Anriss circles. vmin_log and
-    vmax_log are the log10(lambda_ereignis_sum) bounds the circles are
-    coloured by, so the legend always matches the map. lambda_ereignis_sum is
-    a tiny rate (around 1e-9), hence the power-of-ten labels."""
-    vmid_log = (vmin_log + vmax_log) / 2
-    return {
-        "gradient": colormap_gradient_css(plt.get_cmap(cmap)),
-        "vmin_label": ui_text.fmt_ch(10**vmin_log, digits=3),
-        "vmid_label": ui_text.fmt_ch(10**vmid_log, digits=3),
-        "vmax_label": ui_text.fmt_ch(10**vmax_log, digits=3),
-    }
+# The circles' classes: the Anrisse sorted by rate, each in the fifth of the
+# pixel's summed rate where its own share starts (strongest first), and one
+# class for those whose own share is negligible, drawn as an outline only.
+# Rates add up exactly, so a class's share is its share of the expected events.
+SHARE_CLASS_COUNT = 5
+NEGLIGIBLE_SHARE = 1e-4
+# Per class: fill colour, fill opacity, outline colour. Dark to light, then
+# the negligible class's grey outline.
+SHARE_CLASS_STYLES = (
+    ("#7f1d1d", 0.85, "#450a0a"),
+    ("#c81e1e", 0.75, "#7f1d1d"),
+    ("#f05a28", 0.65, "#c2410c"),
+    ("#fb9a4b", 0.55, "#ea580c"),
+    ("#fdd5a5", 0.5, "#d97706"),
+    ("#ffffff", 0.0, "#6b7280"),
+)
 
 
-def _anriss_events_geojson(df, cmap="YlOrRd"):
+def share_classes(rates: np.ndarray) -> np.ndarray:
+    """The class (0-4 by fifth of the summed rate, 5 negligible) of each
+    positive rate, in the given order. A rate's fifth is the one its share
+    starts in when the rates are summed from the largest: the largest is
+    always class 0, however much it carries."""
+    order = np.argsort(-rates, kind="stable")
+    shares = rates[order] / rates.sum()
+    share_before = np.cumsum(shares) - shares
+    sorted_classes = np.minimum(
+        (share_before * SHARE_CLASS_COUNT + 1e-12).astype(int), SHARE_CLASS_COUNT - 1
+    )
+    sorted_classes = np.where(shares < NEGLIGIBLE_SHARE, SHARE_CLASS_COUNT, sorted_classes)
+    classes = np.empty_like(sorted_classes)
+    classes[order] = sorted_classes
+    return classes
+
+
+def _anriss_legend_payload(classes: np.ndarray, rates: np.ndarray) -> dict:
+    """The circles' legend: one row per class with Anrisse, its colours, the
+    number of Anrisse and their summed share of the pixel's rate."""
+    total = rates.sum()
+    rows = []
+    for share_class, (fill, opacity, line) in enumerate(SHARE_CLASS_STYLES):
+        in_class = classes == share_class
+        if not in_class.any():
+            continue
+        label = (
+            ui_text.t("ifk.share_class_negligible")
+            if share_class == SHARE_CLASS_COUNT
+            else ui_text.t("ifk.share_class", number=share_class + 1)
+        )
+        rows.append(
+            {
+                "fill": fill,
+                "opacity": opacity,
+                "line": line,
+                "label": label,
+                "count": ui_text.fmt_ch(int(in_class.sum())),
+                "share": ui_text.t(
+                    "unit.percent",
+                    value=ui_text.fmt_ch(100 * rates[in_class].sum() / total, digits=1),
+                ),
+            }
+        )
+    return {"rows": rows}
+
+
+def _anriss_events_geojson(df):
     """The contributing Anrisse (compute_ifk_default's anriss_events) as
-    true-scale circles, radius sqrt(A/pi), reprojected to WGS84 here.
+    true-scale circles, radius sqrt(A/pi), reprojected to WGS84 here, each
+    styled by its share class (share_classes).
 
-    Colours (log-scale lambda_ereignis_sum) are computed here too; the map
-    only reads the stored fillColor, so no coordinate or colour maths happens
-    in JS.
+    Styles are computed here too; the map only reads the stored fillColor,
+    fillOpacity and lineColor, so no coordinate or colour maths happens in JS.
 
     Returns (geojson, legend), both None if nothing has a positive
     lambda_ereignis_sum."""
     if df is None or df.empty:
         return None, None
-    rates = df["lambda_ereignis_sum"].to_numpy(dtype=np.float64)
-    valid = rates > 0
-    if not np.any(valid):
+    valid_df = df.loc[df["lambda_ereignis_sum"] > 0].reset_index(drop=True)
+    if valid_df.empty:
         return None, None
+    rates = valid_df["lambda_ereignis_sum"].to_numpy(dtype=np.float64)
+    classes = share_classes(rates)
+    styles = [SHARE_CLASS_STYLES[share_class] for share_class in classes]
 
-    log_rates = np.log10(np.where(valid, rates, np.nan))
-    vmin, vmax = float(np.nanmin(log_rates[valid])), float(np.nanmax(log_rates[valid]))
-    span = max(vmax - vmin, 1e-12)  # one Anriss alone must not divide by zero
-    ramp_position = np.clip((log_rates - vmin) / span, 0.0, 1.0)
-    ramp_position = np.where(valid, ramp_position, 0.0)
-    rgb_ints = (plt.get_cmap(cmap)(ramp_position)[:, :3] * 255).astype(np.uint32)
-    packed = (rgb_ints[:, 0] << 16) | (rgb_ints[:, 1] << 8) | rgb_ints[:, 2]
-    hex_colors = [f"#{rgb:06x}" for rgb, is_valid in zip(packed.tolist(), valid) if is_valid]
-
-    valid_df = df.loc[valid].reset_index(drop=True)
     radii = np.sqrt(valid_df["anrissflaeche"].to_numpy(dtype=np.float64) / np.pi)
     circles = [
         Point(x, y).buffer(radius) for x, y, radius in zip(valid_df["x"], valid_df["y"], radii)
@@ -175,12 +216,15 @@ def _anriss_events_geojson(df, cmap="YlOrRd"):
             "id_anriss": valid_df["id_anriss"].astype(int),
             "anrissflaeche": valid_df["anrissflaeche"],
             "lambda_ereignis_sum": valid_df["lambda_ereignis_sum"],
-            "fillColor": hex_colors,
+            "share_class": classes,
+            "fillColor": [fill for fill, _, _ in styles],
+            "fillOpacity": [opacity for _, opacity, _ in styles],
+            "lineColor": [line for _, _, line in styles],
         },
         geometry=circles,
         crs=data.CRS_LV95,
     ).to_crs("EPSG:4326")
-    return json.loads(circles_wgs84.to_json()), _anriss_legend_payload(vmin, vmax, cmap)
+    return json.loads(circles_wgs84.to_json()), _anriss_legend_payload(classes, rates)
 
 
 def _computed_or_none(pixel, prefetched):

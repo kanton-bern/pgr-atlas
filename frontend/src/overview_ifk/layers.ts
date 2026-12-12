@@ -45,13 +45,14 @@ function addCircleLayers(map: MapLibreMap, highlightId: number | null): void {
     id: "anriss-circles-fill",
     type: "fill",
     source: "anriss-circles",
-    paint: { "fill-color": ["get", "fillColor"], "fill-opacity": 0.55 },
+    // Styled per share class in views/ifk.py; the negligible class has no fill.
+    paint: { "fill-color": ["get", "fillColor"], "fill-opacity": ["get", "fillOpacity"] },
   });
   map.addLayer({
     id: "anriss-circles-outline",
     type: "line",
     source: "anriss-circles",
-    paint: { "line-color": ["get", "fillColor"], "line-width": 1.5, "line-opacity": 0.9 },
+    paint: { "line-color": ["get", "lineColor"], "line-width": 1.5, "line-opacity": 0.9 },
   });
   if (highlightId == null) return;
   // "You were just here": a ring around the anriss that was open last. The
