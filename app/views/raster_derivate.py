@@ -554,7 +554,12 @@ def _area_section():
             n_kacheln=n_kacheln,
         )
     )
-    if st.sidebar.button(ui_text.t("area.reset"), key="derivate_reset_btn", width="stretch"):
+    if st.sidebar.button(
+        ui_text.t("area.reset"),
+        key="derivate_reset_btn",
+        width="stretch",
+        help=ui_text.t("area.reset_help"),
+    ):
         for key in ("_derivate_selection", "_derivate_selection_component_nonce"):
             st.session_state.pop(key, None)
         st.rerun()

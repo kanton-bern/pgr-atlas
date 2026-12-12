@@ -228,7 +228,7 @@ def _submit_button(inputs: dict, disabled: bool):
     st.session_state["_raster_request"] = {
         **inputs,
         "selection": st.session_state["_raster_selection"],
-        # Snapshotted at submit: a later Expert-Modus edit doesn't change a
+        # Snapshotted at submit: a later Erweiterter Modus edit doesn't change a
         # running or finished job. No per-Anriss overrides: build_raster_for_bbox
         # has no such parameter.
         "expert_kwargs": expert_mode.override_kwargs(),
@@ -244,7 +244,12 @@ def _reset_button():
         and st.session_state.get("_raster_result") is None
     ):
         return
-    if st.sidebar.button(ui_text.t("area.reset"), key="raster_reset_btn", width="stretch"):
+    if st.sidebar.button(
+        ui_text.t("area.reset"),
+        key="raster_reset_btn",
+        width="stretch",
+        help=ui_text.t("area.reset_help"),
+    ):
         _discard_result()
         st.session_state.pop("_raster_selection", None)
         st.rerun()
@@ -429,7 +434,7 @@ def _handle_selection(map_value: dict | None):
 
 
 def _outcome(request: dict):
-    """The finished job's outcome above the map: the Expert-Modus caveat,
+    """The finished job's outcome above the map: the Erweiterter Modus caveat,
     which holds for every outcome, and anything that is not a plain success.
     A success without the caveat draws no card at all -- its downloads are
     below the map, and an empty bordered box would push the map down for

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 import streamlit as st
 
 # Enough to switch back and forth between a few Anrisse without refetching;
-# each entry can hold every scenario of an Anriss as a DataFrame.
+# each entry can hold every parameter combination of an Anriss as a DataFrame.
 ANRISS_CACHE_SIZE = 5
 
 

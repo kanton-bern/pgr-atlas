@@ -31,6 +31,12 @@ export interface VariableValue {
 }
 
 export interface AnrissArgs extends TileSidecarArgs, TextArgs {
+  /** Which Anriss: its map view is remembered per id (shared-view.ts). */
+  id_anriss: number;
+  /** Frame the Anriss on its first opening (false: opened from IFK, keep the shared view). */
+  frame: boolean;
+  /** Counts the clicks on "Zum Anriss zoomen": a new value zooms to the Anriss and pulses. */
+  zoom_request: number;
   /** Read on the first render only: a new Anriss gets a new component key. */
   bounds: LatLonBounds;
   /** Pixel squares with fillColor and value_label, coloured by Python. */

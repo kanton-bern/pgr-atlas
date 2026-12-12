@@ -1,7 +1,7 @@
 """Anriss: one Anriss's simulation results, per scenario.
 
-The sidebar picks the scenario (A, h, mu, xsi, tau0). The main area shows the
-scenario's pixels on a map with the Umhüllende, then its Statistik (with its
+The sidebar picks the parameter combination (A, h, mu, xsi, tau0). The main area shows the
+parameter combination's pixels on a map with the Umhüllende, then its Statistik (with its
 lambda_Ereignis and return period), then the downloads. "Anriss abwählen" goes
 back to the view the Anriss was opened from.
 
@@ -25,6 +25,7 @@ import pandas as pd
 import streamlit as st
 from pyproj import Transformer
 from shapely.geometry import Point
+from streamlit.delta_generator import DeltaGenerator
 from streamlit.navigation.page import StreamlitPage
 
 import anriss_export
@@ -61,16 +62,16 @@ _MAP_SHALLOW_OPACITY = 0.25
 # map on open -- keeps the envelope from touching the viewport edge.
 _MAP_VIEWPORT_BUFFER_M = 30
 
-# How close a scenario's furthest pixel must get to GOLD_PIXEL_MAX_REACH_M
+# How close a parameter combination's furthest pixel must get to GOLD_PIXEL_MAX_REACH_M
 # before the 800 m circle is on by default -- "nearly touches", not just
 # "exactly at the clipped edge".
 _REACH_CIRCLE_NEAR_MARGIN_M = 50
 
-# Float-equality tolerance for matching a scenario's mu against the selected
+# Float-equality tolerance for matching a parameter combination's mu against the selected
 # value (both float64, so exact == is unreliable).
 _MU_MATCH_TOL = 1e-4
 
-# "Ad-hoc Umhüllende berechnen" (the envelope over every scenario of the
+# "Ad-hoc Umhüllende berechnen" (the envelope over every parameter combination of the
 # Anriss, computed in the app from the gold data) -- hidden since the
 # precomputed Umhüllende covers it; set True to show the button again.
 _SHOW_ADHOC_HULL_BUTTON = False
@@ -87,7 +88,7 @@ _RETURN_QUERY = {
 
 
 class Scenario(NamedTuple):
-    """The selected scenario; as a tuple it is the key of its cached results."""
+    """The selected parameter combination; as a tuple it is the key of its cached results."""
 
     id_anriss: int
     area: int
@@ -103,7 +104,8 @@ class _Loaded:
 
     scenario: Scenario
     entry: AnrissEntry
-    df_sim: pd.DataFrame | None  # the scenario's pixels; None if the Anriss didn't load
+    # The parameter combination's pixels; None if the Anriss didn't load.
+    df_sim: pd.DataFrame | None
     view_target: str
     release_geojson: dict
     reach_circle_geojson: dict
@@ -210,7 +212,7 @@ def _continuous_cells_geojson(df, value_col, cmap="viridis", faint=None):
     is_faint = np.zeros(len(df), dtype=bool) if faint is None else faint.to_numpy(dtype=bool)
     vmin = float(np.nanmin(values[valid]))
     vmax = float(np.nanmax(values[valid]))
-    span = max(vmax - vmin, 1e-12)  # a scenario of one value must not divide by zero
+    span = max(vmax - vmin, 1e-12)  # a parameter combination of one value must not divide by zero
     colormap = plt.get_cmap(cmap)
 
     valid_df = df.loc[valid, ["x", "y", value_col]]
@@ -281,7 +283,7 @@ def _circle_geojson(center, radius, id_anriss, **buffer_kwargs):
 def _compute_adhoc_hull(df_all_scenarios, cached, id_anriss) -> str | None:
     """Fills st.session_state.hull_geojson/_path, which the map draws as
     'Umhüllende (Ad-hoc)' and "Derivate & Export" offers as a download.
-    Reuses the all-scenarios read cached for the parameter dropdowns
+    Reuses the read of every parameter combination, cached for the parameter dropdowns
     (AnrissEntry.all_scenarios) -- no separate S3 round trip.
 
     Returns:
@@ -301,7 +303,7 @@ def _compute_adhoc_hull(df_all_scenarios, cached, id_anriss) -> str | None:
     return ui_text.t("anriss.adhoc_hull_not_indexed", id=id_anriss)
 
 
-# The scenario an Anriss opens with (a client request): μ 0.15, ξ 400 and
+# The parameter combination an Anriss opens with (a client request): μ 0.15, ξ 400 and
 # τ₀ 1000 where the Anriss has them, else the smallest value; A and h start at
 # their smallest (h: the full Bodenmächtigkeit, not its 1.5-fold).
 _DEFAULT_SCENARIO = {"mu": 0.15, "xsi": 400, "tau0": 1000}
@@ -326,7 +328,7 @@ def _parameter_inputs(id_anriss):
         "A [m²]", sorted(event_meta["A"].unique()), key=f"area_{id_anriss}"
     )
     event_meta = event_meta[event_meta["A"] == area]
-    # h stays gold's cm (it keys the scenario); only the label shows m.
+    # h stays gold's cm (it keys the parameter combination); only the label shows m.
     thickness_cm = right_column.selectbox(
         "h [m]",
         sorted(event_meta["h"].unique()),
@@ -356,12 +358,12 @@ def _parameter_inputs(id_anriss):
 
 
 def _update_lambda_ereignis(scenario: Scenario, event_meta):
-    """lambda_Ereignis of the selected scenario (a client request).
+    """lambda_Ereignis of the selected parameter combination (a client request).
 
-    One scalar per scenario, the same for every pixel of the flow, so it
+    One scalar per parameter combination, the same for every pixel of the flow, so it
     comes from a one-row frame built from event_meta's d/mu/xsi/tau0 through
     enrich_with_probabilities (the probability join compute_ifk_default and
-    the Rohdaten export use), not from a full gold read. Cached per scenario,
+    the Rohdaten export use), not from a full gold read. Cached per parameter combination,
     so switching back and forth doesn't repeat the S3 read."""
     if st.session_state.get("_lambda_ereignis_key") == tuple(scenario):
         return
@@ -475,7 +477,7 @@ def _fetch_scenarios(entry: AnrissEntry, id_anriss, status):
     except Exception:
         # Anything else (S3/network error, malformed gold data, ...) is shown,
         # instead of a page that looks stuck.
-        logger.exception("Loading the scenarios of Anriss %s failed", id_anriss)
+        logger.exception("Loading the parameter combinations of Anriss %s failed", id_anriss)
         entry.all_scenarios = _scenarios(failed=True)
 
 
@@ -491,7 +493,7 @@ def _scenario_rows(df_all, scenario: Scenario):
 
 
 def _near_reach_limit(df_sim, release_xy) -> bool:
-    """Whether the scenario's pixels come near GOLD_PIXEL_MAX_REACH_M. Gold
+    """Whether the parameter combination's pixels come near GOLD_PIXEL_MAX_REACH_M. Gold
     pixels are clipped to that radius, so near it the flow may have been cut
     off rather than stopped on its own."""
     if df_sim.empty:
@@ -511,8 +513,8 @@ def _write_geotiffs(df_sim):
 
 
 def _build_geotiffs(df_sim, status):
-    """The scenario's GeoTIFF downloads: a step of `status` on the Anriss's
-    first load, else a spinner of their own (a scenario change)."""
+    """The parameter combination's GeoTIFF downloads: a step of `status` on the Anriss's
+    first load, else a spinner of their own (a parameter combination change)."""
     if status is not None:
         status.write(ui_text.t("anriss.step_map_layers"))
         _write_geotiffs(df_sim)
@@ -543,7 +545,7 @@ def _hull_sidebar(entry: AnrissEntry, id_anriss: int):
 
 
 def _load_scenario(entry: AnrissEntry, scenario: Scenario, release_xy):
-    """Reads the Anriss if it isn't loaded yet and picks the scenario's pixels.
+    """Reads the Anriss if it isn't loaded yet and picks the parameter combination's pixels.
 
     The read shows its steps in one status in the main area (M16). It goes
     away once the Anriss is loaded; if the Anriss didn't load, it stays,
@@ -614,21 +616,34 @@ def _sidebar(id_anriss) -> _Loaded:
     )
 
 
-def _back_button(pages: Mapping[str, StreamlitPage]):
+def _back_button(pages: Mapping[str, StreamlitPage]) -> DeltaGenerator:
     """ "Anriss abwählen" goes back to the view the Anriss was opened from
     (_return_view: set by the map popups, the Anriss-ID lookup and "Zuletzt
-    geöffnet"), else to Einzelne Simulationen (e.g. after a link). Simulierte
-    Ereignisse and IFK restore their map as it was at the click (pan/zoom,
+    geöffnet"), else to Einzelne Simulationen (e.g. after a link). Einzelne
+    Simulationen and IFK restore their map as it was at the click (pan/zoom,
     Anrissfläche filter, the Anriss highlighted), and the URL gets that view's
     link; the other views open as they are. A static label with a back arrow,
     not "Zurück zu {view}": the client preferred it."""
     target = st.session_state.get("_return_view", overview.VIEW_MODE)
     if target not in pages:
         target = overview.VIEW_MODE
-    if st.button(ui_text.t("anriss.deselect"), key="btn_zurueck"):
+    row = st.container(horizontal=True, gap="small")
+    if row.button(ui_text.t("anriss.deselect"), key="btn_zurueck"):
         st.session_state.selected_id_anriss = None
         return_query = _RETURN_QUERY.get(target)
         st.switch_page(pages[target], query_params=return_query() if return_query else None)
+    return row
+
+
+def _request_zoom():
+    st.session_state["_anriss_zoom_request"] = st.session_state.get("_anriss_zoom_request", 0) + 1
+
+
+def _zoom_button(row):
+    """ "Zum Anriss zoomen", next to "Anriss abwählen": brings the map back to
+    the Anriss after the user panned away, framed and pulsed as on its first
+    opening. A callback, so the map of the same run gets the new request."""
+    row.button(ui_text.t("anriss.zoom_to"), key="btn_anriss_zoom", on_click=_request_zoom)
 
 
 def _load_problem(cached: dict, id_anriss: int) -> bool:
@@ -646,8 +661,8 @@ def _load_problem(cached: dict, id_anriss: int) -> bool:
 
 def _map_bounds(hull, df_sim):
     """The map's frame, computed once per Anriss so it stays put across
-    scenarios: the Umhüllende's bbox (every scenario pooled) plus a margin,
-    else the scenario's own extent."""
+    parameter combinations: the Umhüllende's bbox (every parameter combination pooled) plus a margin,
+    else the parameter combination's own extent."""
     if hull is not None:
         margin_m = _MAP_VIEWPORT_BUFFER_M
         xs = np.array([hull["xmin"], hull["xmax"]]) + [-margin_m, margin_m]
@@ -668,7 +683,7 @@ def _map_bounds(hull, df_sim):
 def _overlays(loaded: _Loaded):
     """Outline layers, bottom first. The Umhüllende is off by default (a
     client request); it still frames the map. The 800 m circle is always in
-    the layer box but only on by default when the scenario's pixels come near
+    the layer box but only on by default when the parameter combination's pixels come near
     it; bold, since it's opt-in."""
     hull = loaded.entry.hull
     return [
@@ -721,8 +736,11 @@ def _map(loaded: _Loaded, servers: dict):
         df_sim, view_target, cmap="viridis", faint=df_sim["Fliesstiefe"] < _MAP_MIN_DEPTH_CM
     )
     # Keyed per Anriss: a new Anriss remounts the map (framed on map_bounds),
-    # a scenario or variable change only swaps the data, keeping pan/zoom.
+    # a parameter combination or variable change only swaps the data, keeping pan/zoom.
+    # Opened from IFK, it keeps IFK's view instead of framing.
     picked = anriss_result_map(
+        id_anriss=st.session_state.selected_id_anriss,
+        frame=st.session_state.get("_return_view", overview.VIEW_MODE) != ifk.VIEW_MODE,
         bounds=entry.map_bounds,
         cells_geojson=cells_geojson,
         # The language too: the hover texts are in it.
@@ -734,6 +752,7 @@ def _map(loaded: _Loaded, servers: dict):
         active_variable=view_target,
         pmtiles_port=servers["pmtiles_port"],
         pmtiles_path_prefix=servers["pmtiles_path_prefix"],
+        zoom_request=st.session_state.get("_anriss_zoom_request", 0),
         key=f"anriss_map_{st.session_state.selected_id_anriss}",
     )
     # Streamlit keeps returning the last pick on later reruns; it only counts
@@ -767,7 +786,7 @@ def _rohdaten(entry: AnrissEntry, id_anriss: int) -> dict:
     if entry.rohdaten is None:
         # Built eagerly (fast enough not to need a
         # "vorbereiten" click): an extra S3 read (probability_lookup) and a
-        # join over every scenario, paid once per Anriss.
+        # join over every parameter combination, paid once per Anriss.
         with st.spinner(ui_text.t("anriss.spinner_rohdaten")):
             try:
                 enriched = ifk_and_raster.enrich_with_probabilities(entry.all_scenarios["df"])
@@ -875,7 +894,7 @@ def _downloads(loaded: _Loaded):
 
 
 def _stats(df_sim, view_target):
-    """The scenario's key numbers: its values on the map, then its
+    """The parameter combination's key numbers: its values on the map, then its
     rate and return period."""
     st.header(ui_text.t("anriss.stats_heading"), anchor=False)
     label = _variable_with_unit(view_target)
@@ -899,10 +918,11 @@ def _stats(df_sim, view_target):
 
 
 def _main(loaded: _Loaded, pages: Mapping[str, StreamlitPage], servers: dict):
-    _back_button(pages)
+    button_row = _back_button(pages)
     df_sim = loaded.df_sim
     if not _load_problem(loaded.entry.all_scenarios, loaded.scenario.id_anriss):
         if loaded.view_target in _VARIABLES and df_sim is not None and not df_sim.empty:
+            _zoom_button(button_row)
             _map(loaded, servers)
         else:
             st.write(ui_text.t("anriss.no_data"))
@@ -916,7 +936,7 @@ def _main(loaded: _Loaded, pages: Mapping[str, StreamlitPage], servers: dict):
 
 
 def render(pages: Mapping[str, StreamlitPage], servers: dict, link_error: str | None):
-    """The view: the header, the scenario sidebar, the map, the numbers and
+    """The view: the header, the parameters in the sidebar, the map, the numbers and
     the downloads.
 
     Args:

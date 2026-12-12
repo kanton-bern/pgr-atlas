@@ -19,6 +19,7 @@
 }
 #draw-btn,
 #draw-poly-btn,
+#zoom-btn,
 #clear-btn {
   padding: 5px 14px;
   border-radius: 999px;
@@ -31,6 +32,7 @@
 }
 #draw-btn:hover,
 #draw-poly-btn:hover,
+#zoom-btn:hover,
 #clear-btn:hover {
   background: var(--pgr-brand-dark);
   color: white;

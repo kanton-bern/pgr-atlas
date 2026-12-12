@@ -68,6 +68,10 @@ body {
   align-items: flex-start;
   gap: var(--mc-gap);
   z-index: 10;
+  /* On a short map it scrolls instead of running into the zoom level and
+     scale bar at the bottom left (#zoom-debug ends 62 px above the bottom). */
+  max-height: calc(100% - 20px - 72px);
+  overflow-y: auto;
 }
 #tl-stack > * {
   pointer-events: auto;
@@ -426,6 +430,16 @@ body {
   font-size: var(--mc-body-size);
   pointer-events: none;
   user-select: none;
+}
+/* On a narrow map the bottom-centre colour legends (each view's index.html)
+   reach the zoom level at the bottom left: they move up, above it. `body`
+   outranks the views' own rule. */
+@media (max-width: 560px) {
+  body #value-legend,
+  body #anriss-legend,
+  body #raster-legend {
+    bottom: 72px;
+  }
 }
 
 /* ── Basemap choices, a popover of the control column. <button>s that look

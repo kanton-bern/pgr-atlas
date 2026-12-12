@@ -79,7 +79,7 @@ def test_basemap_popover_works_by_keyboard(app_page):
     buttons = panel.locator(".bm-btn")
 
     # Focus starts on the basemap in use.
-    _expect_focus_ring(frame.get_by_role("button", name="SwissTopo LK"))
+    _expect_focus_ring(frame.get_by_role("button", name="swisstopo LK"))
     assert _pressed(buttons) == ["true", "false", "false"]
     assert _visible_basemap(frame) == ["lk"]
 

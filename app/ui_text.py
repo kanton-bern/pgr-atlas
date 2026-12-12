@@ -285,7 +285,7 @@ def anriss_gold_not_ready(pending_kacheln) -> str:
 
 
 def anriss_rate(lambda_ereignis: float) -> tuple[str, str]:
-    """The scenario's rate and its return period in years, as the Statistik shows them."""
+    """The parameter combination's rate and its return period in years, as the Statistik shows them."""
     return fmt_ch(lambda_ereignis, digits=3), fmt_ch(1.0 / lambda_ereignis)
 
 
@@ -460,7 +460,7 @@ FILE_GS_VARIANTS = {
     "shadowing_building": "ohne_eigenes_gebaeude",
     "shadowing_building_surrounding": "ohne_eigenes_gebaeude_und_umgebung",
 }
-FILE_EXPERT_SUFFIX = "_expertmodus"
+FILE_EXPERT_SUFFIX = "_erweitert"
 
 
 def file_number(value) -> str:

@@ -11,6 +11,7 @@ import type { MapView } from "@/shared/types";
 declare global {
   interface Window {
     __probeMapView?: MapView;
+    __probeOpenedAnrisse?: number[];
   }
 }
 
@@ -46,4 +47,17 @@ export function shareView(map: MapLibreMap, { userMovesOnly = false } = {}): voi
     if (userMovesOnly && !e.originalEvent && !e.userMove) return;
     topWindow().__probeMapView = currentView(map);
   });
+}
+
+/**
+ * Whether this Anriss's map was opened before in this page load; marks it as
+ * opened. Only its first opening frames the Anriss (and may pulse); a later
+ * one opens at the shared view, so switching back to it doesn't move the map.
+ */
+export function openedBefore(idAnriss: number): boolean {
+  const top = topWindow();
+  const opened = top.__probeOpenedAnrisse ?? [];
+  if (opened.includes(idAnriss)) return true;
+  top.__probeOpenedAnrisse = [...opened, idAnriss];
+  return false;
 }

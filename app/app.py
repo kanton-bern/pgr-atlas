@@ -291,9 +291,8 @@ with _status_cm as _init_status:
 
     _init_status.update(label=ui_text.t("startup.pmtiles"))
     _ensure_pmtiles_server()
-    _init_status.write(
-        ui_text.t("startup.server_done", name="PMTiles-Server", port=PMTILES_SERVER_PORT)
-    )
+    _init_status.write(ui_text.t("startup.pmtiles_done"))
+    logging.getLogger(__name__).info("PMTiles-Server on port %s", PMTILES_SERVER_PORT)
 
     # Raster-Derivate view's live map layer: a small Tornado
     # service that crops+colorizes the current viewport directly from the
@@ -311,9 +310,8 @@ with _status_cm as _init_status:
 
     _init_status.update(label=ui_text.t("startup.raster_server"))
     _ensure_derivate_bbox_server()
-    _init_status.write(
-        ui_text.t("startup.server_done", name="Raster-Server", port=DERIVATE_BBOX_SERVER_PORT)
-    )
+    _init_status.write(ui_text.t("startup.raster_server_done"))
+    logging.getLogger(__name__).info("Raster-Server on port %s", DERIVATE_BBOX_SERVER_PORT)
 
 # derivate_bbox_server.py, for the views that link to or draw from it.
 _BBOX_SERVER = dict(port=DERIVATE_BBOX_SERVER_PORT, path_prefix=DERIVATE_BBOX_PATH_PREFIX)
@@ -541,14 +539,18 @@ with st.sidebar.container(key="pgr_nav"):
         if _nav_vm != anriss.VIEW_MODE:
             _nav_link(_nav_page, _nav_page.title)
 
-# "Anriss öffnen" by ID. On the Anriss view it comes after the scenario's
-# parameters, so they sit right under the navigation; elsewhere it comes right
-# under the navigation, with the last opened Anriss below it.
+# "Anriss öffnen" by ID, only where Anrisse are browsed: Einzelne Simulationen
+# and the Anriss view. On the Anriss view it comes after the parameters, so
+# they sit right under the navigation; on Einzelne Simulationen it comes right
+# under the navigation. The last opened Anriss shows on every map view
+# (ui_common.last_opened_anriss_link), under the lookup on Einzelne Simulationen
+# and under the navigation elsewhere.
 if _on_anriss_page:
     _current_page.run()
     anriss_lookup_form(_PAGES[anriss.VIEW_MODE], None, ui_text.t("lookup.label_other"))
 else:
-    anriss_lookup_form(_PAGES[anriss.VIEW_MODE], _current_view, ui_text.t("lookup.label"))
+    if _current_view == overview.VIEW_MODE:
+        anriss_lookup_form(_PAGES[anriss.VIEW_MODE], _current_view, ui_text.t("lookup.label"))
     last_opened_anriss_link(_PAGES[anriss.VIEW_MODE], _current_view)
     _current_page.run()
 

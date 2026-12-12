@@ -1,5 +1,6 @@
 """Einzelne Simulationen, the Anriss-ID lookup and the Anriss view (Specific Simulation)."""
 
+import json
 import threading
 
 import pytest
@@ -81,17 +82,17 @@ def test_deselecting_the_anriss_puts_the_overview_map_view_in_the_url():
 
 
 def test_lookup_of_a_known_anriss_opens_its_view_and_link():
-    at = _lookup(run_view("IFK"), ANRISS_ID)
+    at = _lookup(run_view(OVERVIEW), ANRISS_ID)
     assert anriss_page_shown(at)
     assert at.session_state["selected_id_anriss"] == ANRISS_ID
     assert at.query_params == {"id": str(ANRISS_ID)}
     # The view it was opened from stays marked, and "Anriss abwählen" goes back there.
-    assert current_view(at) == "IFK"
+    assert current_view(at) == OVERVIEW
     assert at.sidebar.number_input(key="_anriss_input").value is None
 
 
 def test_last_opened_reopens_the_anriss_and_remembers_the_view():
-    at = run_view("IFK", _last_opened_id_anriss=ANRISS_ID)
+    at = run_view("IFK", _last_opened_id_anriss=ANRISS_ID, _return_view="IFK")
     last_opened = next(b for b in at.sidebar.button if b.key == "btn_last_opened")
     assert last_opened.label == f"Zuletzt geöffnet: Anriss {ANRISS_ID}"
     last_opened.click()
@@ -101,6 +102,53 @@ def test_last_opened_reopens_the_anriss_and_remembers_the_view():
     assert at.session_state["selected_id_anriss"] == ANRISS_ID
     assert at.query_params == {"id": str(ANRISS_ID)}
     assert current_view(at) == "IFK"
+
+
+@pytest.mark.parametrize("view", ["IFK", "Raster-Derivate", "Raster-Karten", "Gebäudeschatten"])
+def test_last_opened_shows_on_every_map_view(view):
+    """Opened from Einzelne Simulationen: every map view offers it."""
+    at = run_view(view, _last_opened_id_anriss=ANRISS_ID, _return_view=OVERVIEW)
+    last_opened = next(b for b in at.sidebar.button if b.key == "btn_last_opened")
+    assert last_opened.label == f"Zuletzt geöffnet: Anriss {ANRISS_ID}"
+
+
+def test_an_anriss_opened_from_ifk_is_ringed_on_einzelne_simulationen():
+    at = run_view(OVERVIEW, _last_opened_id_anriss=ANRISS_ID, _return_view="IFK")
+    assert any(b.key == "btn_last_opened" for b in at.sidebar.button)
+    assert map_args(at)["highlight_id_anriss"] == ANRISS_ID
+
+
+def test_the_cross_on_ifk_forgets_the_anriss_on_every_view():
+    at = run_view("IFK", _last_opened_id_anriss=ANRISS_ID, _return_view="IFK")
+    next(b for b in at.sidebar.button if b.key == "btn_last_opened_clear").click()
+    at.run()
+    assert_no_exception(at)
+    assert current_view(at) == "IFK"
+    assert "_last_opened_id_anriss" not in at.session_state
+    assert not any(b.key == "btn_last_opened" for b in at.sidebar.button)
+
+
+def _anriss_map_args(at) -> dict:
+    """The args of the Anriss view's result map (the page has other components)."""
+    every_args = [json.loads(c.proto.json_args) for c in at.get("component_instance")]
+    return next(args for args in every_args if "cells_version" in args)
+
+
+def test_zum_anriss_zoomen_counts_a_zoom_request():
+    at = run_view(ANRISS_VIEW, selected_id_anriss=ANRISS_ID, _return_view=OVERVIEW)
+    assert _anriss_map_args(at)["zoom_request"] == 0
+    next(b for b in at.button if b.key == "btn_anriss_zoom").click()
+    at.run()
+    assert_no_exception(at)
+    assert anriss_page_shown(at)
+    assert _anriss_map_args(at)["zoom_request"] == 1
+
+
+def test_an_anriss_opened_from_ifk_keeps_the_view_and_from_the_overview_is_framed():
+    from_ifk = run_view(ANRISS_VIEW, selected_id_anriss=ANRISS_ID, _return_view="IFK")
+    assert _anriss_map_args(from_ifk)["frame"] is False
+    from_overview = run_view(ANRISS_VIEW, selected_id_anriss=ANRISS_ID, _return_view=OVERVIEW)
+    assert _anriss_map_args(from_overview)["frame"] is True
 
 
 def test_deselecting_empties_the_lookup_and_offers_the_last_anriss():
@@ -151,7 +199,7 @@ def test_a_link_to_an_unknown_anriss_says_so_and_offers_the_lookup():
     # Still the Anriss page (its error, and the lookup in the sidebar).
     assert anriss_page_shown(at)
     assert at.session_state["selected_id_anriss"] is None
-    assert f"Anriss {UNKNOWN_ANRISS_ID} nicht im Manifest." in texts(at.error)
+    assert f"Anriss {UNKNOWN_ANRISS_ID} gibt es nicht." in texts(at.error)
     assert at.sidebar.number_input(key="_anriss_input")
 
 
@@ -163,7 +211,7 @@ def test_a_link_with_a_bad_id_says_so():
 
 def test_a_bad_link_keeps_the_anriss_already_open():
     at = _open_link({"id": str(UNKNOWN_ANRISS_ID)}, view=ANRISS_VIEW, selected_id_anriss=ANRISS_ID)
-    assert f"Anriss {UNKNOWN_ANRISS_ID} nicht im Manifest." in texts(at.error)
+    assert f"Anriss {UNKNOWN_ANRISS_ID} gibt es nicht." in texts(at.error)
     assert at.session_state["selected_id_anriss"] == ANRISS_ID
     assert int(at.metric[2].value) > 0
 
@@ -171,7 +219,7 @@ def test_a_bad_link_keeps_the_anriss_already_open():
 def test_lookup_of_an_unknown_anriss_says_so():
     at = _lookup(run_view(OVERVIEW), UNKNOWN_ANRISS_ID)
     assert current_view(at) == OVERVIEW
-    assert f"Anriss {UNKNOWN_ANRISS_ID} nicht im Manifest." in texts(at.sidebar.error)
+    assert f"Anriss {UNKNOWN_ANRISS_ID} gibt es nicht." in texts(at.sidebar.error)
 
 
 @pytest.fixture(scope="module")
@@ -399,7 +447,7 @@ def test_a_failed_anriss_load_is_shown_and_logged(monkeypatch, caplog):
     (error,) = [e for e in texts(at.main.error) if "Anriss" in e]
     assert error.startswith(f"Fehler beim Laden der Daten für Anriss {ANRISS_ID}.")
     assert _INTERNAL not in error
-    assert f"Loading the scenarios of Anriss {ANRISS_ID} failed" in caplog.text
+    assert f"Loading the parameter combinations of Anriss {ANRISS_ID} failed" in caplog.text
     assert _INTERNAL in caplog.text
 
 

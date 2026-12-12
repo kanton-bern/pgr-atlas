@@ -1,9 +1,10 @@
-"""IFK: the pixel a link selects (?x=&y=), the summary above the curves, and the
-curves' number format."""
+"""IFK: the pixel a link selects (?x=&y=), the summary above the curves, the
+circles' share classes, and the curves' number format."""
 
 import re
 
 import altair as alt
+import numpy as np
 import pandas as pd
 import pytest
 import vl_convert
@@ -11,7 +12,7 @@ import vl_convert
 from tests.lake_data import IFK_PIXEL, IFK_PIXEL_OUTSIDE
 from ifk_charts import style_light_chart
 from ui_common import snap_to_pixel
-from views.ifk import pixel_from_query, pixel_query, result_summary
+from views.ifk import pixel_from_query, pixel_query, result_summary, share_classes
 
 _LINK = {"x": "2598502.5", "y": "1137502.5"}
 
@@ -121,7 +122,7 @@ def test_summary_counts_the_anrisse_and_takes_the_highest_return_period_of_all_c
 
 
 def test_summary_leaves_out_anrisse_set_to_zero_and_infinite_return_periods():
-    """Expert-Modus can set an Anriss's rate to zero: an intensity only its
+    """Erweiterter Modus can set an Anriss's rate to zero: an intensity only its
     events reach has p_exceedance 0, so an infinite return period."""
     result = _result(
         [1e-6, 0.0],
@@ -133,3 +134,19 @@ def test_summary_leaves_out_anrisse_set_to_zero_and_infinite_return_periods():
 def test_summary_of_empty_curves_has_no_return_period():
     result = _result([], [_curve([]), _curve([]), _curve([])])
     assert result_summary(result) == (0, None)
+
+
+def test_share_classes_split_the_summed_rate_into_fifths_from_the_strongest():
+    # Shares 30, 25, 20, 15, 9.995, 0.005 % (given in mixed order): each rate
+    # is in the fifth its share starts in; the 0.005 % one is negligible.
+    rates = np.array([15.0, 30.0, 0.005, 25.0, 9.995, 20.0])
+    assert share_classes(rates).tolist() == [3, 0, 5, 1, 4, 2]
+
+
+def test_one_dominant_rate_is_the_first_fifth_alone_and_the_rest_share_the_last():
+    rates = np.array([90.0, 5.0, 4.0, 1.0])
+    assert share_classes(rates).tolist() == [0, 4, 4, 4]
+
+
+def test_one_rate_alone_is_the_first_fifth():
+    assert share_classes(np.array([1e-9])).tolist() == [0]

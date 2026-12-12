@@ -145,7 +145,7 @@ def test_experten_modus_marks_the_result():
     at.sidebar.toggle(key="_expert_active").set_value(True).run()
     at = _submit(at, threshold=0.1)
     run_until(at, _finished)
-    assert any("Expert-Modus aktiv (Beta)" in w for w in texts(_job_card(at).warning))
+    assert any("Erweiterter Modus aktiv (Beta)" in w for w in texts(_job_card(at).warning))
 
 
 def test_reset_clears_selection_and_result():

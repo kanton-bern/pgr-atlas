@@ -18,6 +18,14 @@ _LABELS = (
     "anriss_area",
     "anriss_outline",
     "anriss_legend_title",
+    "anriss_legend_count",
+    "anriss_legend_share",
+    "anriss_legend_info",
+    "anriss_legend_info_label",
+    "anriss_legend_all",
+    "anriss_legend_none",
+    "anriss_legend_all_aria",
+    "anriss_legend_none_aria",
     "anriss_popup_rate",
     "pixel_popup_title",
     "pixel_popup_coords",
@@ -53,7 +61,7 @@ def ifk_pixel_map(
     pmtiles_path_prefix: str = "",
     initial_active_areas: list[float] | None = None,
     highlight_id_anriss: int | None = None,
-    highlight_pixel: tuple[float, float] | None = None,
+    zoom_request: int = 0,
     key: str = "ifk_pixel_map",
 ):
     """Click-to-select LV95 pixel map for the IFK view: shows finalized gold
@@ -98,11 +106,11 @@ def ifk_pixel_map(
     anriss_outline_geojson) -- an area can have 100'000 of them, too many
     for single circles.
 
-    anriss_legend (optional): the color-scale legend for those circles --
-    {'gradient', 'vmin_label', 'vmid_label', 'vmax_label'}, see views/ifk.py's
-    _anriss_legend_payload. Built from the exact same vmin/vmax
-    anriss_circles_geojson normalizes its colors by, so the two never drift
-    out of sync. None hides the legend box (no circles to explain yet).
+    anriss_legend (optional): the legend of those circles' share classes --
+    {'rows': [{'share_class', 'fill', 'opacity', 'line', 'label', 'count',
+    'share'}]}, see
+    views/ifk.py's _anriss_legend_payload, built from the same classes as the
+    circles' styles. None hides the legend box (no circles to explain yet).
 
     pmtiles_port/pmtiles_path_prefix: reaches pmtiles_server.py for the
     "Prozessquellen" toggle layer (off by default) -- served from
@@ -119,16 +127,12 @@ def ifk_pixel_map(
     on" (the JS side's own default); an empty list means none ("Keine").
 
     highlight_id_anriss: draws a blue highlight ring around this one
-    id_anriss among the selected pixel's contributing anrisse (views/ifk.py's
-    _ifk_last_selected_id) -- the anriss that was open just before
-    navigating away. None draws no ring.
+    id_anriss among the selected pixel's contributing anrisse: the last opened
+    Anriss, from whichever view it was opened (ui_common.last_opened_anriss_link).
+    None draws no ring.
 
-    highlight_pixel: draws a dashed grey "ghost" square (LV95 x, y) at the
-    pixel "Pixel abwählen" most recently cleared (views/ifk.py's
-    _ifk_deselected_pixel) -- distinct from selected_pixel's own solid blue
-    square, which marks the currently active pixel (if any). None draws no
-    ghost square; cleared automatically once a new pixel is actively
-    selected."""
+    zoom_request: counts the clicks on "Zum Pixel zoomen" (views/ifk.py); a
+    new value flies to selected_pixel and pulses around it."""
     if not (_FRONTEND_DIR / "index.html").is_file():
         # Streamlit would serve an empty frame, with no error anywhere.
         raise FileNotFoundError(
@@ -148,7 +152,7 @@ def ifk_pixel_map(
         pmtiles_path_prefix=pmtiles_path_prefix,
         initial_active_areas=initial_active_areas,
         highlight_id_anriss=highlight_id_anriss,
-        highlight_pixel=list(highlight_pixel) if highlight_pixel else None,
+        zoom_request=zoom_request,
         key=key,
         **texts(),
     )

@@ -29,6 +29,8 @@ def test_missing_anriss_build_fails_with_the_command_that_fixes_it(tmp_path, mon
     monkeypatch.setattr(anriss_map_component, "_FRONTEND_DIR", tmp_path)
     with pytest.raises(FileNotFoundError, match="npm run build"):
         anriss_map_component.anriss_result_map(
+            id_anriss=1,
+            frame=True,
             bounds=[[46.6, 7.6], [46.61, 7.61]],
             cells_geojson=None,
             cells_version="v1",

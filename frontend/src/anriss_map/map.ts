@@ -1,4 +1,4 @@
-// The Anriss view's result map: one scenario's pixels coloured by the chosen
+// The Anriss view's result map: one parameter combination's pixels coloured by the chosen
 // variable, with the Umhüllende, Anriss and 800m-circle outlines on top.
 //
 // The map is built from the first render and keeps its view across reruns
@@ -12,7 +12,7 @@ import type { Map as MapLibreMap, PaddingOptions } from "maplibre-gl";
 
 import { ANRISS_LABELS, type AnrissArgs, type VariableValue } from "@/anriss_map/args";
 import { showValueLegend, showVariableButtons } from "@/anriss_map/panels";
-import { pulseIfHardToSee } from "@/anriss_map/pulse";
+import { cellsLonLatBounds, pulseAround, pulseIfHardToSee } from "@/shared/pulse";
 import { EMPTY, geojsonSource, replaceData } from "@/shared/geojson-source";
 import { LayerBox, swatch } from "@/shared/layer-box";
 import { toWgs } from "@/shared/lv95";
@@ -26,7 +26,7 @@ import {
   pageTexts,
 } from "@/shared/map-controls";
 import { type OutlineOverlay, OutlineOverlays } from "@/shared/outline-overlays";
-import { shareView, USER_MOVE } from "@/shared/shared-view";
+import { openedBefore, shareView, sharedView, USER_MOVE } from "@/shared/shared-view";
 import type { StreamlitBridge } from "@/shared/streamlit-bridge";
 import { fill, type TextSource } from "@/shared/texts";
 
@@ -121,6 +121,26 @@ function frameClearOfPanels(map: MapLibreMap, args: AnrissArgs): void {
   );
 }
 
+/**
+ * "Zum Anriss zoomen": flies back to the frame the Anriss first opened on and
+ * pulses around its pixels. A move of the user's, so the other maps follow.
+ */
+function zoomToAnriss(map: MapLibreMap, args: AnrissArgs): void {
+  const [[latMin, lonMin], [latMax, lonMax]] = args.bounds;
+  map.once("moveend", () => {
+    const cells = cellsLonLatBounds(args.cells_geojson);
+    if (cells) pulseAround(map, cells);
+  });
+  map.fitBounds(
+    [
+      [lonMin, latMin],
+      [lonMax, latMax],
+    ],
+    { padding: panelPadding(map), duration: 800 },
+    USER_MOVE,
+  );
+}
+
 function outlineSwatch(ov: OutlineOverlay): HTMLElement {
   return swatch("legend-line", {
     borderTopColor: ov.color,
@@ -196,7 +216,11 @@ export function initAnrissMap(
 ): (args: AnrissArgs) => void {
   const texts = pageTexts(ANRISS_LABELS, first);
   const map = createMap(first, texts);
-  // Always opens framed on its Anriss; only the user's own moves go to the other maps.
+  // The first opening from Einzelne Simulationen (or a link or the lookup)
+  // frames the Anriss and may pulse; a later one, or one opened from IFK, keeps
+  // the shared view. Only the user's own moves go to the other maps, not the framing.
+  const framed = first.frame && !openedBefore(first.id_anriss);
+  const keepView = framed ? null : sharedView();
   shareView(map, { userMovesOnly: true });
   initChrome(map, texts, {
     onSearch: (east, north) => {
@@ -211,18 +235,28 @@ export function initAnrissMap(
 
   let latest = first;
   let parts: Parts | null = null;
+  // The request on the map now: the mount's own is not a click.
+  let zoomRequest = first.zoom_request;
   map.on("load", () => {
     parts = addLayers(map);
     wireHover(map, parts, texts);
     applyRender(map, parts, latest, bridge);
-    frameClearOfPanels(map, latest);
-    // Once per opened Anriss (the component is keyed per Anriss).
-    pulseIfHardToSee(map, latest.cells_geojson, panelPadding(map));
+    if (keepView) {
+      map.jumpTo({ center: [keepView.lon, keepView.lat], zoom: keepView.zoom });
+    } else {
+      frameClearOfPanels(map, latest);
+      if (framed) pulseIfHardToSee(map, latest.cells_geojson, panelPadding(map));
+    }
   });
 
   return (args) => {
     texts.update(args);
     latest = args;
-    if (parts) applyRender(map, parts, args, bridge);
+    if (!parts) return;
+    applyRender(map, parts, args, bridge);
+    if (args.zoom_request !== zoomRequest) {
+      zoomRequest = args.zoom_request;
+      zoomToAnriss(map, args);
+    }
   };
 }

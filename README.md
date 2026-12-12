@@ -49,7 +49,7 @@ views:
 | **Benutzerdefinierte Raster** | Draw an area and get raster maps for it, calculated on demand. |
 | **Gebäudeschatten** | Simulations released from building footprints instead of Anrisse: for the whole canton, which areas a flow starting at a building reaches, and which other buildings it affects. Click a building or a pixel for the details. |
 
-Intensität-Frequenz and Benutzerdefinierte Raster have an **Expert-Modus** (beta), in which you can
+Intensität-Frequenz and Benutzerdefinierte Raster have an **Erweiterter Modus** (beta), in which you can
 change the probabilities the calculation uses. The IFK charts then keep the standard curve as a
 grey "Original" line for comparison.
 

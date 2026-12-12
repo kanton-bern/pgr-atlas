@@ -190,7 +190,7 @@ def test_map_legend_and_toggles_inside_app(app_page):
 def test_expert_modus_toggle_and_expanders(app_page, go_to_view):
     go_to_view("IFK")
     sidebar = app_page.locator("[data-testid='stSidebar']")
-    toggle = sidebar.locator("[data-testid='stCheckbox']", has_text="Expert-Modus")
+    toggle = sidebar.locator("[data-testid='stCheckbox']", has_text="Erweiterter Modus")
     toggle.click()
     wait_for_rerun(app_page)
     assert_no_streamlit_exception(app_page)
