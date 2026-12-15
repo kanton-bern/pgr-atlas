@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cellsLonLatBounds, needsPulse } from "@/anriss_map/pulse";
+import { cellsLonLatBounds, needsPulse } from "@/shared/pulse";
 
 const VISIBLE = { left: 0, top: 0, right: 900, bottom: 600 };
 

@@ -25,7 +25,7 @@ RETURN_PERIOD_HEADER = "Wiederkehrperiode [Jahre]"
 # p_exceedance is an annual rate (the summed lambda_Ereignis of every event at
 # least this intense), not a probability -- hence lambda_, like lambda_Ereignis.
 EXCEEDANCE_HEADER = "lambda_Überschreitung"
-# The production values next to an Expert-Modus curve.
+# The production values next to an Erweiterter Modus curve.
 EXCEEDANCE_ORIGINAL_HEADER = "lambda_Überschreitung_original"
 RETURN_PERIOD_ORIGINAL_HEADER = "Wiederkehrperiode_original [Jahre]"
 
@@ -59,7 +59,7 @@ def rohdaten_file_name(x, y, expert: bool) -> str:
 
 
 def wahrscheinlichkeiten_file_name(x, y) -> str:
-    """The Expert-Modus probabilities (JSON) behind a pixel's curves."""
+    """The Erweiterter Modus probabilities (JSON) behind a pixel's curves."""
     return f"ifk_wahrscheinlichkeiten_{pixel_slug(x, y)}{_expert_suffix(True)}.json"
 
 
@@ -71,7 +71,7 @@ def curve_csv_bytes(
 
     Args:
         original: the production curve of the same pixel, for an
-            Expert-Modus curve. Its rate and return period are added per
+            Erweiterter Modus curve. Its rate and return period are added per
             intensity as '..._original' columns.
     """
     if original is not None:
@@ -127,7 +127,7 @@ def area_rohdaten_file_name(selection: dict, expert: bool, extension: str) -> st
 
 
 def area_wahrscheinlichkeiten_file_name(selection: dict) -> str:
-    """The Expert-Modus probabilities (JSON) behind an area's curves."""
+    """The Erweiterter Modus probabilities (JSON) behind an area's curves."""
     return f"ifk_gebiet_wahrscheinlichkeiten_{area_slug(selection)}{_expert_suffix(True)}.json"
 
 

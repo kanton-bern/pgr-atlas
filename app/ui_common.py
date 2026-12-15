@@ -18,6 +18,9 @@ import ui_text
 from probe_core.data_lake import data_interface as data
 from probe_core.derivate import ifk_and_raster
 
+# Einzelne Simulationen's view mode (views/overview.py takes it from here):
+# where an Anriss counts as opened from when no view opened it.
+
 # Kanton Bern in WGS84, with a margin: the box a link's map view or pixel must
 # lie in (the same box as gebaeudeschatten_view._CANTON_BOUNDS).
 CANTON_LAT_RANGE = (46.30, 47.35)
@@ -326,7 +329,7 @@ def page_header(title: str, hint: str, chips: Sequence[str] = ()) -> DeltaGenera
 
 
 def expert_chip() -> list[str]:
-    """The header chip while the Expert-Modus is on, else none."""
+    """The header chip while the Erweiterter Modus is on, else none."""
     return [ui_text.t("header.chip_expert")] if st.session_state.get("_expert_active") else []
 
 
@@ -399,20 +402,21 @@ def anriss_lookup_form(anriss_page: StreamlitPage, return_view: str | None, labe
 
 
 def clear_last_opened_anriss():
-    """Forgets the last opened Anriss: its "Zuletzt geöffnet" line and its
-    ring on the overview map, which both read _last_opened_id_anriss."""
+    """Forgets the last opened Anriss: its "Zuletzt geöffnet" line on every
+    map view and its ring on Einzelne Simulationen and IFK, which all read
+    _last_opened_id_anriss."""
     st.session_state.pop("_last_opened_id_anriss", None)
 
 
 def last_opened_anriss_link(anriss_page: StreamlitPage, return_view: str | None):
-    """ "Zuletzt geöffnet: Anriss <id>" under the lookup, on every page but the
-    Anriss view: one click back to the last Anriss, which has no link of its
-    own in the navigation. A button styled as a link, so the click can also
-    remember the view to come back to (None on a legal page: keep the one
-    set before). The grey cross next to it forgets the Anriss, and the line
-    goes until the next Anriss is opened."""
+    """ "Zuletzt geöffnet: Anriss <id>" on every map view (app.py), whichever
+    view the Anriss was opened from: one click back to the last Anriss, which
+    has no link of its own in the navigation. A button styled as a link, so the
+    click can also remember the view to come back to. The grey cross next to it
+    forgets the Anriss on every view, until the next Anriss is opened. The
+    legal pages (return_view None) show nothing."""
     id_anriss = st.session_state.get("_last_opened_id_anriss")
-    if id_anriss is None:
+    if return_view is None or id_anriss is None:
         return
     with st.sidebar.container(
         key="pgr_last_opened", horizontal=True, vertical_alignment="center", gap="small"

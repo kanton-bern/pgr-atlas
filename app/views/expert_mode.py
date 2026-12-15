@@ -1,10 +1,10 @@
-"""Expert-Modus: ad-hoc probability overrides for IFK and Raster-Karten.
+"""Erweiterter Modus: ad-hoc probability overrides for IFK and Raster-Karten.
 
 Open to every user of the app, off by default. The
 overrides live in this session only and are never written to S3.
 compute_ifk_default and build_raster_for_bbox default every override to
 None, so with the toggle off override_kwargs() returns {} and both views
-compute exactly what they compute without Expert-Modus.
+compute exactly what they compute without Erweiterter Modus.
 """
 
 import json
@@ -40,7 +40,7 @@ _WIDGET_KEYS = ("_expert_active", "_expert_p_h_mean")
 
 # Pixels; wide enough for "1000" and "1500" in the p_Ablauf editor.
 _PARAM_COLUMN_WIDTH = 36
-# Pixels; with the three parameter columns it fits the Expert-Modus box
+# Pixels; with the three parameter columns it fits the Erweiterter Modus box
 # without sideways scrolling, and holds the whole header "p_Ablauf" next to
 # Streamlit's edit icon.
 _ABLAUF_COLUMN_WIDTH = 80
@@ -69,14 +69,14 @@ def _ablauf_valid(ablauf_df) -> bool:
 
 def override_kwargs(include_anriss: bool = False) -> dict:
     """kwargs to splat into compute_ifk_default/build_raster_for_bbox from
-    the current Expert-Modus sidebar state.
+    the current Erweiterter Modus sidebar state.
 
     Args:
         include_anriss: True only for compute_ifk_default (IFK view);
             build_raster_for_bbox has no per-Anriss override parameter.
 
     Returns:
-        {} with Expert-Modus off. A p_Ablauf edit that doesn't sum to 1 is
+        {} with Erweiterter Modus off. A p_Ablauf edit that doesn't sum to 1 is
         left out rather than passed on to raise: the sidebar already shows it
         as not applied, so it shouldn't break the pixel or raster below.
     """
@@ -263,7 +263,7 @@ def _ablauf_editor():
 
     # The whole-table actions sit right under the sum they fix, above the zero
     # form, so they don't read as its steps. Stacked: side by side their labels
-    # don't fit the Expert-Modus box.
+    # don't fit the Erweiterter Modus box.
     if st.button(
         ui_text.t("expert.ablauf_normalize"),
         key="_expert_ablauf_normalize_btn",
@@ -290,7 +290,7 @@ def _clear_overrides():
 
 
 def render_sidebar():
-    """The Expert-Modus toggle and, while it is on, the override editors."""
+    """The Erweiterter Modus toggle and, while it is on, the override editors."""
     # One white box holding the toggle and, while it is on, the beta note and
     # the editors, so the mode reads as one group and not as just another
     # sidebar row (client feedback). The box is its own separator: no rule

@@ -102,13 +102,18 @@ def test_each_legal_page_has_one_h1_and_the_footer(page):
 
 
 @pytest.mark.parametrize("view", list(_TITLES))
-def test_each_view_has_its_header_and_the_anriss_lookup(view):
-    """run_view also checks that the view's own link is the one marked."""
+def test_each_view_has_its_header_and_the_anriss_lookup_only_on_einzelne_simulationen(view):
+    """run_view also checks that the view's own link is the one marked. The
+    lookup belongs where Anrisse are browsed, not on the other views."""
     at = run_view(view)
     assert page_title(at) == _TITLES[view]
-    lookup = at.sidebar.number_input(key="_anriss_input")
-    assert lookup.label == "Anriss-ID"
-    assert lookup.value is None
+    lookups = [n for n in at.sidebar.number_input if n.key == "_anriss_input"]
+    if view == "Overview (All Events)":
+        (lookup,) = lookups
+        assert lookup.label == "Anriss-ID"
+        assert lookup.value is None
+    else:
+        assert lookups == []
 
 
 def test_the_open_anriss_is_its_page_title_and_its_view_stays_marked():

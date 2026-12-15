@@ -1,7 +1,7 @@
 // The IFK map's own layers, added on 'load' after the gold coverage and the
 // Prozessquellen. Order is draw order, bottom to top: the outline of an area's
 // anrisse, a pixel's anriss circles, their highlight ring, the pixel grid, the
-// selected pixel, the deselected pixel.
+// selected pixel.
 
 import type { FeatureCollection } from "geojson";
 import type { FilterSpecification, GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
@@ -23,7 +23,6 @@ export interface IfkSources {
   outline: GeoJSONSource;
   circles: GeoJSONSource;
   selected: GeoJSONSource;
-  deselected: GeoJSONSource;
 }
 
 function addOutlineLayers(map: MapLibreMap): void {
@@ -46,13 +45,14 @@ function addCircleLayers(map: MapLibreMap, highlightId: number | null): void {
     id: "anriss-circles-fill",
     type: "fill",
     source: "anriss-circles",
-    paint: { "fill-color": ["get", "fillColor"], "fill-opacity": 0.55 },
+    // Styled per share class in views/ifk.py; the negligible class has no fill.
+    paint: { "fill-color": ["get", "fillColor"], "fill-opacity": ["get", "fillOpacity"] },
   });
   map.addLayer({
     id: "anriss-circles-outline",
     type: "line",
     source: "anriss-circles",
-    paint: { "line-color": ["get", "fillColor"], "line-width": 1.5, "line-opacity": 0.9 },
+    paint: { "line-color": ["get", "lineColor"], "line-width": 1.5, "line-opacity": 0.9 },
   });
   if (highlightId == null) return;
   // "You were just here": a ring around the anriss that was open last. The
@@ -74,18 +74,13 @@ function addCircleLayers(map: MapLibreMap, highlightId: number | null): void {
   });
 }
 
-function addPixelLayers(
-  map: MapLibreMap,
-  id: string,
-  pixel: Pixel | null,
-  haloOpacity: number,
-): void {
+function addPixelLayers(map: MapLibreMap, id: string, pixel: Pixel | null): void {
   map.addSource(id, { type: "geojson", data: pixelSquare(pixel) });
   map.addLayer({
     id: `${id}-halo`,
     type: "line",
     source: id,
-    paint: { "line-color": "#ffffff", "line-width": 5, "line-opacity": haloOpacity },
+    paint: { "line-color": "#ffffff", "line-width": 5, "line-opacity": 0.9 },
   });
   map.addLayer({
     id: `${id}-outline`,
@@ -100,7 +95,6 @@ export interface IfkLayerArgs {
   circles: FeatureCollection | null;
   highlightId: number | null;
   selected: Pixel | null;
-  deselected: Pixel | null;
 }
 
 export function addIfkLayers(map: MapLibreMap, args: IfkLayerArgs): IfkSources {
@@ -109,13 +103,10 @@ export function addIfkLayers(map: MapLibreMap, args: IfkLayerArgs): IfkSources {
   map.addSource("anriss-circles", { type: "geojson", data: args.circles ?? EMPTY });
   addCircleLayers(map, args.highlightId);
   addPixelGridLayer(map);
-  addPixelLayers(map, "selected-pixel", args.selected, 0.9);
-  // The pixel "Pixel abwählen" just cleared.
-  addPixelLayers(map, "deselected-pixel", args.deselected, 0.8);
+  addPixelLayers(map, "selected-pixel", args.selected);
   return {
     outline: geojsonSource(map, "anriss-outline"),
     circles: geojsonSource(map, "anriss-circles"),
     selected: geojsonSource(map, "selected-pixel"),
-    deselected: geojsonSource(map, "deselected-pixel"),
   };
 }

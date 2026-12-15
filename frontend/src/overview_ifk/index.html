@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <style>
-      /* The colour scale of the anriss circles (the summed event rate λ, log scale).
+      /* The share classes of the anriss circles (views/ifk.py, share_classes).
          Bottom centre like the other colour-scale legends; hidden until a
          pixel with anrisse is selected. */
       #anriss-legend {
@@ -27,19 +27,65 @@
         color: var(--pgr-text);
         margin-bottom: 6px;
       }
-      #anriss-legend .al-bar {
-        height: 16px;
-        width: 100%;
-        border-radius: 4px;
-        border: 1px solid rgba(0, 0, 0, 0.18);
-      }
-      #anriss-legend .al-ticks {
-        display: flex;
-        justify-content: space-between;
+      #anriss-legend table {
+        border-collapse: collapse;
         font-size: var(--mc-body-size);
-        color: #333;
-        margin-top: 4px;
+        color: var(--pgr-text);
+      }
+      #anriss-legend th {
         font-weight: 600;
+        color: #555;
+        text-align: right;
+        padding: 0 0 2px 12px;
+      }
+      #anriss-legend td {
+        padding: 1px 0 1px 12px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      #anriss-legend td:first-child {
+        padding-left: 0;
+      }
+      #anriss-legend td:nth-child(2) {
+        padding-left: 6px;
+      }
+      #anriss-legend td:nth-child(3) {
+        text-align: left;
+        padding-left: 8px;
+      }
+      #anriss-legend td input {
+        margin: 0;
+      }
+      #anriss-legend .al-title-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+      #anriss-legend .al-title-row .al-title {
+        margin-bottom: 0;
+      }
+      #anriss-legend .al-info-btn {
+        border: none;
+        background: none;
+        padding: 0 2px;
+        font-size: 15px;
+        line-height: 1;
+        color: #1d4ed8;
+        cursor: pointer;
+      }
+      #anriss-legend .al-info {
+        max-width: 300px;
+        margin: 0 0 8px;
+        font-size: var(--mc-body-size);
+        line-height: 1.4;
+        color: var(--pgr-text);
+        /* The formula stands on its own line (\n in the text). */
+        white-space: pre-line;
+      }
+      #anriss-legend th.al-all-none {
+        text-align: left;
+        font-weight: 400;
       }
       /* The outline of an area's anrisse (layers.ts, ANRISS_OUTLINE_COLOR). */
       .legend-dot--anriss-outline {
@@ -53,11 +99,46 @@
     <div id="anriss-legend" hidden>
       <button type="button" class="legend-close" data-close-target="anriss-legend">✕</button>
       <!-- data-text names the label each element shows (the labels render arg). -->
-      <div class="al-title" data-text="anriss_legend_title"></div>
-      <div class="al-bar" id="al-bar"></div>
-      <div class="al-ticks">
-        <span id="al-min"></span><span id="al-mid"></span><span id="al-max"></span>
+      <div class="al-title-row">
+        <div class="al-title" data-text="anriss_legend_title"></div>
+        <button
+          type="button"
+          id="al-info-btn"
+          class="al-info-btn"
+          aria-expanded="false"
+          aria-controls="al-info"
+        >
+          ⓘ
+        </button>
       </div>
+      <p id="al-info" class="al-info" data-text="anriss_legend_info" hidden></p>
+      <table>
+        <thead>
+          <tr>
+            <!-- "Alle · Keine": tick or untick every class (map.ts, wireLegendAllNone). -->
+            <th colspan="3" class="al-all-none">
+              <span class="area-classes-links">
+                <button
+                  type="button"
+                  id="al-all"
+                  class="area-classes-link"
+                  data-text="anriss_legend_all"
+                ></button>
+                <span class="area-classes-separator" aria-hidden="true"></span>
+                <button
+                  type="button"
+                  id="al-none"
+                  class="area-classes-link"
+                  data-text="anriss_legend_none"
+                ></button>
+              </span>
+            </th>
+            <th data-text="anriss_legend_count"></th>
+            <th data-text="anriss_legend_share"></th>
+          </tr>
+        </thead>
+        <tbody id="al-rows"></tbody>
+      </table>
     </div>
     <div id="tl-stack">
       <div id="legend">
@@ -104,6 +185,7 @@
           aria-pressed="false"
           data-text="draw_polygon"
         ></button>
+        <button type="button" id="zoom-btn" data-text="draw_zoom" hidden></button>
         <button type="button" id="clear-btn" data-text="draw_clear" hidden></button>
         <div id="bbox-readout"></div>
       </div>

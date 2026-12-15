@@ -68,6 +68,8 @@ SELECTION = (
     "draw_rect",
     "draw_polygon",
     "draw_clear",
+    "draw_zoom",
+    "draw_clear_help",
 )
 # The opacity slider of a raster layer (shared/layer-box.ts): Raster and Gebäudeschatten maps.
 RASTER_OPACITY = ("opacity", "opacity_aria", "opacity_value")

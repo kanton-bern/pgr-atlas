@@ -4,10 +4,17 @@
 // click inside it, computes it, and its anrisse show as one outline.
 
 import * as maplibregl from "maplibre-gl";
-import type { MapGeoJSONFeature, Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
+import type {
+  ExpressionSpecification,
+  FilterSpecification,
+  MapGeoJSONFeature,
+  Map as MapLibreMap,
+  MapMouseEvent,
+} from "maplibre-gl";
 
 import {
   type AnrissLegend,
+  type AnrissLegendRow,
   type ComputeAreaValue,
   type ComputeIfkValue,
   IFK_LABELS,
@@ -37,8 +44,10 @@ import {
   type ProzessquelleLayer,
   setCanvasCursor,
 } from "@/shared/map-controls";
+import { swatch } from "@/shared/layer-box";
 import { prefetchAnriss, prefetchIfk } from "@/shared/prefetch";
 import { SELECTION_FILL_LAYER, SelectionLayer } from "@/shared/selection";
+import { pulseAround } from "@/shared/pulse";
 import { ringBounds } from "@/shared/selection-geometry";
 import { currentView, shareView, sharedView } from "@/shared/shared-view";
 import type { StreamlitBridge } from "@/shared/streamlit-bridge";
@@ -57,6 +66,8 @@ const MIN_ZOOM = 7;
 const MAX_ZOOM = 21;
 const SELECTED_PIXEL_ZOOM = 18;
 const SELECTED_AREA_ZOOM = 15;
+/** Half a gold pixel's side (5 m), from its centre. */
+const PIXEL_HALF_SIZE_M = 2.5;
 // Reads as "30 m" on the scale bar, and shows the pixel grid right away.
 const SEARCH_ZOOM = 17.1;
 
@@ -79,23 +90,132 @@ function nonce(): number {
   return Date.now() + Math.random();
 }
 
-function applyAreaFilter(map: MapLibreMap, active: ReadonlySet<number>): void {
-  const filter = areaFilter(active, AREA_PROPERTY);
-  for (const id of CIRCLE_LAYERS) map.setFilter(id, filter);
+/**
+ * What hides circles: the area classes ticked in the layer box, and the share
+ * classes unticked in the Anriss legend. Both last as long as the map, across
+ * pixels; a share class a new pixel has but the user never unticked shows.
+ */
+interface CircleFilter {
+  areas: Set<number>;
+  hiddenShareClasses: Set<number>;
 }
 
-/** Shows the circles' colour scale, or hides it for null (no pixel, or no anrisse). */
-function showAnrissLegend(legend: AnrissLegend | null): void {
+function applyCircleFilter(map: MapLibreMap, filter: CircleFilter): void {
+  const parts: ExpressionSpecification[] = [];
+  // areaFilter builds expressions only, never a legacy filter.
+  const byArea = areaFilter(filter.areas, AREA_PROPERTY) as ExpressionSpecification | null;
+  if (byArea) parts.push(byArea);
+  if (filter.hiddenShareClasses.size > 0) {
+    parts.push(["!", ["in", ["get", "share_class"], ["literal", [...filter.hiddenShareClasses]]]]);
+  }
+  const combined: FilterSpecification | null =
+    parts.length > 1 ? ["all", ...parts] : (parts[0] ?? null);
+  for (const id of CIRCLE_LAYERS) map.setFilter(id, combined);
+}
+
+/** One legend row: a checkbox that shows or hides the class, its circle swatch, name, count and share. */
+function anrissLegendRow(
+  row: AnrissLegendRow,
+  hidden: Set<number>,
+  onChange: () => void,
+): HTMLTableRowElement {
+  const tr = document.createElement("tr");
+  const checkboxId = `al-class-${String(row.share_class)}`;
+  const checkboxCell = document.createElement("td");
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.id = checkboxId;
+  checkbox.dataset.shareClass = String(row.share_class);
+  checkbox.checked = !hidden.has(row.share_class);
+  checkbox.addEventListener("change", () => {
+    if (checkbox.checked) hidden.delete(row.share_class);
+    else hidden.add(row.share_class);
+    onChange();
+  });
+  checkboxCell.append(checkbox);
+  tr.append(checkboxCell);
+  const swatchCell = document.createElement("td");
+  swatchCell.append(
+    // As on the map: the fill at its opacity, the outline solid.
+    swatch("legend-dot", {
+      background: `color-mix(in srgb, ${row.fill} ${String(Math.round(row.opacity * 100))}%, transparent)`,
+      border: `1.5px solid ${row.line}`,
+    }),
+  );
+  tr.append(swatchCell);
+  const labelCell = document.createElement("td");
+  const label = document.createElement("label");
+  label.htmlFor = checkboxId;
+  label.textContent = row.label;
+  labelCell.append(label);
+  tr.append(labelCell);
+  for (const text of [row.count, row.share]) {
+    const cell = document.createElement("td");
+    cell.textContent = text;
+    tr.append(cell);
+  }
+  return tr;
+}
+
+/**
+ * Shows the circles' share classes, each with its checkbox, or hides the box
+ * for null (no pixel, or no anrisse).
+ */
+function showAnrissLegend(
+  legend: AnrissLegend | null,
+  hidden: Set<number>,
+  onChange: () => void,
+): void {
   const box = element("anriss-legend");
   if (!legend) {
     box.hidden = true;
     return;
   }
-  element("al-bar").style.background = `linear-gradient(to right, ${legend.gradient})`;
-  element("al-min").textContent = legend.vmin_label;
-  element("al-mid").textContent = legend.vmid_label;
-  element("al-max").textContent = legend.vmax_label;
+  element("al-rows").replaceChildren(
+    ...legend.rows.map((row) => anrissLegendRow(row, hidden, onChange)),
+  );
   box.hidden = false;
+}
+
+/** The ⓘ next to the legend's title opens and closes the explanation under it. */
+function wireLegendInfo(texts: IfkTexts): void {
+  const button = element("al-info-btn");
+  const info = element("al-info");
+  texts.bind(() => {
+    button.setAttribute("aria-label", texts.labels.anriss_legend_info_label);
+    button.title = texts.labels.anriss_legend_info_label;
+  });
+  button.addEventListener("click", () => {
+    info.hidden = !info.hidden;
+    button.setAttribute("aria-expanded", String(!info.hidden));
+  });
+}
+
+/** "Alle · Keine" in the legend's header tick or untick every class it shows. */
+function wireLegendAllNone(texts: IfkTexts, hidden: Set<number>, onChange: () => void): void {
+  const allButton = element("al-all");
+  const noneButton = element("al-none");
+  texts.bind(() => {
+    allButton.setAttribute("aria-label", texts.labels.anriss_legend_all_aria);
+    noneButton.setAttribute("aria-label", texts.labels.anriss_legend_none_aria);
+  });
+  const setAll = (ticked: boolean) => {
+    const checkboxes =
+      element("al-rows").querySelectorAll<HTMLInputElement>("input[type=checkbox]");
+    for (const checkbox of checkboxes) {
+      checkbox.checked = ticked;
+      const shareClass = Number(checkbox.dataset.shareClass);
+      if (ticked) hidden.delete(shareClass);
+      else hidden.add(shareClass);
+    }
+    onChange();
+  };
+  allButton.addEventListener("click", () => {
+    setAll(true);
+  });
+  noneButton.addEventListener("click", () => {
+    setAll(false);
+  });
 }
 
 /** `template` filled with `values`, escaped for popup HTML. */
@@ -179,16 +299,24 @@ interface ClickContext {
   active: ReadonlySet<number>;
   bridge: StreamlitBridge;
   clientId: string;
+  /** The pixel Python has selected (its last render's), or null. */
+  confirmedPixel: Pixel | null;
 }
 
 function selectPixel(ctx: ClickContext, popups: TextPopup, e: MapMouseEvent): void {
   const { E, N } = fromWgs(e.lngLat.lat, e.lngLat.lng);
   const pixel: Pixel = [snapToPixel(E), snapToPixel(N)];
-  replaceData(ctx.sources.selected, pixelSquare(pixel));
-  // A new pixel replaces the square of the one "Pixel abwählen" cleared.
-  replaceData(ctx.sources.deselected, EMPTY);
   const { lat, lon } = toWgs(...pixel);
-  popups.show([lon, lat], () => pixelPopupHtml(pixel, ctx.texts));
+  // The square is only a proposal until "IFK berechnen": a popup closed
+  // without it puts back the square of the pixel Python has (or none).
+  popups.show(
+    [lon, lat],
+    () => pixelPopupHtml(pixel, ctx.texts),
+    () => {
+      replaceData(ctx.sources.selected, pixelSquare(ctx.confirmedPixel));
+    },
+  );
+  replaceData(ctx.sources.selected, pixelSquare(pixel));
   prefetchIfk(ctx.tiles, pixel[0], pixel[1], ctx.clientId);
 }
 
@@ -233,39 +361,44 @@ function wireMapClicks(ctx: ClickContext, popups: TextPopup): void {
   }
 }
 
+/** The value a popup button sends to Python; null: none (an area button without an area). */
+function popupButtonValue(
+  ctx: ClickContext,
+  btn: HTMLElement,
+): ComputeAreaValue | OpenAnrissValue | ComputeIfkValue | null {
+  const { anrissId, x, y } = btn.dataset;
+  if (btn.dataset.area !== undefined) {
+    const area = ctx.selection.current;
+    return area ? { selection: area, compute: true, nonce: nonce() } : null;
+  }
+  const view = currentView(ctx.map);
+  if (anrissId !== undefined) {
+    return {
+      id_anriss: Number.parseInt(anrissId, 10),
+      nonce: nonce(),
+      view,
+      active_areas: [...ctx.active],
+    };
+  }
+  return {
+    x: Number.parseFloat(x ?? ""),
+    y: Number.parseFloat(y ?? ""),
+    nonce: nonce(),
+    view,
+    prefetch_client: ctx.clientId,
+  };
+}
+
 /** The popups' buttons are HTML, so their clicks are caught on the container. */
 function wirePopupButtons(ctx: ClickContext, popups: TextPopup): void {
   ctx.map.getContainer().addEventListener("click", (e) => {
     const btn = e.target;
     if (!(btn instanceof HTMLElement) || !btn.classList.contains("popup-open-btn")) return;
+    const value = popupButtonValue(ctx, btn);
+    // "IFK berechnen" confirms the pixel: closing its popup keeps the square.
+    if (value && "x" in value) ctx.confirmedPixel = [value.x, value.y];
     popups.close();
-    const area = ctx.selection.current;
-    if (btn.dataset.area !== undefined) {
-      if (!area) return;
-      const value: ComputeAreaValue = { selection: area, compute: true, nonce: nonce() };
-      ctx.bridge.setComponentValue(value);
-      return;
-    }
-    const view = currentView(ctx.map);
-    const { anrissId, x, y } = btn.dataset;
-    if (anrissId !== undefined) {
-      const value: OpenAnrissValue = {
-        id_anriss: Number.parseInt(anrissId, 10),
-        nonce: nonce(),
-        view,
-        active_areas: [...ctx.active],
-      };
-      ctx.bridge.setComponentValue(value);
-      return;
-    }
-    const value: ComputeIfkValue = {
-      x: Number.parseFloat(x ?? ""),
-      y: Number.parseFloat(y ?? ""),
-      nonce: nonce(),
-      view,
-      prefetch_client: ctx.clientId,
-    };
-    ctx.bridge.setComponentValue(value);
+    if (value) ctx.bridge.setComponentValue(value);
   });
 }
 
@@ -287,6 +420,18 @@ function initialView(args: IfkArgs): MapView {
     lon: args.center_lon,
     zoom: DEFAULT_ZOOM,
   };
+}
+
+/** "Zum Pixel zoomen": flies to the pixel, then a pulse around its square. */
+function zoomToPixel(map: MapLibreMap, pixel: Pixel): void {
+  const [x, y] = pixel;
+  const southWest = toWgs(x - PIXEL_HALF_SIZE_M, y - PIXEL_HALF_SIZE_M);
+  const northEast = toWgs(x + PIXEL_HALF_SIZE_M, y + PIXEL_HALF_SIZE_M);
+  const { lat, lon } = toWgs(x, y);
+  map.once("moveend", () => {
+    pulseAround(map, [southWest.lon, southWest.lat, northEast.lon, northEast.lat]);
+  });
+  map.flyTo({ center: [lon, lat], zoom: SELECTED_PIXEL_ZOOM, speed: 1.4 });
 }
 
 /** A drawn area, or null for "Löschen". */
@@ -324,10 +469,15 @@ interface Loaded {
   selection: SelectionLayer;
   popups: TextPopup;
   area: AreaPopup;
+  ctx: ClickContext;
+  showLegend: (legend: AnrissLegend | null) => void;
 }
 
 /** Applies a rerun's args to the loaded map. */
-function applyRerun({ sources, selection, popups, area }: Loaded, args: IfkArgs): void {
+function applyRerun(
+  { sources, selection, popups, area, ctx, showLegend }: Loaded,
+  args: IfkArgs,
+): void {
   replaceData(sources.circles, args.anriss_circles_geojson ?? EMPTY);
   showAnrissOutline(sources, args.anriss_outline_geojson);
   // Python's area: an upload or a link (zoomed to), the echo of a drawn one
@@ -339,11 +489,11 @@ function applyRerun({ sources, selection, popups, area }: Loaded, args: IfkArgs)
     if (args.selected_selection) popups.refresh();
     else popups.close();
   }
-  showAnrissLegend(args.anriss_legend);
-  // Python changes these on "Pixel abwählen"; after a user's own click they
-  // repeat what the map already shows.
+  showLegend(args.anriss_legend);
+  // Python clears it on "Pixel abwählen" or an area; after "IFK berechnen"
+  // it repeats what the map already shows.
+  ctx.confirmedPixel = args.selected_pixel;
   replaceData(sources.selected, pixelSquare(args.selected_pixel));
-  replaceData(sources.deselected, pixelSquare(args.highlight_pixel));
 }
 
 /**
@@ -357,19 +507,26 @@ export function initIfkMap(args: IfkArgs, bridge: StreamlitBridge): (args: IfkAr
   const texts = pageTexts(IFK_LABELS, args);
   const tiles = tileSidecar(args);
   const active = initialAreas(args.initial_active_areas);
+  const circleFilter: CircleFilter = { areas: active, hiddenShareClasses: new Set() };
   const map = createMap(args, texts);
   shareView(map);
   let loaded: Loaded | null = null;
+  const refilter = () => {
+    if (loaded) applyCircleFilter(map, circleFilter);
+  };
+  const showLegend = (legend: AnrissLegend | null) => {
+    showAnrissLegend(legend, circleFilter.hiddenShareClasses, refilter);
+  };
   buildAreaLegend({
     rows: element("anriss-area-rows"),
     allNoneButtons: element("anriss-area-all-none"),
     active,
     texts,
     showClassColors: false,
-    onChange: () => {
-      if (loaded) applyAreaFilter(map, active);
-    },
+    onChange: refilter,
   });
+  wireLegendInfo(texts);
+  wireLegendAllNone(texts, circleFilter.hiddenShareClasses, refilter);
   initChrome(map, texts, {
     onSearch: (east, north) => {
       const { lat, lon } = toWgs(east, north);
@@ -390,11 +547,10 @@ export function initIfkMap(args: IfkArgs, bridge: StreamlitBridge): (args: IfkAr
       circles: args.anriss_circles_geojson,
       highlightId: args.highlight_id_anriss,
       selected: args.selected_pixel,
-      deselected: args.highlight_pixel,
     });
-    showAnrissLegend(args.anriss_legend);
+    showLegend(args.anriss_legend);
     showAnrissOutline(sources, args.anriss_outline_geojson);
-    applyAreaFilter(map, active);
+    applyCircleFilter(map, circleFilter);
     const selection = new SelectionLayer(map, args.selected_selection, texts);
     // One popup at a time: opening one closes the other.
     const popups = new TextPopup(map, texts, { closeButton: true, maxWidth: "220px" });
@@ -424,14 +580,22 @@ export function initIfkMap(args: IfkArgs, bridge: StreamlitBridge): (args: IfkAr
       active,
       bridge,
       clientId: newClientId(),
+      confirmedPixel: args.selected_pixel,
     };
     wireMapClicks(ctx, popups);
     wirePopupButtons(ctx, popups);
-    loaded = { sources, selection, popups, area };
+    loaded = { sources, selection, popups, area, ctx, showLegend };
   });
 
+  // The request on the map now: the mount's own is not a click.
+  let zoomRequest = args.zoom_request;
   return (rerunArgs) => {
     texts.update(rerunArgs);
-    if (loaded) applyRerun(loaded, rerunArgs);
+    if (!loaded) return;
+    applyRerun(loaded, rerunArgs);
+    if (rerunArgs.zoom_request !== zoomRequest) {
+      zoomRequest = rerunArgs.zoom_request;
+      if (rerunArgs.selected_pixel) zoomToPixel(map, rerunArgs.selected_pixel);
+    }
   };
 }

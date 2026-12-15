@@ -2,6 +2,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
 import "@/shared/map-controls.css";
 import "@/shared/drawing.css";
+import "@/shared/pulse.css";
 
 import type { IfkArgs } from "@/overview_ifk/args";
 import { initIfkMap } from "@/overview_ifk/map";

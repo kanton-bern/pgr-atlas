@@ -14,7 +14,7 @@ a replaced computation that hasn't started is cancelled, a running one runs
 to the end and its result is dropped. Maps that never click "IFK berechnen"
 fall out once MAX_CLIENTS newer ones have asked.
 
-Only the production computation is prefetched. With Expert-Modus
+Only the production computation is prefetched. With Erweiterter Modus
 overrides the view computes the overridden curves itself and uses the
 prefetched result as the original to compare with (views/ifk.py, _result).
 """

@@ -122,6 +122,9 @@ function setChromeState(patch: Partial<ChromeState>): void {
 // Both are <button>s, so a keyboard reaches them; keyboard focus moves from
 // the one that disappears to the one that takes its place.
 
+/** Below this map width (px) the top-left boxes start collapsed. */
+const NARROW_MAP_WIDTH = 480;
+
 function makeCollapsible(target: HTMLElement | null, btn: HTMLElement, texts: ChromeTexts): void {
   if (!target || btn.dataset.wired) return;
   btn.dataset.wired = "1";
@@ -150,6 +153,11 @@ function makeCollapsible(target: HTMLElement | null, btn: HTMLElement, texts: Ch
     target.classList.remove("mc-collapsed");
     if (hadFocus) btn.focus();
   });
+  // On a phone-sized map the open top-left boxes would cover half of it: they
+  // start as their chips. Only once, when wired, so a box the user opened stays open.
+  if (window.innerWidth < NARROW_MAP_WIDTH && target.closest("#tl-stack")) {
+    target.classList.add("mc-collapsed");
+  }
 }
 
 /** Wires every .legend-close button in the page. Wiring twice is a no-op. */

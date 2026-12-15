@@ -254,7 +254,7 @@ def test_object_without_geometry_is_named_empty():
     )
     assert extracted is None
     assert error == (
-        "Geometrietyp „leer“ wird nicht unterstützt - es wird genau ein Polygon erwartet."
+        "Geometrietyp «leer» wird nicht unterstützt - es wird genau ein Polygon erwartet."
     )
 
 

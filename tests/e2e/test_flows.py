@@ -177,14 +177,10 @@ def test_download_gate_link_opens_rechtliches_in_the_same_session(page, app_url)
 
     expect(page).to_have_url(f"{app_url}/rechtliches?lang=fr#donnees-de-simulation")
     expect(page.locator("#donnees-de-simulation")).to_be_in_viewport()
-    # Only this session knows the Anriss: a new one would not offer it as the last opened.
-    expect(
-        page.locator("[data-testid='stSidebar'] .st-key-btn_last_opened", has_text=str(ANRISS_ID))
-    ).to_be_visible()
     assert len(page.context.pages) == 1
     assert downloads == []
 
-    # The page's own cross, not the one next to "Zuletzt geöffnet" in the sidebar.
+    # Back to the same Anriss: only this session knew it.
     page.get_by_role("main").get_by_role("button", name="✕").click()
     expect(page_title(page, str(ANRISS_ID))).to_be_visible(timeout=60_000)
     expect(page).to_have_url(f"{app_url}/anriss?id={ANRISS_ID}&lang=fr")

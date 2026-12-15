@@ -10,7 +10,7 @@ click writes the link.
 
 The map and everything below it are one fragment, so a pixel click reruns
 only that part. The sidebar (ifk_area.render_sidebar, which holds the
-Expert-Modus box from views/expert_mode.py) is drawn by app.py, outside the
+Erweiterter Modus box from views/expert_mode.py) is drawn by app.py, outside the
 fragment.
 """
 
@@ -19,7 +19,6 @@ import logging
 from collections.abc import Mapping
 
 import geopandas as gpd
-import matplotlib.pyplot as plt
 import numpy as np
 import streamlit as st
 from shapely.geometry import Point
@@ -37,7 +36,6 @@ from ifk_map_component import ifk_pixel_map
 from kachel_coverage import pixel_in_coverage
 from probe_core.data_lake import data_interface as data
 from probe_core.derivate import ifk_and_raster
-from raster_overlay import colormap_gradient_css
 from ui_common import (
     anriss_query_params,
     check_in_canton,
@@ -108,8 +106,6 @@ def _select(pixel, prefetch_client) -> bool:
     had_area = ifk_area.clear()
     st.session_state["_ifk_pending"] = pixel
     st.session_state["_ifk_prefetch_client"] = prefetch_client
-    # A new pixel replaces the ghost square of a deselected one.
-    st.session_state.pop("_ifk_deselected_pixel", None)
     language.set_query_params(pixel_query(pixel) or {})
     return had_area
 
@@ -127,47 +123,91 @@ def _select_from_link():
         _select(pixel, prefetch_client=None)
 
 
-def _anriss_legend_payload(vmin_log, vmax_log, cmap="YlOrRd"):
-    """Colour-scale legend of the contributing-Anriss circles. vmin_log and
-    vmax_log are the log10(lambda_ereignis_sum) bounds the circles are
-    coloured by, so the legend always matches the map. lambda_ereignis_sum is
-    a tiny rate (around 1e-9), hence the power-of-ten labels."""
-    vmid_log = (vmin_log + vmax_log) / 2
-    return {
-        "gradient": colormap_gradient_css(plt.get_cmap(cmap)),
-        "vmin_label": ui_text.fmt_ch(10**vmin_log, digits=3),
-        "vmid_label": ui_text.fmt_ch(10**vmid_log, digits=3),
-        "vmax_label": ui_text.fmt_ch(10**vmax_log, digits=3),
-    }
+# The circles' classes: the Anrisse sorted by rate, each in the fifth of the
+# pixel's summed rate where its own share starts (strongest first), and one
+# class for those whose own share is negligible, drawn as an outline only.
+# Rates add up exactly, so a class's share is its share of the expected events.
+SHARE_CLASS_COUNT = 5
+NEGLIGIBLE_SHARE = 1e-4
+# Per class: fill colour, fill opacity, outline colour. Dark to light, then
+# the negligible class's grey outline.
+SHARE_CLASS_STYLES = (
+    ("#7f1d1d", 0.85, "#450a0a"),
+    ("#c81e1e", 0.75, "#7f1d1d"),
+    ("#f05a28", 0.65, "#c2410c"),
+    ("#fb9a4b", 0.55, "#ea580c"),
+    ("#fdd5a5", 0.5, "#d97706"),
+    ("#ffffff", 0.0, "#6b7280"),
+)
 
 
-def _anriss_events_geojson(df, cmap="YlOrRd"):
+def share_classes(rates: np.ndarray) -> np.ndarray:
+    """The class (0-4 by fifth of the summed rate, 5 negligible) of each
+    positive rate, in the given order. A rate's fifth is the one its share
+    starts in when the rates are summed from the largest: the largest is
+    always class 0, however much it carries."""
+    order = np.argsort(-rates, kind="stable")
+    shares = rates[order] / rates.sum()
+    share_before = np.cumsum(shares) - shares
+    sorted_classes = np.minimum(
+        (share_before * SHARE_CLASS_COUNT + 1e-12).astype(int), SHARE_CLASS_COUNT - 1
+    )
+    sorted_classes = np.where(shares < NEGLIGIBLE_SHARE, SHARE_CLASS_COUNT, sorted_classes)
+    classes = np.empty_like(sorted_classes)
+    classes[order] = sorted_classes
+    return classes
+
+
+def _anriss_legend_payload(classes: np.ndarray, rates: np.ndarray) -> dict:
+    """The circles' legend: one row per class with Anrisse, its colours, the
+    number of Anrisse and their summed share of the pixel's rate."""
+    total = rates.sum()
+    rows = []
+    for share_class, (fill, opacity, line) in enumerate(SHARE_CLASS_STYLES):
+        in_class = classes == share_class
+        if not in_class.any():
+            continue
+        label = (
+            ui_text.t("ifk.share_class_negligible")
+            if share_class == SHARE_CLASS_COUNT
+            else ui_text.t("ifk.share_class", number=share_class + 1)
+        )
+        rows.append(
+            {
+                "share_class": share_class,
+                "fill": fill,
+                "opacity": opacity,
+                "line": line,
+                "label": label,
+                "count": ui_text.fmt_ch(int(in_class.sum())),
+                "share": ui_text.t(
+                    "unit.percent",
+                    value=ui_text.fmt_ch(100 * rates[in_class].sum() / total, digits=1),
+                ),
+            }
+        )
+    return {"rows": rows}
+
+
+def _anriss_events_geojson(df):
     """The contributing Anrisse (compute_ifk_default's anriss_events) as
-    true-scale circles, radius sqrt(A/pi), reprojected to WGS84 here.
+    true-scale circles, radius sqrt(A/pi), reprojected to WGS84 here, each
+    styled by its share class (share_classes).
 
-    Colours (log-scale lambda_ereignis_sum) are computed here too; the map
-    only reads the stored fillColor, so no coordinate or colour maths happens
-    in JS.
+    Styles are computed here too; the map only reads the stored fillColor,
+    fillOpacity and lineColor, so no coordinate or colour maths happens in JS.
 
     Returns (geojson, legend), both None if nothing has a positive
     lambda_ereignis_sum."""
     if df is None or df.empty:
         return None, None
-    rates = df["lambda_ereignis_sum"].to_numpy(dtype=np.float64)
-    valid = rates > 0
-    if not np.any(valid):
+    valid_df = df.loc[df["lambda_ereignis_sum"] > 0].reset_index(drop=True)
+    if valid_df.empty:
         return None, None
+    rates = valid_df["lambda_ereignis_sum"].to_numpy(dtype=np.float64)
+    classes = share_classes(rates)
+    styles = [SHARE_CLASS_STYLES[share_class] for share_class in classes]
 
-    log_rates = np.log10(np.where(valid, rates, np.nan))
-    vmin, vmax = float(np.nanmin(log_rates[valid])), float(np.nanmax(log_rates[valid]))
-    span = max(vmax - vmin, 1e-12)  # one Anriss alone must not divide by zero
-    ramp_position = np.clip((log_rates - vmin) / span, 0.0, 1.0)
-    ramp_position = np.where(valid, ramp_position, 0.0)
-    rgb_ints = (plt.get_cmap(cmap)(ramp_position)[:, :3] * 255).astype(np.uint32)
-    packed = (rgb_ints[:, 0] << 16) | (rgb_ints[:, 1] << 8) | rgb_ints[:, 2]
-    hex_colors = [f"#{rgb:06x}" for rgb, is_valid in zip(packed.tolist(), valid) if is_valid]
-
-    valid_df = df.loc[valid].reset_index(drop=True)
     radii = np.sqrt(valid_df["anrissflaeche"].to_numpy(dtype=np.float64) / np.pi)
     circles = [
         Point(x, y).buffer(radius) for x, y, radius in zip(valid_df["x"], valid_df["y"], radii)
@@ -177,17 +217,20 @@ def _anriss_events_geojson(df, cmap="YlOrRd"):
             "id_anriss": valid_df["id_anriss"].astype(int),
             "anrissflaeche": valid_df["anrissflaeche"],
             "lambda_ereignis_sum": valid_df["lambda_ereignis_sum"],
-            "fillColor": hex_colors,
+            "share_class": classes,
+            "fillColor": [fill for fill, _, _ in styles],
+            "fillOpacity": [opacity for _, opacity, _ in styles],
+            "lineColor": [line for _, _, line in styles],
         },
         geometry=circles,
         crs=data.CRS_LV95,
     ).to_crs("EPSG:4326")
-    return json.loads(circles_wgs84.to_json()), _anriss_legend_payload(vmin, vmax, cmap)
+    return json.loads(circles_wgs84.to_json()), _anriss_legend_payload(classes, rates)
 
 
 def _computed_or_none(pixel, prefetched):
     """The production result for `pixel`, or None if it fails: it is only the
-    comparison line, so it must not take the Expert-Modus curve down."""
+    comparison line, so it must not take the Erweiterter Modus curve down."""
     try:
         if prefetched is not None:
             return prefetched.result()
@@ -199,10 +242,10 @@ def _computed_or_none(pixel, prefetched):
 
 def _result(pixel):
     """The pixel's IFK result {'data', 'failed', 'original'}, computed once
-    per pixel and override state (the Expert-Modus signature: an edit on the
+    per pixel and override state (the Erweiterter Modus signature: an edit on the
     same pixel must recompute).
 
-    'original' is the production result next to an Expert-Modus one (None
+    'original' is the production result next to an Erweiterter Modus one (None
     without overrides, or if it failed). It depends on the pixel only, so it
     is kept under '_ifk_original' across override edits."""
     expert_sig = expert_mode.cache_signature()
@@ -234,7 +277,7 @@ def _result(pixel):
                         if prefetched is not None
                         else ifk_and_raster.compute_ifk_default(*pixel)
                     )
-                    # Kept for when Expert-Modus is switched on for this pixel.
+                    # Kept for when Erweiterter Modus is switched on for this pixel.
                     st.session_state["_ifk_original"] = data
                     original = None
                 st.session_state["_ifk_result"] = {
@@ -285,8 +328,9 @@ def _map(pixel, circles, outline, servers: dict, default_center: tuple[float, fl
         pmtiles_port=servers["pmtiles_port"],
         pmtiles_path_prefix=servers["pmtiles_path_prefix"],
         initial_active_areas=st.session_state.get("_ifk_last_areas"),
-        highlight_id_anriss=st.session_state.get("_ifk_last_selected_id"),
-        highlight_pixel=st.session_state.get("_ifk_deselected_pixel"),
+        # The ring marks the Anriss "Zuletzt geöffnet" names, however it was opened.
+        highlight_id_anriss=st.session_state.get("_last_opened_id_anriss"),
+        zoom_request=st.session_state.get("_ifk_zoom_request", 0),
     )
 
 
@@ -317,7 +361,6 @@ def _open_anriss(map_value, anriss_page: StreamlitPage):
     st.session_state["_ifk_anriss_nonce"] = map_value.get("nonce")
     st.session_state["_return_view"] = VIEW_MODE
     st.session_state["_ifk_last_areas"] = map_value.get("active_areas")
-    st.session_state["_ifk_last_selected_id"] = int(map_value["id_anriss"])
     st.session_state.selected_id_anriss = int(map_value["id_anriss"])
     st.switch_page(anriss_page, query_params=anriss_query_params(map_value["id_anriss"]))
 
@@ -334,15 +377,21 @@ def _pick_pixel(map_value):
     _rerun()
 
 
-def _deselect_button(slot, pixel):
-    with slot:
-        if st.button(ui_text.t("ifk.deselect"), key="btn_pixel_abwaehlen"):
-            # The map keeps a ghost square where the pixel was, until a new
-            # pixel is picked.
-            st.session_state["_ifk_deselected_pixel"] = pixel
-            st.session_state.pop("_ifk_pending", None)
-            language.set_query_params({})
-            _rerun()
+def _request_zoom():
+    st.session_state["_ifk_zoom_request"] = st.session_state.get("_ifk_zoom_request", 0) + 1
+
+
+def _pixel_buttons(slot, pixel):
+    """ "Pixel abwählen" and "Zum Pixel zoomen" (back to the pixel after the
+    user panned away, with a pulse around it). The zoom is a callback, so the
+    map of the same run gets the new request."""
+    with slot.container(horizontal=True, gap="small"):
+        deselected = st.button(ui_text.t("ifk.deselect"), key="btn_pixel_abwaehlen")
+        st.button(ui_text.t("ifk.zoom_to"), key="btn_pixel_zoom", on_click=_request_zoom)
+    if deselected:
+        st.session_state.pop("_ifk_pending", None)
+        language.set_query_params({})
+        _rerun()
 
 
 def result_summary(result: dict) -> tuple[int, float | None]:
@@ -350,7 +399,7 @@ def result_summary(result: dict) -> tuple[int, float | None]:
     return period in years).
 
     An Anriss contributes if its events have a positive summed rate (in
-    Expert-Modus a rate can be set to zero); the map's circles are the same
+    Erweiterter Modus a rate can be set to zero); the map's circles are the same
     Anrisse. The highest return period is the largest finite one over the
     three curves: that of the rarest intensity simulated at the pixel, where
     the curves end. None if no curve has one."""
@@ -412,7 +461,7 @@ def _render_result(pixel, ifk):
     # compute_ifk_default's per-(id_anriss, parameter combination) table, with
     # every factor up to lambda_Ereignis.
     ereignisse = result["ereignisse"]
-    # One row: the Rohdaten and, in Expert-Modus, the probabilities that
+    # One row: the Rohdaten and, in Erweiterter Modus, the probabilities that
     # produced all three curves.
     with downloads_section(), st.container(horizontal=True):
         st.download_button(
@@ -463,10 +512,10 @@ def render(servers: dict, default_center: tuple[float, float], anriss_page: Stre
     _select_from_link()
     pixel = st.session_state.get("_ifk_pending")
     page_header(ui_text.t("nav.ifk"), ui_text.t("header.ifk_hint"), _chips(pixel) + expert_chip())
-    # The deselect button's place, always created: inserting the button right
+    # The pixel buttons' place, always created: inserting the buttons right
     # before the map only once a pixel is selected made Streamlit remount the
     # map's iframe on that one rerun, resetting the user's pan and zoom
-    # (confirmed in Playwright). The button is filled in after the map.
+    # (confirmed in Playwright). The buttons are filled in after the map.
     button_slot = st.empty()
     ifk, circles, area_ifk = None, (None, None), None
     if pixel is None:
@@ -481,7 +530,7 @@ def render(servers: dict, default_center: tuple[float, float], anriss_page: Stre
     outline = area_ifk["outline"] if area_ifk else None
     _handle_click(_map(pixel, circles, outline, servers, default_center), anriss_page)
     if pixel is not None:
-        _deselect_button(button_slot, pixel)
+        _pixel_buttons(button_slot, pixel)
     if pixel is not None:
         _render_result(pixel, ifk)
     else:

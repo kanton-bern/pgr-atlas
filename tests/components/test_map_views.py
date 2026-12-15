@@ -180,6 +180,30 @@ def test_overview_without_highlight_draws_no_ring(open_component):
 # ── IFK ──────────────────────────────────────────────────────────────────────
 
 
+_ANRISS_LEGEND = {
+    "rows": [
+        {
+            "share_class": 0,
+            "fill": "#7f1d1d",
+            "opacity": 0.85,
+            "line": "#450a0a",
+            "label": "1. Quintil",
+            "count": "3",
+            "share": "53.1 %",
+        },
+        {
+            "share_class": 5,
+            "fill": "#ffffff",
+            "opacity": 0.0,
+            "line": "#6b7280",
+            "label": "je unter 0.01 %",
+            "count": "61",
+            "share": "0.2 %",
+        },
+    ]
+}
+
+
 def test_ifk_anriss_legend_hidden_until_payload_then_collapsible(open_component):
     comp = open_component("overview_ifk", coverage_version=COVERAGE_VERSION)
     anriss_legend = comp.page.locator("#anriss-legend")
@@ -191,18 +215,13 @@ def test_ifk_anriss_legend_hidden_until_payload_then_collapsible(open_component)
         pmtiles_port=0,
         coverage_version=COVERAGE_VERSION,
         anriss_circles_geojson={"type": "FeatureCollection", "features": []},
-        anriss_legend={
-            "gradient": "#ff0, #f00",
-            "vmin_label": "1e-4",
-            "vmid_label": "1e-3",
-            "vmax_label": "1e-2",
-        },
+        anriss_legend=_ANRISS_LEGEND,
     )
     expect(anriss_legend).to_be_visible()
-    expect(comp.page.locator("#al-max")).to_have_text("1e-2")
+    expect(comp.page.locator("#al-rows tr").first).to_contain_text("1. Quintil")
 
     anriss_legend.locator(".legend-close").click()
-    expect(comp.page.locator("#al-max")).to_be_hidden()
+    expect(comp.page.locator("#al-rows")).to_be_hidden()
     expect(comp.page.locator("#legend")).to_be_visible()
 
     # Stays collapsed across a rerun that sends the legend again; the chip reopens it.
@@ -212,16 +231,11 @@ def test_ifk_anriss_legend_hidden_until_payload_then_collapsible(open_component)
         pmtiles_port=0,
         coverage_version=COVERAGE_VERSION,
         anriss_circles_geojson={"type": "FeatureCollection", "features": []},
-        anriss_legend={
-            "gradient": "#ff0, #f00",
-            "vmin_label": "1e-4",
-            "vmid_label": "1e-3",
-            "vmax_label": "1e-2",
-        },
+        anriss_legend=_ANRISS_LEGEND,
     )
-    expect(comp.page.locator("#al-max")).to_be_hidden()
+    expect(comp.page.locator("#al-rows")).to_be_hidden()
     anriss_legend.locator(".legend-open").click()
-    expect(comp.page.locator("#al-max")).to_have_text("1e-2")
+    expect(comp.page.locator("#al-rows tr").first).to_contain_text("1. Quintil")
 
 
 def test_ifk_pixel_popup_prefetches_and_names_its_client(open_component):
@@ -290,6 +304,56 @@ def test_ifk_area_checkboxes_filter_circles(open_component):
     assert comp.page.evaluate("window.__testMap.getFilter('anriss-circles-fill')") is None
 
 
+def test_ifk_share_class_checkboxes_filter_circles_and_the_info_opens(open_component):
+    comp = open_component("overview_ifk", coverage_version=COVERAGE_VERSION)
+    page = comp.page
+    render = {
+        "center_lat": 46.8,
+        "center_lon": 7.5,
+        "pmtiles_port": 0,
+        "coverage_version": COVERAGE_VERSION,
+        "anriss_circles_geojson": {"type": "FeatureCollection", "features": []},
+        "anriss_legend": _ANRISS_LEGEND,
+    }
+    comp.render(**render)
+    boxes = page.locator("#al-rows input[type=checkbox]")
+    expect(boxes).to_have_count(2)
+    expect(boxes.first).to_be_checked()
+
+    # The label ticks its checkbox too; an unticked class hides its circles.
+    page.locator("#al-rows label", has_text="je unter 0.01 %").click()
+    expect(boxes.nth(1)).not_to_be_checked()
+    assert page.evaluate("window.__testMap.getFilter('anriss-circles-fill')") == [
+        "!",
+        ["in", ["get", "share_class"], ["literal", [5]]],
+    ]
+    # Combined with an unticked area class; kept when the legend comes again.
+    page.locator("#anriss-area-rows input[type=checkbox]").first.uncheck()
+    assert page.evaluate("window.__testMap.getFilter('anriss-circles-fill')")[0] == "all"
+    comp.render(**render)
+    expect(boxes.nth(1)).not_to_be_checked()
+
+    # "Keine" unticks every class, "Alle" ticks them again.
+    page.get_by_role("button", name="Alle Klassen ausblenden").click()
+    expect(boxes.first).not_to_be_checked()
+    assert page.evaluate("window.__testMap.getFilter('anriss-circles-fill')")[2] == [
+        "!",
+        ["in", ["get", "share_class"], ["literal", [5, 0]]],
+    ]
+    page.get_by_role("button", name="Alle Klassen anzeigen").click()
+    expect(boxes.first).to_be_checked()
+    expect(boxes.nth(1)).to_be_checked()
+
+    info = page.locator("#al-info")
+    expect(info).to_be_hidden()
+    page.get_by_role("button", name="Erklärung").click()
+    expect(info).to_contain_text("absteigend sortiert und zu Quintilen gruppiert")
+    expect(info).to_contain_text("Anteilᵢ = λᵢ / (λ₁ + λ₂ + … + λₙ)")
+    page.get_by_role("button", name="Erklärung").click()
+    expect(info).to_be_hidden()
+    assert comp.errors == []
+
+
 _PIXEL = [2600002.5, 1200002.5]
 _IFK_ARGS = {
     "center_lat": 46.8,
@@ -346,13 +410,70 @@ def test_ifk_rerun_updates_circles_and_pixel_squares(open_component):
         "window.__testMap.getSource('anriss-circles').serialize().data.features.length === 1"
     )
 
-    # "Pixel abwählen": no selected pixel, a square where it was, no circles.
-    comp.render(**{**_IFK_ARGS, "selected_pixel": None}, highlight_pixel=_PIXEL)
+    # "Pixel abwählen": no square left anywhere, no circles.
+    comp.render(**{**_IFK_ARGS, "selected_pixel": None})
     page.wait_for_function(
         "window.__testMap.getSource('selected-pixel').serialize().data.features.length === 0"
     )
-    assert _source_features(page, "deselected-pixel") == 1
     assert _source_features(page, "anriss-circles") == 0
+    assert comp.errors == []
+
+
+def _selected_square(page):
+    return page.evaluate(
+        "JSON.stringify(window.__testMap.getSource('selected-pixel').serialize().data)"
+    )
+
+
+def test_ifk_pixel_popup_closed_without_computing_leaves_python_s_pixel(open_component):
+    """A clicked pixel's square is a proposal: closing its popup without
+    "IFK berechnen" (its ×, or another popup) puts back the square of the
+    pixel Python has selected, or none after "Pixel abwählen"."""
+    comp = open_component("overview_ifk", **_IFK_ARGS)  # mounts on _PIXEL at zoom 18
+    page = comp.page
+    page.route("**/prefetch-ifk?*", lambda route: route.fulfill(status=202))
+    confirmed = _selected_square(page)
+    box = page.locator("#map").bounding_box()
+    centre_x, centre_y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    close = page.locator(".maplibregl-popup-close-button")
+
+    page.mouse.click(centre_x + 120, centre_y + 80)
+    expect(close).to_be_visible()
+    assert _selected_square(page) != confirmed
+    close.click()
+    assert _selected_square(page) == confirmed
+
+    # After "Pixel abwählen" no square stays, whichever way the popup closes.
+    comp.render(**{**_IFK_ARGS, "selected_pixel": None})
+    page.wait_for_function(
+        "window.__testMap.getSource('selected-pixel').serialize().data.features.length === 0"
+    )
+    page.mouse.click(centre_x + 120, centre_y + 80)
+    expect(close).to_be_visible()
+    assert _source_features(page, "selected-pixel") == 1
+    close.click()
+    assert _source_features(page, "selected-pixel") == 0
+
+    # "IFK berechnen" keeps the square while Python computes.
+    page.mouse.click(centre_x + 120, centre_y + 80)
+    page.locator(".popup-open-btn", has_text="IFK berechnen").click()
+    expect(close).to_have_count(0)
+    assert _source_features(page, "selected-pixel") == 1
+    assert comp.errors == []
+
+
+def test_ifk_zoom_request_flies_back_to_the_pixel_and_pulses(open_component):
+    """ "Zum Pixel zoomen": a new request flies to the selected pixel and pulses;
+    the mount's own request does nothing."""
+    comp = open_component("overview_ifk", **_IFK_ARGS, zoom_request=3)
+    page = comp.page
+    page.wait_for_function("!!window.__testMap.getLayer('anriss-circles-fill')")
+    page.evaluate("window.__testMap.jumpTo({center: [7.7, 46.7], zoom: 12})")
+    comp.render(**_IFK_ARGS, zoom_request=4)
+    expect(page.locator(".anriss-pulse span")).to_have_count(3, timeout=5_000)
+    page.wait_for_function("window.__testMap.getZoom() > 17.9 && !window.__testMap.isMoving()")
+    lon, lat = page.evaluate("window.__testMap.getCenter().toArray()")
+    assert _TO_LV95.transform(lon, lat) == pytest.approx(tuple(_PIXEL), abs=1)
     assert comp.errors == []
 
 
@@ -492,7 +613,7 @@ def test_ifk_anriss_popup_escapes_values_and_opens_the_anriss(open_component):
     page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
     popup = page.locator(".maplibregl-popup-content")
     expect(popup).to_contain_text("Anriss <b>7</b>")
-    expect(popup).to_contain_text("Fläche: 125 m²")
+    expect(popup).to_contain_text("Anrissfläche: 125 m²")
     expect(popup).to_contain_text("λ [1/Jahr]: 1.2 × 10⁻⁴")
     assert popup.locator("b b").count() == 0
 
@@ -703,6 +824,35 @@ def test_raster_var_switch_shows_labels_as_text(raster):
     expect(switch.locator(".var-btn.active")).to_have_text("<b>Tiefe</b>")
     assert switch.locator("b").count() == 0
     expect(raster.page.locator("#rl-title")).to_have_text("<b>Tiefe</b> [m]")
+
+
+def test_zum_gebiet_zoomen_flies_back_to_the_area_and_pulses(raster):
+    page = raster.page
+    ring = [
+        [2600002.5, 1200002.5],
+        [2600102.5, 1200002.5],
+        [2600102.5, 1200052.5],
+        [2600002.5, 1200052.5],
+        [2600002.5, 1200002.5],
+    ]
+    zoom_button = page.locator("#zoom-btn")
+    expect(zoom_button).to_be_hidden()
+    raster.render(
+        center_lat=46.95,
+        center_lon=7.45,
+        pmtiles_port=0,
+        coverage_version=COVERAGE_VERSION,
+        selected_selection={"type": "polygon", "ring": ring},
+    )
+    expect(zoom_button).to_have_text("⌖ Zum Gebiet zoomen")
+    page.wait_for_function("window.__testMap.getZoom() > 15 && !window.__testMap.isMoving()")
+    page.evaluate("window.__testMap.jumpTo({center: [7.7, 46.7], zoom: 10})")
+    zoom_button.click()
+    expect(page.locator(".anriss-pulse span")).to_have_count(3, timeout=5_000)
+    page.wait_for_function("window.__testMap.getZoom() > 15 && !window.__testMap.isMoving()")
+    lon, lat = page.evaluate("window.__testMap.getCenter().toArray()")
+    assert _TO_LV95.transform(lon, lat) == pytest.approx((2600052.5, 1200027.5), abs=5)
+    assert raster.values() == []
 
 
 def test_raster_selection_sent_on_a_rerun_is_drawn_and_zoomed_to(raster):

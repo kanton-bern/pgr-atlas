@@ -57,11 +57,11 @@ def test_file_names_carry_the_areas_rectangle():
     )
     assert (
         ifk_export.area_rohdaten_file_name(RASTER_SELECTION, True, "parquet")
-        == "ifk_gebiet_rohdaten_2598452_1137452_2598552_1137552_expertmodus.parquet"
+        == "ifk_gebiet_rohdaten_2598452_1137452_2598552_1137552_erweitert.parquet"
     )
     assert (
         ifk_export.area_wahrscheinlichkeiten_file_name(RASTER_SELECTION)
-        == "ifk_gebiet_wahrscheinlichkeiten_2598452_1137452_2598552_1137552_expertmodus.json"
+        == "ifk_gebiet_wahrscheinlichkeiten_2598452_1137452_2598552_1137552_erweitert.json"
     )
 
 

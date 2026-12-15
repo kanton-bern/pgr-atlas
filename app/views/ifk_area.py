@@ -8,7 +8,7 @@ own. An area's curve therefore lies at or above the curve of every pixel in it.
 Two steps. The job (area_job, with progress and "Abbrechen") reads gold and
 keeps one row per simulation reaching the area; those maxima hold no
 probability, so they are kept per area in a folder all sessions share. The
-curves are then computed from them in seconds, again on every Expert-Modus
+curves are then computed from them in seconds, again on every Erweiterter Modus
 edit.
 
 The sidebar part (render_sidebar) is drawn by app.py, outside the IFK view's
@@ -66,7 +66,7 @@ _JOB = area_job.Keys(
 )
 # The area "IFK berechnen" was clicked for; the job and the result belong to it.
 _REQUEST = f"{_PREFIX}_request"
-# The curves computed from the job's maxima, per Expert-Modus state (_ifk).
+# The curves computed from the job's maxima, per Erweiterter Modus state (_ifk).
 _IFK = f"{_PREFIX}_ifk"
 # This session's folder for the Rohdaten files.
 _DIR = f"{_PREFIX}_dir"
@@ -75,7 +75,7 @@ _SEEN = f"{_PREFIX}_seen"
 _LINK_SEEN = f"{_PREFIX}_link_seen"
 _NONCE = f"{_PREFIX}_component_nonce"
 # The pixel's keys (views/ifk.py): a new area replaces the pixel.
-_PIXEL_KEYS = ("_ifk_pending", "_ifk_deselected_pixel")
+_PIXEL_KEYS = ("_ifk_pending",)
 
 _QUERY_KEYS = ("xmin", "ymin", "xmax", "ymax")
 _CSV_BOM = b"\xef\xbb\xbf"
@@ -255,7 +255,12 @@ def _submit_button(selection: dict | None, disabled: bool):
 def _reset_button(selection: dict | None):
     if selection is None:
         return
-    if st.sidebar.button(ui_text.t("area.reset"), key="ifk_area_reset_btn", width="stretch"):
+    if st.sidebar.button(
+        ui_text.t("area.reset"),
+        key="ifk_area_reset_btn",
+        width="stretch",
+        help=ui_text.t("area.reset_help"),
+    ):
         st.session_state.pop(SELECTION, None)
         area_upload.reset_widget(_PREFIX)
         _set_query(None)
@@ -264,7 +269,7 @@ def _reset_button(selection: dict | None):
 
 def render_sidebar():
     """The area's part of the sidebar: its size and limits, the file upload,
-    the Expert-Modus box, "IFK des Gebiets berechnen" and "Zurücksetzen". Called by app.py before
+    the Erweiterter Modus box, "IFK des Gebiets berechnen" and "Zurücksetzen". Called by app.py before
     the view's fragment."""
     _select_from_link()
     _sync_selection()
@@ -292,7 +297,7 @@ def render_sidebar():
 def _maxima_path(selection: dict) -> Path:
     """Where an area's maxima are kept (work_dirs.IFK_AREA_MAXIMA), named by
     probe-core's area_maxima_cache_key: any session asking for the same area
-    reuses them, whatever its Expert-Modus state."""
+    reuses them, whatever its Erweiterter Modus state."""
     key = ifk_and_raster.area_maxima_cache_key(selection)
     return work_dirs.kind_dir(work_dirs.IFK_AREA_MAXIMA) / f"{key}.parquet"
 
@@ -386,9 +391,9 @@ def _prepend_bom(path: Path):
 
 
 def _production(maxima: str, previous: dict | None) -> dict | None:
-    """The production result next to an Expert-Modus one: the previous
+    """The production result next to an Erweiterter Modus one: the previous
     one of the same maxima, else computed. None if it fails: it is only the
-    comparison line, so it must not take the Expert-Modus curve down."""
+    comparison line, so it must not take the Erweiterter Modus curve down."""
     if previous and previous["key"][0] == maxima and previous.get("production"):
         return previous["production"]
     try:
@@ -400,8 +405,8 @@ def _production(maxima: str, previous: dict | None) -> dict | None:
 
 def _compute(selection: dict, maxima: str, previous: dict | None) -> dict:
     """{'data', 'production', 'original', 'outline', 'rohdaten', 'failed'}.
-    'production' is the result without overrides, kept across Expert-Modus
-    edits; 'original' is it next to an Expert-Modus result, else None."""
+    'production' is the result without overrides, kept across Erweiterter Modus
+    edits; 'original' is it next to an Erweiterter Modus result, else None."""
     kwargs = expert_mode.override_kwargs()
     try:
         data = ifk_and_raster.compute_ifk_for_area(maxima, **kwargs)
@@ -422,7 +427,7 @@ def _compute(selection: dict, maxima: str, previous: dict | None) -> dict:
 
 def _ifk(selection: dict, maxima: str) -> dict:
     """The area's IFK result (_compute), computed once per maxima and
-    Expert-Modus state: an edit recomputes from the kept maxima."""
+    Erweiterter Modus state: an edit recomputes from the kept maxima."""
     key = (maxima, expert_mode.cache_signature())
     cached = st.session_state.get(_IFK)
     if cached is None or cached["key"] != key:
@@ -530,6 +535,10 @@ def render_result(ifk: dict | None, bbox_server: dict):
             original = ifk["original"]["curves"][variable] if ifk["original"] else None
             file_stem = ifk_export.area_curve_file_stem(variable, selection, expert)
             ifk_charts.curve(result["curves"][variable], variable, file_stem, original)
+    if selection["type"] == "polygon":
+        # Only a rectangle fits in the URL (area_query): say so before someone
+        # copies a link that opens without the area.
+        st.caption(ui_text.t("ifk_area.polygon_no_link"))
     st.markdown("---")
     with downloads_section():
         _downloads(selection, ifk, expert, bbox_server)

@@ -23,15 +23,18 @@ export class TextPopup {
     });
   }
 
-  /** Opens the popup at `at`, closing the one before; `html` is escaped by the caller. */
-  show(at: LngLatLike, html: () => string): void {
+  /**
+   * Opens the popup at `at`, closing the one before; `html` is escaped by the
+   * caller. `onClose` runs once when this popup closes, however: its ×, a map
+   * click, the next popup or close().
+   */
+  show(at: LngLatLike, html: () => string, onClose?: () => void): void {
     this.close();
     this.html = html;
     this.body.innerHTML = html();
-    this.popup = new maplibregl.Popup(this.options)
-      .setLngLat(at)
-      .setDOMContent(this.body)
-      .addTo(this.map);
+    const popup = new maplibregl.Popup(this.options).setLngLat(at).setDOMContent(this.body);
+    if (onClose) popup.once("close", onClose);
+    this.popup = popup.addTo(this.map);
   }
 
   /** True while the popup opened with `html` is open. */

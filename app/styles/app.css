@@ -277,7 +277,7 @@ hr { margin: 0.5em 0 !important; }
   color: var(--pgr-text);
   margin: 0;
 }
-/* What is selected ("Pixel …", "Expert-Modus aktiv"): a quiet outlined pill. */
+/* What is selected ("Pixel …", "Erweiterter Modus aktiv"): a quiet outlined pill. */
 .pgr-chip {
   display: inline-block;
   padding: 2px 10px;
@@ -380,7 +380,7 @@ hr { margin: 0.5em 0 !important; }
   line-height: 32px;
 }
 
-/* The Expert-Modus box (st.container key="expert_modus_box"): the toggle and,
+/* The Erweiterter Modus box (st.container key="expert_modus_box"): the toggle and,
    while it is on, the beta note and the two editors. White on the grey sidebar
    and a light edge set it apart; the bottom margin adds to Streamlit's 1rem gap
    the space a rule would otherwise give before the submit button. */
@@ -407,7 +407,7 @@ hr { margin: 0.5em 0 !important; }
    pair, so each pair reads as that chart's. The card fills the column's full
    height and its last child (the two buttons) is pushed to the bottom, so the
    three button rows line up across the columns even when one variable has no
-   data or the Expert-Modus legend makes a chart taller. */
+   data or the Erweiterter Modus legend makes a chart taller. */
 [class*="st-key-ifk_curve_card_"] {
   height: 100%;
   background-color: var(--pgr-bg) !important;
@@ -545,4 +545,24 @@ input::placeholder, textarea::placeholder {
   position: static;
   width: max-content;
   height: auto;
+}
+/* On a phone or a short window the pill would sit on the map's bottom edge
+   (legend, zoom level, scale bar), and the downloads are a short scroll away. */
+@media (max-width: 640px), (max-height: 500px) {
+  .st-key-pgr_downloads_cue { display: none; }
+}
+
+/* ── Phones (Streamlit collapses the sidebar up to 640px) ────────────────── */
+@media (max-width: 640px) {
+  /* Room for the sidebar's "»" button above the title instead of on it. */
+  .block-container { padding-top: 2.75rem !important; }
+  /* The header's control (Einzelne Simulationen' Datenstand) goes below the
+     title and hint, not beside them in a narrow column. */
+  .st-key-pgr_page_header {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+  /* The footer wraps onto three lines here: at the end of the page instead of
+     stuck over the bottom of the map. */
+  [data-testid="stLayoutWrapper"]:has(> .st-key-pgr_footer) { position: static; }
 }

@@ -24,7 +24,7 @@ def test_the_remaining_time_comes_from_the_finished_kacheln_only():
         "elapsed_at_last_progress": 60.0,
     }
     caption = area_job.duration_caption(state, "static")
-    assert "40s" in caption and "5.0 min" in caption
+    assert "40 s" in caption and "5.0 min" in caption
 
 
 @pytest.mark.parametrize(
@@ -44,7 +44,7 @@ def test_the_step_is_in_the_session_language_not_probe_cores(french_session):
 
 
 @pytest.mark.parametrize(
-    ("seconds", "text"), [(0, "0s"), (89, "89s"), (90, "1.5 min"), (600, "10.0 min")]
+    ("seconds", "text"), [(0, "0 s"), (89, "89 s"), (90, "1.5 min"), (600, "10.0 min")]
 )
 def test_durations_switch_to_minutes_at_90_seconds(seconds, text):
     assert area_job.format_duration_s(seconds) == text

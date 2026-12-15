@@ -56,7 +56,7 @@ ROHDATEN_COLUMNS = [
 
 
 def simulation_file_stem(id_anriss, area, h, mu, xsi, tau0) -> str:
-    """One scenario's download name, e.g.
+    """One parameter combination's download name, e.g.
     anriss_26452249_a55_h0_59m_mu0_05_xsi100_tau0_0 (h arrives in gold's cm).
     mu, xsi, tau0 are spelled like the CSV's columns."""
     number = ui_text.file_number
@@ -88,7 +88,7 @@ def label_geotiff(tif_bytes: bytes, variable: str) -> bytes:
 
 
 def rohdaten_file_name(id_anriss) -> str:
-    """Every scenario of the anriss, so no parameter suffix."""
+    """Every parameter combination of the anriss, so no parameter suffix."""
     return f"anriss_{int(id_anriss)}_rohdaten.csv"
 
 
@@ -103,7 +103,7 @@ def adhoc_umhuellende_file_name(id_anriss) -> str:
 
 def _umhuellende_feature(id_anriss, hull: dict) -> dict:
     """The precomputed Umhüllende (probe-core's get_anriss_hull_fragment) as
-    one GeoJSON feature in WGS84: the envelope over every scenario of the
+    one GeoJSON feature in WGS84: the envelope over every parameter combination of the
     Anriss. The bounding box in the properties is LV95 and spans the pixel
     CENTERS; the polygon follows the pixel edges, 2.5 m further out."""
     return {
