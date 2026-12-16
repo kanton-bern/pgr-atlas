@@ -2,3 +2,12 @@
 # build-s3tools.yml, build-proxy.yml) and in the weekly re-scan of the running
 # images (scan-images.yml). One CVE id per line, with a comment above it: why
 # it is accepted and when to look again.
+
+# golang.org/x/net v0.62.0 inside the rclone binary of the s3tools image
+# (fixed in x/net 0.64.0; rclone 1.76.1, the newest release, still has 0.62.0).
+# CVE-2026-97044 needs a crafted hostname, CVE-2026-97047 a malicious server;
+# rclone in the toolbox talks only to the S3 endpoints we configure.
+# Look again at the next rclone release, at the latest on 2027-01-31, and
+# remove both lines then.
+CVE-2026-97044
+CVE-2026-97047
