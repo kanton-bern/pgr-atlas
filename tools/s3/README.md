@@ -13,7 +13,7 @@ its egress proxy, which allows every `*.f712.gos3.io` host.
 | File | What |
 |---|---|
 | `s3m.py` | the CLI, one file; installed as `/usr/local/bin/s3m` |
-| `Dockerfile` | Python 3.12 slim + boto3 + rclone 1.76.0 + AWS CLI 2.39.2, UID 10001, `tini` as PID 1 |
+| `Dockerfile` | Python 3.12 slim + boto3 + rclone 1.76.1 + AWS CLI 2.43.3, UID 10001, `tini` as PID 1 |
 | `../../.github/workflows/build-s3tools.yml` | builds and pushes the image |
 | `../../deploy/stages/test/s3-toolbox/` | the toolbox pod on Bedag test and its egress policy |
 | `../../deploy/stages/prod/s3-toolbox/` | the same on Bedag prod, with prod's S3 tenant keypair |
