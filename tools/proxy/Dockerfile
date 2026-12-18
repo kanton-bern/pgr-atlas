@@ -12,7 +12,7 @@
 # (mainline); the old name nginxinc/nginx-unprivileged gets no new releases.
 # The stable branch (even minor version: 1.30, 1.32, ...), not mainline:
 # Dependabot proposes patch releases only, the next stable is a manual step.
-FROM nginx/nginx-unprivileged:1.30.7-alpine@sha256:0c53a1f2890c3526bfd201440f0fd3970e5b78f80630f58284aad0d34b5ec7bd
+FROM nginx/nginx-unprivileged:1.30.8-alpine@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd
 
 # apk upgrade: Alpine's security fixes since the base image was built (the
 # image scans fail on a package with a known fix, and the upstream image is
