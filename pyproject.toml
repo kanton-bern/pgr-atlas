@@ -26,7 +26,7 @@ dependencies = [
     # Not imported here: streamlit and geopandas need it at runtime. 26.0.1 is the
     # first release with the Brotli fix for CVE-2026-111497.
     "pyarrow==26.0.1",
-    "boto3==1.44.23",       # brings the matching botocore (imported for its exceptions)
+    "boto3==1.45.4",       # brings the matching botocore (imported for its exceptions)
     "tornado==6.6.2",
     "altair==6.4.0",
     "vl-convert-python==1.9.0.post1",
@@ -40,7 +40,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     # Matches the CI container (playwright/python in ci.yml); move both together.
     "playwright==1.63.0",
     "pytest-playwright==0.9.0",
