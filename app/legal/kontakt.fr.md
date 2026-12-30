@@ -6,13 +6,13 @@ Services des dangers naturels
 Schloss 2  
 3800 Interlaken  
 Téléphone +41 31 636 12 00  
-[Formulaire de contact](https://www.naturgefahren.sites.be.ch/fr/start/ueber-uns/kontaktformular.html)
+[Formulaire de contact](https://www.naturgefahren.sites.be.ch/fr/start/themen/informationen-gemeinden-fachpersonen/neue-beurteilungsgrundlagen-fuer-hangmuren-/feedbackformular-pgr-atlas.html)
 
 ## Retours sur l’application
 
 Les erreurs, questions et suggestions concernant le PGR-Atlas peuvent également nous être
 transmises via le
-[formulaire de contact](https://www.naturgefahren.sites.be.ch/fr/start/ueber-uns/kontaktformular.html).
+[formulaire de contact](https://www.naturgefahren.sites.be.ch/fr/start/themen/informationen-gemeinden-fachpersonen/neue-beurteilungsgrundlagen-fuer-hangmuren-/feedbackformular-pgr-atlas.html).
 Merci d’y indiquer la vue concernée et, si possible, l’ID de la zone de déclenchement ou l’extrait
 de carte.
 

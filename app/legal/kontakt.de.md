@@ -6,12 +6,12 @@ Fachstellen Naturgefahren
 Schloss 2  
 3800 Interlaken  
 Telefon +41 31 636 12 00  
-[Kontaktformular](https://www.naturgefahren.sites.be.ch/de/start/ueber-uns/kontaktformular.html)
+[Kontaktformular](https://www.naturgefahren.sites.be.ch/de/start/themen/informationen-gemeinden-fachpersonen/neue-beurteilungsgrundlagen-fuer-hangmuren-/feedbackformular-pgr-atlas.html)
 
 ## Rückmeldungen zur Applikation
 
 Fehler, Fragen und Wünsche zum PGR-Atlas nehmen wir ebenfalls über das
-[Kontaktformular](https://www.naturgefahren.sites.be.ch/de/start/ueber-uns/kontaktformular.html)
+[Kontaktformular](https://www.naturgefahren.sites.be.ch/de/start/themen/informationen-gemeinden-fachpersonen/neue-beurteilungsgrundlagen-fuer-hangmuren-/feedbackformular-pgr-atlas.html)
 entgegen. Bitte nennen Sie darin die Ansicht und, wenn möglich, die Anriss-ID oder den
 Kartenausschnitt.
 
