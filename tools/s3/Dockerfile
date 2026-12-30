@@ -10,7 +10,7 @@
 
 # Pinned tools, taken from their official images (both multi-arch).
 FROM rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS rclone
-FROM amazon/aws-cli:2.43.7@sha256:7c55c4b0a46756763006bc78766dcbcbb30f1642f26a5ec73b31af255bff12bd AS awscli
+FROM amazon/aws-cli:2.44.4@sha256:9ebe8a39fbfab938899d029977e3ce225451d891e0c1ca2e7ac34a51d389cbc1 AS awscli
 
 FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
