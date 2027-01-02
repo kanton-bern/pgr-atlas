@@ -10,9 +10,9 @@
 
 # Pinned tools, taken from their official images (both multi-arch).
 FROM rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS rclone
-FROM amazon/aws-cli:2.44.4@sha256:9ebe8a39fbfab938899d029977e3ce225451d891e0c1ca2e7ac34a51d389cbc1 AS awscli
+FROM amazon/aws-cli:2.44.8@sha256:907b541299a1205cec6fb80ac7c4aec3c7bff7159b1cf5e2241a03fe253e60a1 AS awscli
 
-FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+FROM python:3.12.16-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 # tini as PID 1: copy jobs run detached from the shell that started them, and
 # something has to reap them when they end (`sleep` as PID 1 does not).
